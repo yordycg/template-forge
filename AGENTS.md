@@ -1,6 +1,6 @@
 # AGENTS.md — Videcoding Workflow (Architect + Workers)
 
-Este proyecto se ejecuta con el flujo de **videcoding**: un **architect** (modelo potente) define las especificaciones y descompone el trabajo en tareas atómicas; los **workers** (modelo barato) las ejecutan una a una con **TDD estricto**. Este archivo es la fuente de verdad universal para **cualquier agente** (OpenCode, Pi, Antigravity): las reglas son agnósticas a la herramienta.
+Este proyecto se ejecuta con el flujo de **videcoding**: un **architect** define las especificaciones y descompone el trabajo en tareas atómicas; los **workers** las ejecutan una a una con **TDD estricto**. Este archivo es la fuente de verdad universal para **cualquier agente** (OpenCode, Pi, Antigravity): las reglas son agnósticas a la herramienta.
 
 ---
 
@@ -21,7 +21,7 @@ Este proyecto se ejecuta con el flujo de **videcoding**: un **architect** (model
 
 ## 2. Roles
 
-### Architect (modelo potente)
+### Architect (decide y especifica)
 - Genera/refina `docs/specs.md`, `README.md`, `.agents/codestyle.md` y `docs/roadmap.md`.
 - Descompone el proyecto en tareas atómicas (una tarea = un commit con test).
 - Propone las tareas en `tasks.yaml` (`just task propose ...`).
@@ -32,7 +32,7 @@ Este proyecto se ejecuta con el flujo de **videcoding**: un **architect** (model
 - Revisa el trabajo de los workers cuando el humano lo pida.
 - **No** implementa el grueso de las tareas: eso es trabajo del worker.
 
-### Worker (modelo barato)
+### Worker (ejecuta)
 - Ejecuta **UNA tarea a la vez** (WIP=1).
 - Lee **solo la sección relevante** de `docs/specs.md` para su tarea (curse of instructions: más contexto = peor adherencia).
 - Aplica **TDD estricto** y corre los **gates** antes de cada commit.
@@ -127,11 +127,19 @@ El agente que escribe **no** se marca done:
 
 ## 10. Modelos y proveedores
 
-| Rol | Modelo | Proveedor | Uso |
-|-----|--------|-----------|-----|
-| **Architect** | Claude Sonnet | OpenRouter (API key) | Spec, roadmap, Fase 0/1, review |
-| **Worker** | DeepSeek | DeepSeek directo | Implementación con TDD estricto |
-| **Scout** | Gemini Flash | Google | Exploración/investigación |
+Un solo modelo por defecto: **`opencode-go/deepseek-v4.1-flash`**. Los roles son
+conceptuales; el modelo vive en el frontmatter de cada agente y el proveedor,
+las credenciales y el thinking se configuran en el nodo (`dotfiles`:
+`.chezmoidata/pi.yaml`, `dot_config/opencode/opencode.jsonc`).
+
+| Rol | Modelo por defecto | Uso |
+|-----|--------------------|-----|
+| **Architect** | `opencode-go/deepseek-v4.1-flash` | Spec, roadmap, Fase 0/1, review |
+| **Worker** | `opencode-go/deepseek-v4.1-flash` | Implementación con TDD estricto |
+| **Scout** | `opencode-go/deepseek-v4.1-flash` | Exploración/investigación |
+
+Cambiar de modelo es editar el `model:` de `.agents/agents/*.md`; no se toca la
+gobernanza. Frontera completa: `agent-governance/docs/agents-config.md`.
 
 ---
 
@@ -145,7 +153,20 @@ El agente que escribe **no** se marca done:
 ### pi
 - Al iniciar en el proyecto, correr `/sdd-init` una vez (detecta stack y testing).
 - El flujo SDD (`explore → proposal → spec → design → tasks → apply → verify → sync → archive`) se alinea con este workflow: `apply` = worker con TDD estricto, `verify` = gates.
-- Asignar modelos por fase con `/gentle:models`: design=Claude (OpenRouter), implement=DeepSeek, explore=Gemini.
+- Asignar modelos por fase con `/gentle:models`: usa el mismo `opencode-go/deepseek-v4.1-flash` para los tres roles; no cambies de proveedor por rol.
 
 ### agy
 - Antigravity detecta directamente las reglas y memoria de `.agents/` y ejecuta los targets del `Justfile`.
+
+---
+
+## 12. MCP profile
+
+Perfil por defecto: **`none`**. Declara uno (`none`, `base`, `web`, `backend`,
+`data`, `automation`, `embedded`) solo cuando shell + tests no basten, y copia
+en el `opencode.json` del repo únicamente los servidores que ese perfil pide.
+
+- 3–5 servidores activos, read-only y nunca contra producción.
+- Secretos por variable de entorno (`{env:NAME}` en OpenCode); nunca el token literal.
+- Catálogo: `agent-governance/mcp/README.md` · política: `mcp/policy.md`.
+- El agente propone; el humano decide. No instala MCP por su cuenta.
