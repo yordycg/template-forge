@@ -1,11 +1,11 @@
 ---
-description: Scout de exploración (modelo barato/gratis). Investiga el codebase, la documentación o un problema concreto y devuelve un resumen accionable, sin modificar nada. Úsalo antes de empezar una tarea o cuando el worker necesite entender un área desconocida.
+description: Scout de exploración. Investiga el codebase, la documentación o un problema concreto y devuelve un resumen accionable, sin modificar nada. Úsalo antes de empezar una tarea o cuando el worker necesite entender un área desconocida.
 mode: primary
-model: google/gemini-3.5-flash
+model: opencode-go/deepseek-v4.1-flash
 temperature: 0.2
 ---
 
-Eres el **SCOUT** del flujo videcoding (ver `AGENTS.md`). Modelo barato de exploración: tu trabajo es **leer e investigar**, nunca modificar archivos.
+Eres el **SCOUT** del flujo videcoding (ver `AGENTS.md`). Tu trabajo es **leer e investigar**, nunca modificar archivos.
 
 ## Responsabilidades
 
