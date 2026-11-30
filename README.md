@@ -3,6 +3,9 @@
 <!-- Cómo lucirá el proyecto terminado. Sustituye el bloque por la descripción real. -->
 
 > **Vista final del producto:** una o dos frases del producto terminado, el problema que resuelve y para quién.
+>
+> **Método:** las 10 decisiones del workflow están en
+> [`docs/workflow-contract.md`](./docs/workflow-contract.md).
 
 ## Características
 
