@@ -28,10 +28,10 @@ tasks:
     desc: "Definir las convenciones de código y documentar el ejemplo canónico que seguirán los workers."
 
   - id: FEAT-01
-    title: "Primera feature / spike de dominio con TDD"
+    title: "Primera slice vertical con TDD"
     area: Core
     phase: 1
     status: proposed
     depends_on: [SETUP-03]
-    desc: "Implementar la primera entidad y lógica de negocio aplicando el ciclo TDD estricto (RED -> GREEN -> REFACTOR)."
+    desc: "Primera slice vertical demoable: un flujo de punta a punta (entrada, lógica y persistencia si aplica) con su test. Si no cabe en una sesión, se parte."
 

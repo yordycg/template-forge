@@ -39,7 +39,8 @@ if [ ${#missing[@]} -gt 0 ]; then
     echo "✗ Gate bloqueado: el stack no está definido todavía." >&2
     printf '  - %s\n' "${missing[@]}" >&2
     echo "  Define las recetas reales (ruff/eslint/pytest/vitest/…) y borra el aviso de Fase 0." >&2
-    echo "  Ver AGENTS.md §2 (Fase 0)." >&2
+    echo "  Ver AGENTS.md §4 (Gates) y §8 (sesión)." >&2
+    echo "  Si estás en el repo plantilla, corre 'just self-gate'." >&2
     exit 1
 fi
 

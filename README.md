@@ -28,15 +28,17 @@
 # ...
 ```
 
-## Worktrees
+## Rama y merge
 
-Una tarea, un worktree: `~/.herdr/worktrees/<repo>/agent/<slug>`, nunca dos
-agentes escribiendo en el mismo checkout.
+Una tarea, una rama `task/<ID>`. El agente nunca mergea a la base: deja la tarea
+en `review`, el humano verifica con `just verify` y mergea. Los worktrees son
+opcionales y solo para paralelismo real (`worktree-new <slug>`).
 
 `just install-hooks` instala `pre-commit` (los gates) y `post-checkout`, que
 llama a `~/.local/bin/worktree-bootstrap` al crear un worktree enlazado: copia
 los `.env` ignorados, instala las dependencias del stack y ejecuta
-`.herdr/worktree-bootstrap.sh` si existe.
+`.herdr/worktree-bootstrap.sh` si existe. `worktree-new` es un helper global
+opcional; si no lo tienes, usa `git worktree add`.
 
 Sin el helper global, `post-checkout` no hace nada y `git worktree add` sigue
 funcionando. Si el bootstrap falla, se repite a mano:
@@ -45,6 +47,7 @@ funcionando. Si el bootstrap falla, se repite a mano:
 ~/.local/bin/worktree-bootstrap --force "$PWD"
 ```
 
-## Roadmap
+## Tareas
 
-Ver [`docs/roadmap.md`](./docs/roadmap.md) y el seguimiento de tareas en [`tasks.yaml`](./tasks.yaml) / [`TASKS.md`](./TASKS.md).
+`tasks.yaml` es el único estado; `TASKS.md` es la vista generada. No hay
+`docs/roadmap.md`: el plan vive en `tasks.yaml` (`phase`, `area`, `depends_on`).

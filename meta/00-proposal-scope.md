@@ -1,4 +1,4 @@
-# Fase 0 — Prospección, Propuesta y Objetivos
+# Paso 0 — Prospección, Propuesta y Objetivos
 
 **Proyecto**: [Nombre del proyecto]
 **Fecha**: [Fecha]
@@ -57,7 +57,7 @@
 
 ---
 
-## Checklist de cierre de Fase 0
+## Checklist de cierre de la prospección
 
 - [ ] Viabilidad evaluada
 - [ ] Objetivos / modelo de cobro definidos según contexto

@@ -1,6 +1,6 @@
 # CODESTYLE.md — Reglas de estilo (obligatorias)
 
-> Reglas para **todo** el código generado. El architect las define y refina en la Fase 0; los workers las cumplen siempre.
+> Reglas para **todo** el código generado. El design reviewer las define y refina en la Fase 0; el humano las aprueba y los workers las cumplen siempre.
 
 ## Idioma
 
@@ -20,6 +20,6 @@
 - Sin `TODO`/`FIXME` ni fragmentos incompletos: entregar código **funcional**.
 - Sin secretos hardcodeados: usar `.env` (nunca comitear el `.env` real).
 
-## Muestra de estilo (fijada por el architect en la Fase 0)
+## Muestra de estilo (fijada por el design reviewer en la Fase 0)
 
-<!-- El architect reemplaza esto con UN ejemplo REAL de una función del proyecto, para que los workers hereden el estilo concreto. -->
+<!-- El design reviewer reemplaza esto con UN ejemplo REAL de una función del proyecto, para que los workers hereden el estilo concreto. -->

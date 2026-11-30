@@ -30,7 +30,7 @@
 
 | ID | Estado | Área | Título | Dependencias |
 |---|---|---|---|---|
-| `FEAT-01` | 🟣 proposed | Core | Primera feature / spike de dominio con TDD | `SETUP-03` |
+| `FEAT-01` | 🟣 proposed | Core | Primera slice vertical con TDD | `SETUP-03` |
 
 ---
 
@@ -44,7 +44,7 @@ flowchart TD
     SETUP-03["SETUP-03: Fijar .agents/codestyle.md y ejemplo de estilo heredado"]
   end
   subgraph Ola_1["Ola 1"]
-    FEAT-01["FEAT-01: Primera feature / spike de dominio con TDD"]
+    FEAT-01["FEAT-01: Primera slice vertical con TDD"]
   end
 
   SETUP-01 --> SETUP-02

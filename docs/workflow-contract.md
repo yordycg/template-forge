@@ -4,8 +4,7 @@
 > camino por defecto T0/T1/T2, los dos nombres de "Fase 0" y el estado
 > duplicado entre `roadmap.md` y `tasks.yaml`.
 >
-> Vigente desde 2026-11-29. Decisiones aprobadas; la implementación es la
-> Fase B.
+> Vigente desde 2026-11-29.
 
 ## Alcance
 
@@ -30,14 +29,15 @@
 | 9 | Recursos | Ahora: spike, direction, non-negotiables con test, grilling, glosario/ADR, presupuesto de contexto, `handoff`. Después: `gitleaks`/audit y README en clon limpio. No: breaker, feedback triage, 38 skills, segundo tracker, `/to-spec` separado. |
 | 10 | Aprendizaje | Independiente. El template solo aporta design-first, ADR y review; el roadmap de arquitectura vive en `learning-path`. |
 
-## Consecuencias (Fase B)
+## Consecuencias
 
 - T0/T1/T2, worktrees y `change-class` salen del camino por defecto. Los
   scripts quedan dormidos hasta que haya paralelismo real.
-- `tasks.yaml` es el único estado. `roadmap.md` se deriva o se elimina.
+- `tasks.yaml` es el único estado; `docs/roadmap.md` se eliminó.
 - "Fase 0" significa solo scaffolding; la propuesta de negocio es `meta/00`.
-- `.agents/policy.yml`: `checks: [just gate]`. `roadmap` y `05-decisions.md`
-  no duplican el estado de las tareas.
+- `.agents/policy.yml`: `checks: [just gate]`. `05-decisions.md` es el log de
+  ADRs, no estado de tareas.
+- El repo plantilla usa `just self-gate`; los proyectos, `just gate`.
 
 ## Revisión tras el piloto
 
