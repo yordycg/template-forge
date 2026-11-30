@@ -7,6 +7,13 @@
 # las últimas MAX_LINES del log cuando algo falla. GATE_VERBOSE=1 muestra todo.
 set -euo pipefail
 
+# El repo plantilla no puede usar el gate de proyecto: sus `lint`/`test` son
+# stubs de Fase 0 a propósito. Se detecta por el remoto; un proyecto creado
+# desde el template tiene otro `origin` y ejecuta el gate real.
+if git remote get-url origin 2>/dev/null | grep -q 'yordycg/template-videcoding'; then
+    exec bash bin/self-gate.sh
+fi
+
 MAX_LINES="${GATE_MAX_LINES:-30}"
 
 run_step() {

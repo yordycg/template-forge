@@ -1,7 +1,7 @@
 # SPECS.md — Especificación Técnica
 
 > **Regla de oro:** el código DEBE comportarse como describe este documento. Si algo no está especificado, NO lo asumas — pregunta o regístralo en §7 como decisión.
-> El architect genera y mantiene este archivo. Los workers leen **solo la sección relevante** por tarea.
+> El design reviewer ayuda a mantenerlo y el humano lo aprueba. Los workers leen **solo la sección relevante** por tarea.
 
 ## 1. Propósito
 
@@ -9,7 +9,7 @@
 
 ## 2. Stack y tecnologías
 
-<!-- Lenguaje, frameworks, herramientas, versiones. Se confirma en la Fase 0. -->
+<!-- Lenguaje, frameworks, herramientas, versiones. Se confirma en la Fase 0 (scaffolding). -->
 
 ## 3. Comportamiento esperado
 
@@ -36,3 +36,4 @@
 ## 7. Decisiones y supuestos (ADR liviano)
 
 <!-- | ADR | Fecha | Decisión | Motivo | -->
+<!-- Las reglas no negociables viven en docs/non-negotiables.md y se enlazan aquí. -->

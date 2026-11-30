@@ -1,5 +1,6 @@
 # Videcoding project — task runner
 # Los workers corren `just lint` y `just test` ANTES de cada commit (gate).
+# El repo plantilla usa `just self-gate`; los proyectos usan `just gate`.
 
 default:
     @just --list
@@ -62,7 +63,7 @@ install-hooks:
     echo "✓ Hooks pre-commit y post-checkout instalados en ${hooks_dir}."
 
 # --- Calidad (gates) ---
-# FASE 0: el architect sustituye los targets lint/test/dev por los reales del
+# FASE 0: el design reviewer sustituye los targets lint/test/dev por los reales del
 # stack. Mientras sigan siendo stubs FALLAN: un gate que sale con 0 sin haber
 # ejecutado nada es peor que ninguno (ver bin/check-stubs.sh).
 
@@ -78,11 +79,17 @@ test:
     echo "✗ FASE 0: define 'test' en el Justfile (pytest, vitest, go test...)." >&2
     exit 1
 
-# Gate completo pre-commit: lint + test + dual-write
+# Gate completo pre-commit: lint + test + integridad del grafo
+# En el repo plantilla, bin/gate.sh detecta el remoto y usa bin/self-gate.sh.
 gate:
     #!/usr/bin/env bash
     set -euo pipefail
     bash bin/gate.sh
+
+# Gate del repo plantilla: bash + Python + integridad de tasks.yaml.
+# Los proyectos no lo usan; su gate es `gate`.
+self-gate:
+    bash bin/self-gate.sh
 
 dev:
     #!/usr/bin/env bash
