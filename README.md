@@ -38,6 +38,8 @@ El estado vive en `kanvas.json`; el tablero (`just board`) es la vista. El agent
 usa `just status`, `just ready`, `just start`, `just finish` y `just note`.
 Aprobar propuestas y marcar `done` son acciones del humano en el board.
 
+Composición de harness y vistas: [`docs/harness.md`](./docs/harness.md).
+
 ## Lanes y layout
 
 `docs/lane.md` declara el tamaño (`tiny`, `lite`, `full`) y `docs/layout.md`
