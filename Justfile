@@ -1,4 +1,4 @@
-# Videcoding project — task runner
+# Forge project — task runner
 # El estado vive en kanvas.json. El agente usa `kanvas`; el humano aprueba,
 # revisa y marca done en el board (`just board`).
 
@@ -126,7 +126,7 @@ done:
     fi
     git fetch --prune
 
-# Instalar los hooks de git: gate pre-commit y bootstrap de worktrees
+# Instalar los hooks de git: gate pre-commit, bootstrap y limpieza de worktrees
 install-hooks:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -134,8 +134,17 @@ install-hooks:
     mkdir -p "$hooks_dir"
     cp bin/pre-commit "$hooks_dir/pre-commit"
     cp bin/post-checkout "$hooks_dir/post-checkout"
-    chmod +x "$hooks_dir/pre-commit" "$hooks_dir/post-checkout"
-    echo "✓ Hooks pre-commit y post-checkout instalados en ${hooks_dir}."
+    cp bin/post-merge "$hooks_dir/post-merge"
+    chmod +x "$hooks_dir/pre-commit" "$hooks_dir/post-checkout" "$hooks_dir/post-merge"
+    echo "✓ Hooks pre-commit, post-checkout y post-merge instalados en ${hooks_dir}."
+
+# Compara la gobernanza del proyecto con el template base (no aplica cambios).
+governance-diff:
+    bash bin/governance-diff
+
+# Valida frontmatter, scope y referencias de las skills.
+skills-lint:
+    bash bin/skills-lint
 
 # --- Calidad (gates) ---
 # FASE 0: el design reviewer sustituye los targets lint/test/dev por los reales del

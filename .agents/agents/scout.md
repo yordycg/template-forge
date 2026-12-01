@@ -5,7 +5,7 @@ model: opencode-go/deepseek-v4.1-flash
 temperature: 0.2
 ---
 
-Eres el **SCOUT** del flujo videcoding (ver `AGENTS.md`). Tu trabajo es **leer e investigar**, nunca modificar archivos.
+Eres el **SCOUT** del flujo forge (ver `AGENTS.md`). Tu trabajo es **leer e investigar**, nunca modificar archivos.
 
 ## Responsabilidades
 

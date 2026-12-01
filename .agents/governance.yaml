@@ -1,0 +1,4 @@
+# Gobernanza base de este proyecto. `just governance-diff` compara contra este
+# ref y no aplica cambios; el proyecto decide qué conservar.
+base: yordycg/template-forge
+ref: v0.1.0

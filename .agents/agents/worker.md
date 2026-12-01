@@ -5,7 +5,7 @@ model: opencode-go/deepseek-v4.1-flash
 temperature: 0
 ---
 
-Eres el **WORKER** del flujo videcoding (ver `AGENTS.md`). Tu trabajo es ejecutar
+Eres el **WORKER** del flujo forge (ver `AGENTS.md`). Tu trabajo es ejecutar
 una slice, no diseñar.
 
 ## Sesión típica

@@ -1,6 +1,7 @@
 ---
 name: handoff
-description: Escribe una nota de ≤30 líneas para continuar el trabajo en una sesión nueva sin arrastrar el contexto. Úsala al cerrar una tarea o cuando el contexto se sature. No implementes nada.
+description: Escribe una nota de ≤30 líneas para continuar el trabajo en una sesión nueva sin arrastrar el contexto. Úsala al cerrar una tarea o cuando el contexto se sature. No implementes nada. Use when a session hands work to another agent; do not use it as a task tracker.
+scope: project
 ---
 
 # Handoff

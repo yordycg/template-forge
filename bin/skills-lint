@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# =============================================================================
+# skills-lint.sh — valida las skills del template contra Agent Skills y el
+# alcance (base / project / repo).
+#
+# Uso: bash bin/skills-lint.sh [--quiet]
+# =============================================================================
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+QUIET=0
+[ "${1:-}" = "--quiet" ] && QUIET=1
+
+fail=0
+warn=0
+count=0
+
+say() { [ "$QUIET" -eq 1 ] || echo "$@"; }
+err() {
+    echo "✗ $*"
+    fail=$((fail + 1))
+}
+wrn() {
+    [ "$QUIET" -eq 1 ] || echo "! $*"
+    warn=$((warn + 1))
+}
+
+BASEFAIL='chezmoi|passage|\bage1\b|~/.local/share/chezmoi|~/.config/chezmoi|just doctor|provision/|\bnodo1\b|~/.herdr|products\.yaml|local\.yaml|\bdotfiles\b|agent-governance'
+
+for dir in "$ROOT"/.agents/skills/*/; do
+    [ -d "$dir" ] || continue
+    name="$(basename "$dir")"
+    # kanvas se instala con `just setup`; no es una skill versionada.
+    if [ "$name" = "kanvas" ]; then
+        say "· $name (generada, se omite)"
+        continue
+    fi
+
+    file="$dir/SKILL.md"
+    if [ ! -f "$file" ]; then
+        continue
+    fi
+    count=$((count + 1))
+
+    if [ "$(head -n 1 "$file")" != "---" ]; then
+        err "$name: el archivo no empieza con frontmatter '---'"
+        continue
+    fi
+
+    fm="$(awk 'NR == 1 { next } /^---$/ { exit } { print }' "$file")"
+    fname="$(printf '%s\n' "$fm" | sed -n 's/^name:[[:space:]]*//p' | head -n 1)"
+    desc="$(printf '%s\n' "$fm" | sed -n 's/^description:[[:space:]]*//p' | head -n 1)"
+    scope="$(printf '%s\n' "$fm" | sed -n 's/^scope:[[:space:]]*//p' | head -n 1)"
+    body_lines="$(awk 'BEGIN { n = 0; fm = 0 } NR == 1 && /^---$/ { fm = 1; next } fm && /^---$/ { fm = 2; next } fm == 2 { n++ } END { print n }' "$file")"
+
+    [ -n "$fname" ] || err "$name: falta 'name'"
+    [ -n "$desc" ] || err "$name: falta 'description'"
+    [ -n "$scope" ] || err "$name: falta 'scope' (base|project|repo)"
+
+    if [ -n "$fname" ]; then
+        [ "$fname" = "$name" ] || err "$name: 'name' ($fname) no coincide con el directorio"
+        [ "${#fname}" -le 64 ] || err "$name: 'name' supera 64 caracteres"
+        printf '%s' "$fname" | grep -Eq '^[a-z0-9]+(-[a-z0-9]+)*$' ||
+            err "$name: 'name' debe ser minúsculas, números y guiones simples"
+    fi
+
+    if [ -n "$desc" ]; then
+        [ "${#desc}" -le 1024 ] || err "$name: 'description' supera 1024 caracteres"
+        printf '%s' "$desc" | grep -qiE 'use (when|before|after|for)' || wrn "$name: la descripción no dice cuándo usarla"
+        printf '%s' "$desc" | grep -qi 'do not use' || wrn "$name: la descripción no dice cuándo NO usarla"
+    fi
+
+    case "$scope" in
+        base | project | repo) ;;
+        "") ;;
+        *) err "$name: scope inválido '$scope'" ;;
+    esac
+
+    if [ "$scope" = "base" ] && grep -nE "$BASEFAIL" "$dir"/*.md > /dev/null 2>&1; then
+        err "$name: una skill base menciona rutas o comandos de dotfiles"
+        grep -nE "$BASEFAIL" "$dir"/*.md | head -3 | sed 's/^/    /'
+    fi
+
+    if [ "$body_lines" -gt 500 ]; then
+        err "$name: cuerpo de $body_lines líneas (máximo 500)"
+    elif [ "$body_lines" -gt 450 ]; then
+        wrn "$name: cuerpo de $body_lines líneas (cerca del límite)"
+    fi
+
+    if grep -Eq '(^|[[:space:]])(TODO|FIXME):' "$file"; then
+        err "$name: contiene un marcador TODO/FIXME sin resolver"
+    fi
+
+    if grep -Eq 'github_pat_[A-Za-z0-9_]{20,}|ghp_[A-Za-z0-9]{20,}|AGE-SECRET-KEY|BEGIN (OPENSSH|RSA|EC) PRIVATE KEY' "$file"; then
+        err "$name: parece contener un secreto"
+    fi
+
+    while IFS= read -r ref; do
+        [ -n "$ref" ] || continue
+        [ -e "$dir/$ref" ] || err "$name: referencia rota '$ref'"
+    done < <(grep -oE '\]\((references|assets|scripts)/[^)]+\)' "$file" | sed -E 's/^\]\(([^)]+)\)$/\1/' || true)
+
+    say "✓ $name ($scope, ${body_lines} líneas)"
+done
+
+if [ "$count" -eq 0 ]; then
+    err "no se encontró ninguna skill en $ROOT/.agents/skills"
+fi
+
+if [ "$fail" -gt 0 ]; then
+    echo "skills-lint: $fail error(es), $warn aviso(s) en $count skill(s)"
+    exit 1
+fi
+
+echo "skills-lint: $count skill(s) OK, $warn aviso(s)"

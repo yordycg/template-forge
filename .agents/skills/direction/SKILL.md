@@ -1,6 +1,7 @@
 ---
 name: direction
-description: Compara el estado actual del repo con los criterios de aceptación de docs/specs.md y devuelve un scorecard y un to-do. Úsala cuando el trabajo crezca y no esté claro si sigue la dirección. No modifiques código.
+description: Compara el estado actual del repo con los criterios de aceptación de docs/specs.md y devuelve un scorecard y un to-do. Úsala cuando el trabajo crezca y no esté claro si sigue la dirección. No modifiques código. Use when the project needs a direction or a lane decision; do not use to implement features.
+scope: project
 ---
 
 # Direction

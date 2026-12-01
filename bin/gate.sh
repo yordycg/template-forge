@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# gate.sh — Gate pre-commit del flujo videcoding.
+# gate.sh — Gate pre-commit del flujo forge.
 # Verifica: stack definido + secretos + lint + tests + integridad de Kanvas.
 #
 # Salida acotada a propósito: un agente que lee 3.000 líneas de log quema
@@ -10,7 +10,7 @@ set -euo pipefail
 # El repo plantilla no puede usar el gate de proyecto: sus `lint`/`test` son
 # stubs de Fase 0 a propósito. Se detecta por el remoto; un proyecto creado
 # desde el template tiene otro `origin` y ejecuta el gate real.
-if git remote get-url origin 2>/dev/null | grep -q 'yordycg/template-videcoding'; then
+if [ -f .template ]; then
     exec bash bin/self-gate.sh
 fi
 
@@ -49,6 +49,9 @@ else
     echo "✗ [gate] gitleaks no está instalado (mise install gitleaks)" >&2
     exit 1
 fi
+
+echo "→ [gate] Skills..."
+run_step "skills" bash bin/skills-lint
 
 echo "→ [gate] Lint..."
 run_step "lint" just lint
