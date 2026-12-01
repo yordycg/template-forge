@@ -54,6 +54,8 @@
 - `src/` y `tests/` se eliminan como placeholders; el layout lo define la Fase 0.
 - `just ship` publica la rama y abre el PR; `just merge` (humano) habilita
   squash + auto-merge; `just done` vuelve a `main` y limpia.
+- `bin/setup` fija el título del board al nombre del proyecto y poda la historia
+  del template (`docs/handoff`, `docs/retro`, `docs/diagrams` vacío).
 
 ## Revisión tras el piloto
 
