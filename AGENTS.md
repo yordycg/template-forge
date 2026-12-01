@@ -12,7 +12,7 @@ agnósticas a la herramienta.
 > template. Un repo de aprendizaje conserva sus propias reglas (por ejemplo,
 > no spoonfeeding). No se mezclan.
 >
-> **Kanvas:** plan and track work on the Kanvas board; follow
+> **Kanvas:** tras `just setup`, plan and track work on the Kanvas board; follow
 > `.agents/skills/kanvas/SKILL.md`.
 
 ---

@@ -22,7 +22,7 @@
 ## Instalación
 
 ```bash
-just setup    # valida el tablero y el entorno de agentes
+just setup    # instala Kanvas en .agents/skills/kanvas/ (no se commitea)
 just board    # abre el tablero en el navegador
 ```
 

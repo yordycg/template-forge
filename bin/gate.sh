@@ -49,6 +49,6 @@ echo "→ [gate] Tests..."
 run_step "test" just test
 
 echo "→ [gate] Kanvas (estado y dependencias)..."
-run_step "kanvas" python3 .agents/skills/kanvas/kanvas.py check
+run_step "kanvas" bin/kanvas check
 
 echo "✓ [gate] OK: listo para commit."

@@ -44,6 +44,8 @@
 
 - El estado vive en `kanvas.json`; el board es la vista. Aprobar y marcar `done`
   son acciones del humano en el board; el agente usa `kanvas`/`just`.
+- Kanvas es una dependencia instalada por `just setup`, no código vendorizado:
+  `bin/kanvas` usa la copia del proyecto o `uvx`.
 - `just` envuelve `kanvas`; `just finish <ID> "<summary>"` y `just review <ID>`.
 - En lanes `lite`/`full`, `docs/reviews/<ID>.md` es obligatorio antes de `finish`.
 - Lane y layout: `docs/lane.md` y `docs/layout.md`; plantillas completas en

@@ -7,28 +7,30 @@ default:
 
 # --- Kanvas (estado) ---
 
-# Comprueba el tablero y el entorno de agentes.
+# Comprueba el tablero, instala Kanvas si falta y prepara el entorno.
 setup:
     #!/usr/bin/env bash
     set -euo pipefail
-    test -f .agents/skills/kanvas/kanvas.py || { echo "Falta .agents/skills/kanvas/"; exit 1; }
-    test -f kanvas.json || python3 .agents/skills/kanvas/kanvas.py init
+    test -x bin/kanvas || { echo "Falta bin/kanvas"; exit 1; }
+    if [ ! -f .agents/skills/kanvas/kanvas.py ]; then
+        uvx kanvas-board init
+    fi
     if command -v opencode &>/dev/null; then
         mkdir -p .opencode
         ln -sfn ../.agents/agents .opencode/agent
     fi
     test -f .pi/settings.json || echo "⚠ Falta .pi/settings.json para aislamiento de skills."
-    python3 .agents/skills/kanvas/kanvas.py status
+    bin/kanvas status
     echo "✓ Tablero Kanvas y entorno de agentes OK."
 
 status:
-    python3 .agents/skills/kanvas/kanvas.py status
+    bin/kanvas status
 
 ready:
-    python3 .agents/skills/kanvas/kanvas.py ready
+    bin/kanvas ready
 
 start ID:
-    python3 .agents/skills/kanvas/kanvas.py start {{ID}}
+    bin/kanvas start {{ID}}
 
 # `just finish <ID> "<summary>"`. En lite/full exige el review.
 finish ID MSG:
@@ -37,23 +39,23 @@ finish ID MSG:
     if grep -qE '^lane: (lite|full)' docs/lane.md 2>/dev/null; then
         test -s "docs/reviews/{{ID}}.md" || { echo "Falta docs/reviews/{{ID}}.md"; exit 1; }
     fi
-    python3 .agents/skills/kanvas/kanvas.py finish "{{ID}}" -m "{{MSG}}"
+    bin/kanvas finish "{{ID}}" -m "{{MSG}}"
 
 note ID MSG:
-    python3 .agents/skills/kanvas/kanvas.py note "{{ID}}" "{{MSG}}"
+    bin/kanvas note "{{ID}}" "{{MSG}}"
 
 propose GROUP TITLE MSG:
-    python3 .agents/skills/kanvas/kanvas.py propose "{{GROUP}}" "{{TITLE}}" "{{MSG}}"
+    bin/kanvas propose "{{GROUP}}" "{{TITLE}}" "{{MSG}}"
 
 group NAME:
-    python3 .agents/skills/kanvas/kanvas.py add-group "{{NAME}}"
+    bin/kanvas add-group "{{NAME}}"
 
 # Passthrough para el resto de comandos de Kanvas.
 task *ARGS:
-    python3 .agents/skills/kanvas/kanvas.py {{ARGS}}
+    bin/kanvas {{ARGS}}
 
 board:
-    python3 .agents/skills/kanvas/kanvas.py serve
+    bin/kanvas serve
 
 # Verifica que exista el reporte de review.
 review ID:

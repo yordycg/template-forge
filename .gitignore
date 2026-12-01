@@ -31,6 +31,9 @@ coverage/
 *.swp
 *.swo
 
+# Kanvas se instala con `just setup`; no se commitea.
+.agents/skills/kanvas/
+
 # Obsidian: ignorar estado local del vault
 .obsidian/workspace.json
 .obsidian/workspace-mobile.json
