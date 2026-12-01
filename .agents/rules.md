@@ -26,7 +26,7 @@ just lint / just test / just gate
 just self-gate              # solo en el repo plantilla
 just commit "<msg>"         # git add -A + commit
 just ship "<msg>" ["<body>"]  # commit + push + PR
-just merge                  # solo humano: squash + auto-merge + delete
+CONFIRM=merge just merge    # solo humano: gate + squash + delete
 just done                   # main + pull + borrar rama
 just review <ID>            # exige docs/reviews/<ID>.md
 ```
@@ -54,6 +54,7 @@ board.
 
 1. **WIP = 1**: una sola tarea `doing`.
 2. **No self-verify**: el worker no marca `done`; lo hace el humano en el board.
+   El agente no edita `kanvas.json` a `done`.
 3. **Review fresco** en `lite`/`full`: `docs/reviews/<ID>.md` con `## Spec` y
    `## Estándares`; `just finish` lo exige.
 4. **No merge del agente**: el worker trabaja en `task/<ID>`; el merge es del humano.
@@ -63,3 +64,4 @@ board.
 8. **Lane y layout**: `docs/lane.md` y `docs/layout.md`; borra docs/placeholders
    que no apliquen.
 9. **Perfil**: solo (`integrate: direct`) por defecto; team (`pr`) al colaborar.
+   En solo, T1 (docs/estado) directo; el código es T2 y va por PR.

@@ -182,7 +182,8 @@ cambios.
 - **Un checkpoint significativo = un commit.** El historial de git es el plan.
 - La rama de trabajo es `task/<ID>`; el merge lo hace el humano.
 - `just ship "<msg>" ["<body>"]` publica la rama: commit, push y PR. No mergea.
-- `just merge` lo ejecuta **solo el humano**; `just done` vuelve a main y limpia.
+- `just merge` es **solo humano**: `CONFIRM=merge just merge`; corre el gate y
+  no usa `--auto` sin checks requeridos. `just done` vuelve a main y limpia.
 - No abusar de comentarios ni tokens: código autodocumentado (ver `.agents/codestyle.md`).
 
 ---
@@ -259,6 +260,9 @@ JWT con expiración y sin tokens en logs.
 - **Perfil**: `solo` por defecto (`integrate: direct`, sin PR obligatorio);
   `team` cuando haya colaboración (`integrate: pr`, CODEOWNERS/approvals). En una
   empresa manda el flujo de la empresa.
+- En `solo`, T1 (docs/estado) va directo; **el código es T2** y va por PR con
+  merge humano. Si el proyecto es público, se despliega o toca datos, usa
+  `integrate: pr` para todo.
 
 ---
 

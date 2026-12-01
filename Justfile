@@ -95,16 +95,21 @@ ship MSG *BODY:
     gh pr create --base main --head "$branch" --title "$(git log -1 --pretty=%s)" --body-file "$body_file"
     rm -f "$body_file"
 
-# Solo el humano: mergea el PR de la rama actual cuando los checks pasen.
+# Solo el humano: CONFIRM=merge just merge. Corre el gate y mergea.
 merge:
     #!/usr/bin/env bash
     set -euo pipefail
+    if [ "${CONFIRM:-}" != "merge" ]; then
+        echo "Revisa el PR y ejecuta: CONFIRM=merge just merge" >&2
+        exit 1
+    fi
     branch="$(git branch --show-current)"
     if [ -z "$branch" ] || [ "$branch" = "main" ]; then
         echo "Estás en main; no hay PR que mergear." >&2
         exit 1
     fi
-    gh pr merge "$branch" --squash --delete-branch --auto
+    just gate
+    gh pr merge "$branch" --squash --delete-branch
 
 # Tras el merge: vuelve a main, actualiza y borra la rama local.
 done:

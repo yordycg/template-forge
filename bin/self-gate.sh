@@ -15,6 +15,19 @@ while IFS= read -r file; do
     bash -n "$file" || rc=1
 done < <(grep -rl '^#!/usr/bin/env bash' bin/ 2>/dev/null || true)
 
+echo "→ [self-gate] Secretos..."
+if command -v gitleaks >/dev/null 2>&1; then
+    log="$(mktemp)"
+    if ! gitleaks protect --staged --redact >"$log" 2>&1; then
+        cat "$log" >&2
+        rc=1
+    fi
+    rm -f "$log"
+else
+    echo "✗ gitleaks no está instalado (mise install gitleaks)" >&2
+    rc=1
+fi
+
 echo "→ [self-gate] Kanvas (estado y dependencias)..."
 bin/kanvas check || rc=1
 

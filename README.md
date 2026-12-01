@@ -55,7 +55,9 @@ en `review`; en `lite`/`full` escribe `docs/reviews/<ID>.md`; el humano marca
 paralelismo real (`worktree-new <slug>`).
 
 `just ship "<msg>" ["<body>"]` publica la rama: commit, push y PR. `just merge`
-(solo el humano) activa squash + auto-merge; `just done` vuelve a `main` y limpia.
+(solo el humano) se ejecuta como `CONFIRM=merge just merge`: corre el gate,
+squash y borra la rama; sin checks requeridos no usa `--auto`. `just done` vuelve
+a `main` y limpia.
 
 `just install-hooks` instala `pre-commit` (el gate) y `post-checkout`, que llama
 a `~/.local/bin/worktree-bootstrap` al crear un worktree enlazado. `worktree-new`
