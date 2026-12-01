@@ -1,6 +1,6 @@
 ---
 name: git-pr
-description: Use when a T2 change is ready to publish, to create a branch with Conventional Commits, push it and open a pull request without merging. Do not use for T0/T1 (those integrate directly), to merge, force-push, rewrite shared history, or push to the base branch.
+description: Use when a T2 change is ready to publish, to create a branch with Conventional Commits, push it and open a pull request without merging. Do not use for T1 (those integrate directly), to merge, force-push, rewrite shared history, or push to the base branch.
 scope: base
 ---
 
@@ -9,7 +9,7 @@ scope: base
 ## Preflight
 
 - `git status --short --branch`, `git diff --stat`, and the current base branch.
-- **Class first:** `change-class --explain`. If it says T0 or T1, this skill does
+- **Class first:** `change-class --explain`. If it says T1, this skill does
   not apply: integrate directly per `docs/merge-policy.md`. Only T2 opens a PR.
 - **Work mode.** `git rev-parse --absolute-git-dir` vs
   `git rev-parse --path-format=absolute --git-common-dir`: equal means the main
