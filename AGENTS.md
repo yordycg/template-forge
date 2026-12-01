@@ -181,6 +181,8 @@ cambios.
 - [Conventional Commits](https://www.conventionalcommits.org/) en inglés (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
 - **Un checkpoint significativo = un commit.** El historial de git es el plan.
 - La rama de trabajo es `task/<ID>`; el merge lo hace el humano.
+- `just ship "<msg>"` publica la rama: commit, push y PR. No mergea.
+- `just merge` lo ejecuta **solo el humano**; `just done` vuelve a main y limpia.
 - No abusar de comentarios ni tokens: código autodocumentado (ver `.agents/codestyle.md`).
 
 ---

@@ -69,6 +69,53 @@ commit MSG:
     git add -A
     git commit -m "{{MSG}}"
 
+# Publica la rama actual: commit, push y PR. No mergea.
+ship MSG:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    branch="$(git branch --show-current)"
+    if [ -z "$branch" ] || [ "$branch" = "main" ]; then
+        echo "Crea una rama task/<ID> primero." >&2
+        exit 1
+    fi
+    git add -A
+    git commit -m "{{MSG}}"
+    git push -u origin "$branch"
+    if gh pr view "$branch" --json number >/dev/null 2>&1; then
+        echo "PR existente: $(gh pr view "$branch" --json url --jq .url)"
+        exit 0
+    fi
+    body_file="$(mktemp)"
+    { git log -1 --pretty=%b; printf '\n\nClass: T2\n'; } > "$body_file"
+    gh pr create --base main --head "$branch" --title "$(git log -1 --pretty=%s)" --body-file "$body_file"
+    rm -f "$body_file"
+
+# Solo el humano: mergea el PR de la rama actual cuando los checks pasen.
+merge:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    branch="$(git branch --show-current)"
+    if [ -z "$branch" ] || [ "$branch" = "main" ]; then
+        echo "Estás en main; no hay PR que mergear." >&2
+        exit 1
+    fi
+    gh pr merge "$branch" --squash --delete-branch --auto
+
+# Tras el merge: vuelve a main, actualiza y borra la rama local.
+done:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    branch="$(git branch --show-current)"
+    if [ -n "$branch" ] && [ "$branch" != "main" ]; then
+        git switch main
+        git pull --ff-only
+        git branch -d "$branch"
+    else
+        git switch main
+        git pull --ff-only
+    fi
+    git fetch --prune
+
 # Instalar los hooks de git: gate pre-commit y bootstrap de worktrees
 install-hooks:
     #!/usr/bin/env bash
