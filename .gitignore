@@ -25,6 +25,7 @@ coverage/
 .idea/
 .vscode/
 .opencode/
+.claude/
 .pi/*
 !.pi/settings.json
 *.swp

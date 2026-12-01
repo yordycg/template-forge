@@ -1,69 +1,62 @@
-# RULES.md — Protocolo de Gestión de Tareas (SSOT tasks.yaml)
+# RULES.md — Protocolo de tareas (Kanvas)
 
-Protocolo de gestión de tareas y dependencias para el flujo videcoding
-(Humano + Design reviewer + Workers).
-La **única fuente de verdad (SSOT)** es `tasks.yaml`. `TASKS.md` es una vista
-derivada generada automáticamente. `docs/roadmap.md` no existe.
+La **única fuente de verdad** es `kanvas.json`. El board (`just board`) es la
+vista; `just status` es la vista de terminal. No hay `tasks.yaml` ni `TASKS.md`.
 
 ---
 
-## 1. Comandos de Gestión de Tareas (`bin/task.py` / `just`)
-
-Toda modificación de estado se realiza a través de `bin/task.py` o de los atajos del `Justfile`:
+## 1. Comandos
 
 ```bash
-# Inspección
-just status                # Panel compacto con métricas y tareas activas
-just ready                 # Lista tareas desbloqueadas listas para tomar
-python3 bin/task.py show <ID> # Detalle, bloqueadores y dependientes
+# Agente
+just status                 # overview del board
+just ready                  # tareas listas
+just start <ID>             # todo -> doing
+just finish <ID> "<texto>"  # doing -> review, con resumen
+just note <ID> "<texto>"    # nota en la tarea
+just propose <grupo> <título> "<texto>"  # propuesta (crea el grupo con `just group`)
+just task <cmd>             # passthrough a kanvas.py
 
-# Ciclo del Worker
-just start <ID>            # Pasa de to_do a doing (valida WIP=1 y dependencias)
-just finish <ID>           # Pasa de doing a review (regenera vistas)
+# Humano (en el board)
+just board                  # kanvas serve
+# aprobar propuestas, revisar y marcar done
 
-# Ciclo del Humano
-just approve <ID> [...]    # Pasa de proposed a to_do (o blocked si tiene dependencias pendientes)
-just verify <ID>           # Pasa de review a done (desbloquea en cascada las dependientes)
-
-# Mantenimiento
-just render                # Regenera TASKS.md con tablas y grafo Mermaid
-python3 bin/task.py check  # Valida integridad (ausencia de ciclos, estados válidos)
+# Calidad
+just lint / just test / just gate
+just self-gate              # solo en el repo plantilla
+just commit "<msg>"         # git add -A + commit
+just review <ID>            # exige docs/reviews/<ID>.md
 ```
+
+Aprobar y marcar `done` **no** se hacen por CLI: son acciones del humano en el
+board.
 
 ---
 
-## 2. Estados y Ciclo de Vida
+## 2. Estados
 
-| Estado | Emoj / Color | Quién lo controla | Significado |
-|---|---|---|---|
-| `proposed` | 🟣 Púrpura | Design reviewer / Humano | Propuesta, esperando aprobación humana |
-| `blocked` | ⬜ Gris | Automático (CLI) | Aprobada, pero con dependencias no completadas |
-| `to_do` | 🔴 Rojo | Humano (`approve`) / Auto | Aprobada y desbloqueada, lista para que el worker la tome |
-| `doing` | 🟠 Naranja | Worker (`start`) | En desarrollo activo (WIP=1 estricto) |
-| `review` | 🔵 Cian | Worker (`finish`) | Implementación terminada, tests en verde, lista para review fresco y verificación |
-| `done` | 🟢 Verde | **Solo Humano** (`verify`) | Verificada por el humano y mergeada; desbloquea tareas dependientes |
+| Estado | Quién lo mueve | Significado |
+|---|---|---|
+| `proposed` | Agente (`just propose`) | Esperando aprobación humana |
+| `todo` | Humano (board) | Aprobada y lista |
+| `doing` | Agente (`just start`) o humano | En curso (WIP=1) |
+| `review` | Agente (`just finish -m`) | Implementada, esperando review |
+| `done` | **Solo humano** (board) | Aceptada; desbloquea dependientes |
 
-### Diagrama de Transición
-
-```
-        humano               auto (todas deps done)         worker                worker              humano
-[proposed] ──────> [blocked] ─────────────────────> [to_do] ──────> [doing] ──────> [review] ──────> [done]
-           approve                                          start                finish               verify + merge
-```
-
-La rama de trabajo es `task/<ID>`. El worker nunca mergea; el merge es del
-humano. Si el merge falla, la tarea vuelve a `review`.
+`blocked` se calcula solo.
 
 ---
 
-## 3. Reglas Estrictas
+## 3. Reglas
 
-1. **WIP = 1**: Solo puede existir **una tarea en curso (`doing`) a la vez**. `just start` rechaza iniciar otra tarea si ya hay una activa.
-2. **No self-verify**: El worker nunca se auto-aprueba ni se marca en verde (`done`). Su límite de ciclo es `just finish <ID>` (`review`). La verificación (`just verify <ID>`) es exclusividad humana.
-3. **Review fresco**: antes del `verify` humano, un revisor con contexto limpio compara el diff contra `docs/specs.md` y `.agents/codestyle.md`.
-4. **No merge del agente**: el worker trabaja en `task/<ID>`; el merge a la base es del humano. `done` = verificado y mergeado.
-5. **Desbloqueo en Cascada Automático**: Al correr `just verify <ID>`, el motor evalúa todas las tareas que estaban en `blocked` y pasan automáticamente a `to_do` si todas sus dependencias quedaron en `done`.
-6. **Cero edición manual de vistas**: `TASKS.md` nunca se edita manualmente. Si se desea cambiar un título o descripción, se edita `tasks.yaml` o se ejecuta `just render`.
-7. **Gates en Pre-commit**: `just gate` corre antes de cada commit verificando `lint`, `test` y `python3 bin/task.py check`. En el repo plantilla, `just gate` usa `just self-gate`.
-8. **Presupuesto de contexto**: una tarea = una sesión. Si no cabe, se parte antes de empezar. Limpia el contexto entre tareas.
-9. **Una sola fuente**: `tasks.yaml` es el estado; `TASKS.md` es la vista; no hay `roadmap.md`.
+1. **WIP = 1**: una sola tarea `doing`.
+2. **No self-verify**: el worker no marca `done`; lo hace el humano en el board.
+3. **Review fresco** en `lite`/`full`: `docs/reviews/<ID>.md` con `## Spec` y
+   `## Estándares`; `just finish` lo exige.
+4. **No merge del agente**: el worker trabaja en `task/<ID>`; el merge es del humano.
+5. **Presupuesto de contexto**: una tarea = una sesión; si no cabe, se parte.
+6. **No editar `kanvas.json` a mano**: usa `just task` o `kanvas.py`.
+7. **Gates antes de commit**: `just gate`; en el repo plantilla, `just self-gate`.
+8. **Lane y layout**: `docs/lane.md` y `docs/layout.md`; borra docs/placeholders
+   que no apliquen.
+9. **Perfil**: solo (`integrate: direct`) por defecto; team (`pr`) al colaborar.

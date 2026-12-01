@@ -17,5 +17,5 @@ description: Escribe una nota de ≤30 líneas para continuar el trabajo en una 
 
 ## Reglas
 
-- No edites código ni `tasks.yaml`.
+- No edites código ni `kanvas.json`.
 - Si no sabes el estado, léelo del repo antes de escribir.

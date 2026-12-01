@@ -7,7 +7,7 @@ description: Compara el estado actual del repo con los criterios de aceptación 
 
 ## Proceso
 
-1. Lee `docs/specs.md` (criterios de aceptación), `tasks.yaml` y el diff actual
+1. Lee `docs/specs.md` (criterios de aceptación), `kanvas.json` y el diff actual
    (`git diff <base>...HEAD` o `git status`).
 2. Para cada criterio: `cumplido`, `parcial`, `falta` o `fuera de alcance`.
 3. Detecta scope creep: comportamiento implementado que la spec no pide.
