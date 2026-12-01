@@ -130,7 +130,11 @@ done:
 install-hooks:
     #!/usr/bin/env bash
     set -euo pipefail
-    hooks_dir="$(git rev-parse --git-path hooks)"
+    # Hooks locales del repo, no el core.hooksPath global: en un nodo con
+    # dotfiles, el dispatcher global ejecuta el pre-commit local; sin él, el
+    # hook local funciona igual.
+    common="$(git rev-parse --path-format=absolute --git-common-dir)"
+    hooks_dir="$common/hooks"
     mkdir -p "$hooks_dir"
     cp bin/pre-commit "$hooks_dir/pre-commit"
     cp bin/post-checkout "$hooks_dir/post-checkout"

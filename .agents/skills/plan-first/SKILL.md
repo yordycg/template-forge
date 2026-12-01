@@ -25,7 +25,7 @@ Do **not** use it for a one-line fix, a typo, a pure question, or when the user 
    instead of asking.
 4. Model the work as a DAG: tasks, dependencies and the verification for each. Keep
    tasks small enough to review.
-5. Get the class before building: `change-class --explain`. T0/T1 go in the
+5. Get the class before building: `change-class --explain`. T1 go in the
    main checkout and integrate directly; T2 needs a worktree and a PR. See
    `docs/merge-policy.md` and `docs/worktrees.md`; if more than one agent
    writes, one worktree per agent.
@@ -40,7 +40,7 @@ Do **not** use it for a one-line fix, a typo, a pure question, or when the user 
 - Goal in one sentence.
 - Assumptions and unknowns, with how each will be resolved.
 - DAG of tasks: id, depends on, verification.
-- Class: `T0`/`T1` (main checkout) or `T2` (worktree `agent/<slug>`).
+- Class: `T1` (main checkout) or `T2` (worktree `agent/<slug>`).
 - Files to touch.
 - Acceptance criteria.
 - Rollback.

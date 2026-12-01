@@ -1,7 +1,7 @@
 # Contrato de workflow
 
 > Las 10 decisiones que definen cómo funciona este template. Sustituye el
-> camino por defecto T0/T1/T2, los dos nombres de "Fase 0" y el estado
+> camino por defecto T1/T2, los dos nombres de "Fase 0" y el estado
 > duplicado entre `roadmap.md` y `tasks.yaml`.
 >
 > Vigente desde 2026-11-29. Actualizado 2026-12-01 (Kanvas y lanes).
@@ -31,7 +31,7 @@
 
 ## Consecuencias
 
-- T0/T1/T2, worktrees y `change-class` salen del camino por defecto. Los
+- T1/T2, worktrees y `change-class` salen del camino por defecto. Los
   scripts quedan dormidos hasta que haya paralelismo real.
 - `kanvas.json` es el único estado; `tasks.yaml`, `TASKS.md` y `bin/task.py` se
   retiraron; `docs/roadmap.md` se eliminó.
