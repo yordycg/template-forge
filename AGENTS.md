@@ -3,12 +3,17 @@
 Este proyecto se ejecuta con el flujo **videcoding**: el **humano** escribe el
 primer diseño y decide; el **design reviewer** (agente) lo interroga, propone
 alternativas y revisa; los **workers** ejecutan una tarea a la vez con **TDD
-estricto**. Este archivo es la fuente de verdad universal para **cualquier
-agente** (OpenCode, Pi, Antigravity): las reglas son agnósticas a la herramienta.
+estricto**. El estado vive en un tablero **Kanvas** (`kanvas.json`), que el
+humano aprueba y cierra en el navegador. Este archivo es la fuente de verdad
+universal para **cualquier agente** (OpenCode, Pi, Antigravity): las reglas son
+agnósticas a la herramienta.
 
 > **Ley local:** este `AGENTS.md` manda en los proyectos nacidos de este
 > template. Un repo de aprendizaje conserva sus propias reglas (por ejemplo,
 > no spoonfeeding). No se mezclan.
+>
+> **Kanvas:** tras `just setup`, plan and track work on the Kanvas board; follow
+> `.agents/skills/kanvas/SKILL.md`.
 
 ---
 
@@ -17,44 +22,53 @@ agente** (OpenCode, Pi, Antigravity): las reglas son agnósticas a la herramient
 | # | Archivo | Contenido |
 |---|---------|-----------|
 | 1 | `docs/specs.md` | Spec técnica: comportamiento, entradas/salidas, casos borde, criterios de aceptación. |
-| 2 | `docs/glossary.md` | Vocabulario del dominio; una entrada por término. |
-| 3 | `README.md` | Visión del proyecto terminado (producto final). |
-| 4 | `.agents/codestyle.md` | Reglas de estilo obligatorias para todo el código. |
-| 5 | `tasks.yaml` | Estado y grafo de dependencias de las tareas (**SSOT único**). |
-| 6 | `TASKS.md` | Vista humana y diagrama Mermaid generados automáticamente. |
-| 7 | `docs/workflow-contract.md` | Las 10 decisiones que definen el workflow. |
+| 2 | `docs/lane.md` | Lane del proyecto: `tiny`, `lite` o `full`. |
+| 3 | `docs/layout.md` | Layout elegido para el stack, con fuentes. |
+| 4 | `docs/glossary.md` | Vocabulario del dominio. |
+| 5 | `README.md` | Visión del proyecto terminado. |
+| 6 | `.agents/codestyle.md` | Reglas de estilo obligatorias. |
+| 7 | `kanvas.json` | Estado y DAG de las tareas (**SSOT único**). |
+| 8 | `docs/workflow-contract.md` | Las decisiones que definen el workflow. |
+
+No hay `tasks.yaml` ni `TASKS.md`: Kanvas es el estado y el tablero es la vista.
 
 **Regla:** no asumas nada que no esté en `docs/specs.md`. Si una tarea necesita
-una decisión, pregúntala o documéntala en `docs/05-decisions.md` antes de codear.
+una decisión, pregúntala o documéntala en `docs/05-decisions.md` (lane lite+)
+antes de codear.
 
 ---
 
 ## 2. Roles
 
 ### Humano — design owner
-- Escribe **el primer diseño**: problema, usuarios, contratos, modelo de datos,
-  3–5 non-negotiables y una alternativa considerada (10–15 líneas).
-- Aprueba specs y tareas (`just approve`).
-- Verifica (`just verify`) y mergea. **Solo el humano mergea a la base.**
+- Escribe **el primer diseño**: problema, usuarios, contratos, datos,
+  3–5 non-negotiables y una alternativa considerada.
+- Elige **lane** y **perfil** (solo/team).
+- **Aprueba propuestas, revisa y marca done en el board.** Esas acciones no se
+  hacen por CLI.
+- Verifica y mergea. **Solo el humano mergea a la base.**
 
 ### Design reviewer (agente `architect`)
 - **Interroga** el diseño del humano (`/grill`): preguntas en rondas, con una
   respuesta recomendada, hasta que no quede nada asumido.
-- Propone alternativas y detecta riesgos; **no reescribe el diseño en silencio**.
-- Descompone en **slices verticales** demoables y propone tareas
-  (`just task propose ...`).
-- Ejecuta la **Fase 0 (scaffolding)**: tooling, test runner, linter, targets
-  `lint`/`test`/`dev` del Justfile, estructura y ejemplo de estilo.
-- Revisa el trabajo de los workers con **contexto limpio** cuando el humano lo pida.
+- Propone el **lane** y el **layout**; investiga el estándar del stack en
+  fuentes oficiales, las cita y las registra en `docs/layout.md`.
+- Descompone en **slices verticales** demoables y propone tareas con
+  `just propose` (Kanvas).
+- Ejecuta la **Fase 0 (scaffolding)**: tooling, `lint`/`test`/`dev`, layout y
+  ejemplo de estilo.
+- Revisa con **contexto limpio** y escribe `docs/reviews/<ID>.md` en lanes
+  `lite`/`full`.
 - **No** authora el primer diseño ni implementa el grueso de las features.
 
 ### Worker (agente `worker`)
 - Ejecuta **UNA tarea a la vez** (WIP=1).
-- Lee **solo la sección relevante** de `docs/specs.md` para su tarea (curse of
-  instructions: más contexto = peor adherencia), más el glosario y los ADRs.
+- Lee **solo la sección relevante** de `docs/specs.md`, más el glosario y los
+  ADRs.
 - Aplica **TDD estricto** y corre los **gates** antes de cada commit.
 - Trabaja en la rama `task/<ID>`; **nunca mergea**.
-- Actualiza el estado de la tarea con `just start <ID>` y `just finish <ID>`.
+- Usa Kanvas: `just status`, `just ready`, `just start <ID>`,
+  `just finish <ID> "<summary>"`, `just note <ID> "<text>"`.
 - **Edición de archivos:** al usar `edit`, copia el bloque **exacto** del archivo
   (indentación incluida). Si el bloque no es único o no estás seguro de sus
   espacios, usa `write` con el contenido completo en lugar de adivinar. Un `edit`
@@ -70,7 +84,8 @@ una decisión, pregúntala o documéntala en `docs/05-decisions.md` antes de cod
 2. **GREEN** — implementa el mínimo para que pase.
 3. **REFACTOR** — limpia manteniendo el verde.
 
-Evidencia: el test falla **antes** de implementar y pasa **después**. `just test` en verde al terminar.
+Evidencia: el test falla **antes** de implementar y pasa **después**. `just test`
+en verde al terminar.
 
 ---
 
@@ -79,11 +94,14 @@ Evidencia: el test falla **antes** de implementar y pasa **después**. `just tes
 1. `just lint` → sin errores.
 2. `just test` → sin errores.
 3. Formatear el código antes de commitear.
-4. `just gate` (o el hook pre-commit) verifica lint + test + integridad del grafo en `tasks.yaml`.
+4. `just gate` → lint + test + `kanvas check`.
 
 En el **repo plantilla**, `just gate` detecta el remoto y ejecuta
-`bin/self-gate.sh` (bash, Python y `tasks.yaml`) porque sus `lint`/`test` son
-stubs a propósito. En un **proyecto**, ejecuta el gate real del stack.
+`bin/self-gate.sh` (bash, Python y Kanvas) porque sus `lint`/`test` son stubs a
+propósito. En un **proyecto**, ejecuta el gate real del stack.
+
+`just commit "<msg>"` hace `git add -A` y commitea; úsalo en vez de recordar el
+`git add`.
 
 ---
 
@@ -103,63 +121,58 @@ Dos reglas para no inundar el contexto; detalle en la skill `token-tools` de
 
 ---
 
-## 6. No self-verify, review fresco y merge humano
+## 6. Review, verify y merge
 
 El agente que escribe **no** se marca done:
 
-1. El worker termina y deja la tarea en **Review** → `just finish <ID>`.
-2. Antes de la verificación humana, un **revisor con contexto limpio** (`/review`)
-   revisa el diff en dos ejes: contra `docs/specs.md` y contra
-   `.agents/codestyle.md` y `docs/non-negotiables.md`. No comparte contexto con
-   el worker.
-3. El **humano** revisa, verifica con `just verify <ID>` y mergea la rama
-   `task/<ID>`.
+1. El worker termina y deja la tarea en **Review** con
+   `just finish <ID> "<summary>"`.
+2. En lanes `lite`/`full`, un **revisor con contexto limpio** escribe
+   `docs/reviews/<ID>.md` con dos secciones separadas: `## Spec` y
+   `## Estándares`. `just review <ID>` comprueba que existe.
+3. El **humano** aprueba y marca **done en el board**.
+4. El **humano** mergea la rama `task/<ID>`.
 
-`done` = verificado por el humano **y** mergeado. Si el merge falla, la tarea
-vuelve a `review`.
+`done` = aprobado en el board **y** mergeado. Si el merge falla, vuelve a review.
+Si el agente necesita una decisión, `kanvas ask <ID> "<pregunta>"`: el board
+muestra “Waiting for you”.
 
 ---
 
-## 7. Single Source of Truth (tasks.yaml)
+## 7. Estado (Kanvas)
 
-`tasks.yaml` es la **única fuente de verdad** del estado de las tareas y sus
-dependencias (DAG). `TASKS.md` es una **vista derivada** generada
-automáticamente. `docs/roadmap.md` no existe: el plan vive en `tasks.yaml`
-(`phase`, `area`, `depends_on`).
+`kanvas.json` es la **única fuente de verdad** del estado y las dependencias.
+El board (`just board`) es la vista; `kanvas status` es la vista de terminal.
 
-| Estado | Comando CLI | Quién lo ejecuta |
-|--------|-------------|------------------|
-| Propuesta (🟣) | `just task propose ...` | Design reviewer o humano |
-| Aprobada / To Do (🔴) | `just approve <ID>` | Humano (auto a ⬜ si tiene dependencias pendientes) |
-| En curso (🟠) | `just start <ID>` | Worker (valida WIP=1 y dependencias en verde) |
-| En revisión (🔵) | `just finish <ID>` | Worker (notifica fin de implementación) |
-| Hecha (🟢) | `just verify <ID>` | **Humano** (desbloquea en cascada las dependientes) |
+| Estado | Quién lo mueve |
+| :--- | :--- |
+| `proposed` | El agente propone (`just propose`) |
+| `todo` | El humano aprueba en el board |
+| `doing` | El agente (`just start`) o el humano |
+| `review` | El agente (`just finish -m`) |
+| `done` | **Solo el humano**, en el board |
 
-- Cada transición vía CLI regenera `TASKS.md` con tablas y el diagrama Mermaid.
-  También se puede forzar con `just render`.
-- `just gate` valida que el grafo no tenga ciclos y que ninguna tarea activa
-  viole sus dependencias.
+`blocked` se calcula solo. No edites `kanvas.json` a mano: usa
+`just task <comando>` o `kanvas.py`.
 
 ---
 
 ## 8. Sesión típica
 
-1. El **humano** escribe 10–15 líneas de diseño (problema, contratos, datos,
-   non-negotiables, una alternativa).
-2. El **design reviewer** hace `/grill` y propone ADRs, glosario y slices
-   verticales. Si hace falta, `/direction` compara el estado con la spec.
-3. El **humano** aprueba (`just approve`).
-4. **Fase 0 (scaffolding)**: `lint`/`test`/`dev` reales y ejemplo de estilo.
+1. El **humano** escribe el diseño, elige lane y perfil.
+2. El **design reviewer** hace `/grill`, investiga el layout, propone tareas.
+3. El **humano** aprueba las propuestas en el board.
+4. **Fase 0**: layout, `lint`/`test`/`dev` reales y ejemplo de estilo.
 5. **Worker**: `just status` → `just ready` → `just start <ID>` → TDD → gates →
-   `just finish <ID>`.
-6. **Revisor fresco** (`/review`): spec + estándares, contexto limpio.
-7. **Humano**: `just verify` y merge de `task/<ID>`.
+   `just finish <ID> "<summary>"`.
+6. **Revisor fresco** (lite/full): `docs/reviews/<ID>.md`.
+7. **Humano**: done en el board y merge de `task/<ID>`.
 8. Reporte: qué hizo, qué quedó pendiente, qué decide el humano.
 
 **Presupuesto de contexto:** una tarea = una sesión. Si tiene más de ~5
 criterios de aceptación o toca más de ~5 archivos, se parte. Limpia el contexto
 entre tareas y, a mitad de una, si el agente repite errores o deshace sus
-cambios. Calibra el límite con tu modelo; no hay un número universal.
+cambios.
 
 ---
 
@@ -198,9 +211,9 @@ gobernanza. Frontera completa: `agent-governance/docs/agents-config.md`.
 - El agente predeterminado es el worker. El humano escribe el primer diseño.
 
 ### pi
-- Si el cliente expone las skills del proyecto, usa `/grill`, `/direction` y
-  `/handoff`. Si no, pídelas en lenguaje natural: el procedimiento está en
-  `.agents/skills/`.
+- Si el cliente expone las skills del proyecto, usa `/grill`, `/direction`,
+  `/review` y `/handoff`. Si no, pídelas en lenguaje natural: el procedimiento
+  está en `.agents/skills/`.
 - No cambies de proveedor por rol; el modelo es uno.
 
 ### agy
@@ -233,7 +246,21 @@ JWT con expiración y sin tokens en logs.
 
 ---
 
-## 14. Contrato de workflow
+## 14. Lanes, layout y perfil
 
-`docs/workflow-contract.md` contiene las 10 decisiones vigentes. Si este archivo
-y el contrato discrepan, gana el contrato y se corrige este archivo.
+- **Lane** (`docs/lane.md`): `tiny`, `lite` o `full`. El proyecto solo crea los
+  documentos de su lane; al cerrar el diseño, borra los que no apliquen o sigan
+  vacíos. Las plantillas completas viven en `docs/_templates/`.
+- **Layout** (`docs/layout.md`): decisión del proyecto, no del template. La Fase 0
+  investiga el estándar del stack, cita fuentes oficiales y la registra; el humano
+  aprueba. Los placeholders `src/`/`tests/` se borran si no aplican.
+- **Perfil**: `solo` por defecto (`integrate: direct`, sin PR obligatorio);
+  `team` cuando haya colaboración (`integrate: pr`, CODEOWNERS/approvals). En una
+  empresa manda el flujo de la empresa.
+
+---
+
+## 15. Contrato de workflow
+
+`docs/workflow-contract.md` contiene las decisiones vigentes. Si este archivo y
+el contrato discrepan, gana el contrato y se corrige este archivo.

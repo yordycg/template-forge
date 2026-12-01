@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# kanvas — usa la copia del proyecto o uvx. Kanvas es una dependencia, no
+# código vendorizado en el repo.
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+local="$root/.agents/skills/kanvas/kanvas.py"
+
+if [ -f "$local" ]; then
+    exec python3 "$local" "$@"
+fi
+
+if ! command -v uvx >/dev/null 2>&1; then
+    echo "Kanvas no está instalado. Corre 'just setup' (requiere uv)." >&2
+    exit 1
+fi
+
+exec uvx kanvas-board "$@"

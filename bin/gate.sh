@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # gate.sh — Gate pre-commit del flujo videcoding.
-# Verifica: stack definido + lint + tests + integridad de tasks.yaml.
+# Verifica: stack definido + lint + tests + integridad de Kanvas.
 #
 # Salida acotada a propósito: un agente que lee 3.000 líneas de log quema
 # contexto y pierde la línea del error. Se imprime 1 línea por paso en verde y
@@ -48,7 +48,7 @@ run_step "lint" just lint
 echo "→ [gate] Tests..."
 run_step "test" just test
 
-echo "→ [gate] Tareas e integridad del grafo (tasks.yaml)..."
-run_step "tasks.yaml" python3 bin/task.py check
+echo "→ [gate] Kanvas (estado y dependencias)..."
+run_step "kanvas" bin/kanvas check
 
 echo "✓ [gate] OK: listo para commit."

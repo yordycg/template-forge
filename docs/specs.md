@@ -9,7 +9,7 @@
 
 ## 2. Stack y tecnologías
 
-<!-- Lenguaje, frameworks, herramientas, versiones. Se confirma en la Fase 0 (scaffolding). -->
+<!-- Lenguaje, frameworks, herramientas, versiones. Se confirma en la Fase 0 (scaffolding), junto con docs/layout.md. -->
 
 ## 3. Comportamiento esperado
 
@@ -37,3 +37,4 @@
 
 <!-- | ADR | Fecha | Decisión | Motivo | -->
 <!-- Las reglas no negociables viven en docs/non-negotiables.md y se enlazan aquí. -->
+<!-- En lane lite+, el ADR vive en docs/05-decisions.md (cópialo de docs/_templates/). -->

@@ -5,8 +5,9 @@ integrate: direct
 t1:
   - docs/**
   - README.md
-limits: { lines: 60, files: 3 }
-# En el repo plantilla, `just gate` usa `bin/self-gate.sh`; en un proyecto,
-# corre el gate real del stack. `checks` es informativo para `change-class`.
+  - kanvas.json
+limits: { lines: 300, files: 10 }
+# Perfil: solo = `integrate: direct` (default); team = `integrate: pr`.
+# La allowlist ya bloquea el código: todo lo que no esté aquí es T2.
 checks:
   - just gate
