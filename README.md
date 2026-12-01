@@ -52,6 +52,9 @@ en `review`; en `lite`/`full` escribe `docs/reviews/<ID>.md`; el humano marca
 `done` en el board y mergea. Los worktrees son opcionales y solo para
 paralelismo real (`worktree-new <slug>`).
 
+`just ship "<msg>"` publica la rama: commit, push y PR. `just merge` (solo el
+humano) activa squash + auto-merge; `just done` vuelve a `main` y limpia.
+
 `just install-hooks` instala `pre-commit` (el gate) y `post-checkout`, que llama
 a `~/.local/bin/worktree-bootstrap` al crear un worktree enlazado. `worktree-new`
 es un helper global opcional; si no lo tienes, usa `git worktree add`.

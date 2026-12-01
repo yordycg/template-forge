@@ -52,6 +52,8 @@
   `docs/_templates/`.
 - Perfil `solo` por defecto (`integrate: direct`); `team` (`pr`) al colaborar.
 - `src/` y `tests/` se eliminan como placeholders; el layout lo define la Fase 0.
+- `just ship` publica la rama y abre el PR; `just merge` (humano) habilita
+  squash + auto-merge; `just done` vuelve a `main` y limpia.
 
 ## Revisión tras el piloto
 
