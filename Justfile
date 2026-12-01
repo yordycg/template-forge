@@ -15,6 +15,7 @@ setup:
     if [ ! -f .agents/skills/kanvas/kanvas.py ]; then
         uvx kanvas-board init
     fi
+    bash bin/setup
     if command -v opencode &>/dev/null; then
         mkdir -p .opencode
         ln -sfn ../.agents/agents .opencode/agent
@@ -70,7 +71,7 @@ commit MSG:
     git commit -m "{{MSG}}"
 
 # Publica la rama actual: commit, push y PR. No mergea.
-ship MSG:
+ship MSG *BODY:
     #!/usr/bin/env bash
     set -euo pipefail
     branch="$(git branch --show-current)"
@@ -85,8 +86,12 @@ ship MSG:
         echo "PR existente: $(gh pr view "$branch" --json url --jq .url)"
         exit 0
     fi
+    body="{{BODY}}"
+    if [ -z "$body" ]; then
+        body="$(git log -1 --pretty=%b)"
+    fi
     body_file="$(mktemp)"
-    { git log -1 --pretty=%b; printf '\n\nClass: T2\n'; } > "$body_file"
+    printf '%s\n\nClass: T2\n' "$body" > "$body_file"
     gh pr create --base main --head "$branch" --title "$(git log -1 --pretty=%s)" --body-file "$body_file"
     rm -f "$body_file"
 

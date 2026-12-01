@@ -25,7 +25,7 @@ just board                  # kanvas serve
 just lint / just test / just gate
 just self-gate              # solo en el repo plantilla
 just commit "<msg>"         # git add -A + commit
-just ship "<msg>"           # commit + push + PR
+just ship "<msg>" ["<body>"]  # commit + push + PR
 just merge                  # solo humano: squash + auto-merge + delete
 just done                   # main + pull + borrar rama
 just review <ID>            # exige docs/reviews/<ID>.md
