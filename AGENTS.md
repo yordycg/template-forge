@@ -1,6 +1,6 @@
-# AGENTS.md — Videcoding Workflow (Human design + Workers)
+# AGENTS.md — Forge Workflow (Human design + Workers)
 
-Este proyecto se ejecuta con el flujo **videcoding**: el **humano** escribe el
+Este proyecto se ejecuta con el flujo **forge**: el **humano** escribe el
 primer diseño y decide; el **design reviewer** (agente) lo interroga, propone
 alternativas y revisa; los **workers** ejecutan una tarea a la vez con **TDD
 estricto**. El estado vive en un tablero **Kanvas** (`kanvas.json`), que el
@@ -107,8 +107,7 @@ propósito. En un **proyecto**, ejecuta el gate real del stack.
 
 ## 5. Herramientas de tokens
 
-Dos reglas para no inundar el contexto; detalle en la skill `token-tools` de
-`agent-governance`.
+Dos reglas para no inundar el contexto; detalle en la skill base `token-tools`.
 
 - **`rtk` para salida verbosa**: `rtk git status`, `rtk git log`, `rtk ls`,
   `rtk test <cmd>`. Conserva el exit code; si oculta algo que necesitas, repite
@@ -118,6 +117,14 @@ Dos reglas para no inundar el contexto; detalle en la skill `token-tools` de
   disparo puntual, `rg`/`fd` es más barato.
 - Si un subcomando no baja ≥30 % el output en tu caso, no lo forces: mide y usa
   el original.
+
+### Seguridad
+
+- Carga `security-basics` cuando el cambio cruce una frontera de confianza:
+  auth, autorización, entradas, APIs, uploads, dependencias, PII o tools.
+- Carga `secrets-hygiene` para crear, guardar, rotar o depurar un secreto.
+- Las reglas que el proyecto no negocia van a `docs/non-negotiables.md` con un
+  test que falle si se rompen.
 
 ---
 
@@ -202,7 +209,7 @@ las credenciales y el thinking se configuran en el nodo (`dotfiles`:
 | **Scout** | `opencode-go/deepseek-v4.1-flash` | Exploración/investigación |
 
 Cambiar de modelo es editar el `model:` de `.agents/agents/*.md`; no se toca la
-gobernanza. Frontera completa: `agent-governance/docs/agents-config.md`.
+gobernanza. El proveedor y las credenciales viven en el nodo, no en el proyecto.
 
 ---
 
@@ -232,7 +239,8 @@ en el `opencode.json` del repo únicamente los servidores que ese perfil pide.
 
 - 3–5 servidores activos, read-only y nunca contra producción.
 - Secretos por variable de entorno (`{env:NAME}` en OpenCode); nunca el token literal.
-- Catálogo: `agent-governance/mcp/README.md` · política: `mcp/policy.md`.
+- La política MCP vive en la plataforma; aquí se declara el perfil del proyecto
+  y los servidores de dominio.
 - El agente propone; el humano decide. No instala MCP por su cuenta.
 
 ---

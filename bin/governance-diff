@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# =============================================================================
+# governance-diff.sh — compara la gobernanza del proyecto con el template base.
+#
+# Lee .agents/governance.yaml (base + ref) y muestra diferencias en
+# .agents/skills y AGENTS.md. No aplica nada: el proyecto decide qué conservar.
+#
+# Uso: bash bin/governance-diff.sh
+# =============================================================================
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+GOV="$ROOT/.agents/governance.yaml"
+
+if [ -f "$ROOT/.template" ]; then
+    echo "governance-diff: repo template; no hay base externa que comparar."
+    exit 0
+fi
+
+if [ ! -f "$GOV" ]; then
+    echo "governance-diff: falta $GOV" >&2
+    exit 1
+fi
+
+base="$(awk -F': *' '$1 == "base" {print $2; exit}' "$GOV")"
+ref="$(awk -F': *' '$1 == "ref" {print $2; exit}' "$GOV")"
+if [ -z "$base" ] || [ -z "$ref" ]; then
+    echo "governance-diff: base y ref son obligatorios en $GOV" >&2
+    exit 1
+fi
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+if ! git clone --quiet "https://github.com/${base}.git" "$tmp/base" 2> /dev/null; then
+    echo "governance-diff: no se pudo clonar ${base}" >&2
+    exit 1
+fi
+if ! git -C "$tmp/base" checkout --quiet "$ref" 2> /dev/null; then
+    echo "governance-diff: ${base} no tiene el ref ${ref}" >&2
+    exit 1
+fi
+
+changed=0
+{
+    diff -ru --exclude=kanvas "$tmp/base/.agents/skills" "$ROOT/.agents/skills" || true
+    diff -u "$tmp/base/AGENTS.md" "$ROOT/AGENTS.md" || true
+} > "$tmp/diff"
+
+if [ -s "$tmp/diff" ]; then
+    changed=1
+    cat "$tmp/diff"
+fi
+
+if [ "$changed" -eq 0 ]; then
+    echo "governance-diff: sin diferencias con ${base}@${ref}."
+else
+    echo
+    echo "governance-diff: diferencias contra ${base}@${ref}. No se aplicó nada."
+fi

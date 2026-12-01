@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# post-merge — sweep worktrees whose work already landed.
+#
+# Calls the global helper when it exists; always exits 0 so a pull is never
+# blocked by cleanup.
+set -uo pipefail
+
+helper="$HOME/.local/bin/worktree-done"
+[ -x "$helper" ] || exit 0
+
+"$helper" --merged-all || true
+exit 0

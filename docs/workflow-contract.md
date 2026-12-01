@@ -8,8 +8,8 @@
 
 ## Alcance
 
-- **Este repo es el método.** `agent-governance` y `dotfiles` son satélites
-  opcionales: el template funciona con `git`, `just` y `python3`.
+- **Este repo es el método.** `dotfiles` es la plataforma (clientes, tools,
+  credenciales); el template funciona con `git`, `just` y `python3`.
 - **El `AGENTS.md` del repo es la ley local.** Un módulo de `learning-path`
   conserva sus reglas (no spoonfeeding); un proyecto nacido de este template
   usa las de aquí. No se mezclan.
@@ -19,8 +19,8 @@
 | # | Decisión | Regla |
 | :--- | :--- | :--- |
 | 1 | Qué es el template | Método delgado: spec, tareas, TDD, gates, review e integración. Sin orquestación de máquina ni pin. |
-| 2 | Governance y dotfiles | Congelados. Archivar o reducir se decide después del piloto, no antes. |
-| 3 | Skills base | Se quedan en governance ahora; se mueven al template después del piloto. |
+| 2 | Governance y dotfiles | La base de gobernanza vive en este template; `dotfiles` es la plataforma. `agent-governance` está archivado. |
+| 3 | Skills base | Las 12 skills viven aquí y los proyectos podan. Las de dotfiles son repo-local, no globales. |
 | 4 | `meta/` | `docs/_templates/meta/`; opcional y fuera del camino crítico: es negocio, no método. |
 | 5 | "Done" | Rama `task/<ID>` → `just gate` → review → done en el board → merge humano. El agente nunca mergea a la base. |
 | 6 | Diseño | Lo escribe el humano primero; el agente grilla y revisa. Modo `fast` solo para proyectos desechables. |
@@ -64,6 +64,7 @@
 
 ## Revisión tras el piloto
 
-- ¿Archivar governance o reducirlo a un `core` de 30 líneas?
-- ¿Mover las skills base al template?
-- ¿Renombrar el rol `architect` a `designer` o `griller`?
+- Governance: archivada; la base quedó en este template y la plataforma en
+  `dotfiles`.
+- Skills base: movidas (12 en el template; 4 repo-local en `dotfiles`).
+- Rol `architect`: se mantiene como design reviewer; no se renombra.

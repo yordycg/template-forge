@@ -1,6 +1,7 @@
 ---
 name: grill
-description: Interroga al humano sobre su diseño en rondas hasta que no quede nada asumido, y actualiza glosario y ADRs. Úsala antes de aprobar una spec o descomponer tareas. No escribas código.
+description: Interroga al humano sobre su diseño en rondas hasta que no quede nada asumido, y actualiza glosario y ADRs. Úsala antes de aprobar una spec o descomponer tareas. No escribas código. Use when a design needs adversarial questions before coding; do not use to write code.
+scope: project
 ---
 
 # Grill

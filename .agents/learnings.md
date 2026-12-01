@@ -7,4 +7,4 @@ Este archivo contiene las lecciones aprendidas, restricciones del entorno y deci
 - **Cierre de Sesión:** Al resolver un bug complejo o tomar una decisión de arquitectura no obvia, agregar un resumen conciso de 1-2 bullets.
 
 ## Lecciones del Proyecto
-- (Inicializado bajo el estándar Videcoding + SDD Fases 0–7).
+- (Inicializado bajo el estándar Forge + SDD Fases 0–7).

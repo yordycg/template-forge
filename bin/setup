@@ -3,8 +3,14 @@
 # In the template repo itself it is a no-op.
 set -euo pipefail
 
-if git remote get-url origin 2>/dev/null | grep -q 'yordycg/template-videcoding'; then
-    exit 0
+if [ -f .template ]; then
+    origin="$(git remote get-url origin 2> /dev/null || true)"
+    case "$origin" in
+        *template-videcoding* | *template-forge*) exit 0 ;;
+    esac
+    # Proyecto creado desde el template (p. ej. "Use this template"): el
+    # marcador sobra y este es el momento de fijar título y podar historia.
+    rm -f .template
 fi
 
 top="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
@@ -18,7 +24,7 @@ import sys
 path = "kanvas.json"
 with open(path, encoding="utf-8") as f:
     data = json.load(f)
-if data.get("title") == "template-videcoding":
+if data.get("title") == "template-forge":
     data["title"] = sys.argv[1]
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)

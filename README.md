@@ -17,7 +17,10 @@
 
 ## Requisitos
 
-<!-- Stack y dependencias del sistema. -->
+- `just`, `python3` y `git`.
+- `uv` para instalar Kanvas (`uvx kanvas-board init`).
+- `gitleaks` para el gate de secretos.
+- `gh` opcional, para `just ship`/`just merge`.
 
 ## Instalación
 
@@ -59,9 +62,16 @@ paralelismo real (`worktree-new <slug>`).
 squash y borra la rama; sin checks requeridos no usa `--auto`. `just done` vuelve
 a `main` y limpia.
 
-`just install-hooks` instala `pre-commit` (el gate) y `post-checkout`, que llama
-a `~/.local/bin/worktree-bootstrap` al crear un worktree enlazado. `worktree-new`
-es un helper global opcional; si no lo tienes, usa `git worktree add`.
+`just install-hooks` instala `pre-commit` (el gate), `post-checkout` (bootstrap
+de worktrees vía `~/.local/bin/worktree-bootstrap`) y `post-merge` (limpieza vía
+`worktree-done`). `worktree-new` es un helper global opcional; si no lo tienes,
+usa `git worktree add`.
+
+## Gobernanza
+
+La base vive en `.agents/skills` (12 skills: 7 base + 5 de método). El proyecto
+puede podar o añadir; `AGENTS.md` es la ley local. `just governance-diff`
+compara contra `yordycg/template-forge@v0.1.0` sin aplicar cambios.
 
 ## Tests
 
