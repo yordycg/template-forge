@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # gate.sh — Gate pre-commit del flujo videcoding.
-# Verifica: stack definido + lint + tests + integridad de Kanvas.
+# Verifica: stack definido + secretos + lint + tests + integridad de Kanvas.
 #
 # Salida acotada a propósito: un agente que lee 3.000 líneas de log quema
 # contexto y pierde la línea del error. Se imprime 1 línea por paso en verde y
@@ -41,6 +41,14 @@ run_step() {
 
 echo "→ [gate] Stack definido (sin stubs de Fase 0)..."
 bash bin/check-stubs.sh
+
+echo "→ [gate] Secretos..."
+if command -v gitleaks >/dev/null 2>&1; then
+    run_step "gitleaks" gitleaks protect --staged --redact
+else
+    echo "✗ [gate] gitleaks no está instalado (mise install gitleaks)" >&2
+    exit 1
+fi
 
 echo "→ [gate] Lint..."
 run_step "lint" just lint

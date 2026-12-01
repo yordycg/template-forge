@@ -39,7 +39,7 @@ para el template.
 3. `just finish <ID> "<summary>"`.
 4. En `lite`/`full`: `/review` y `just review <ID>`.
 5. `just ship "<msg>"`; revisa el PR en el navegador.
-6. `just merge` (humano); `just done`.
+6. `CONFIRM=merge just merge` (humano); `just done`.
 7. `just done` vuelve a `main` y limpia.
 
 ## Qué no hacer
