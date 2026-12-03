@@ -13,10 +13,10 @@ el board siguen.
 
 | Necesidad | Herramienta | Cómo |
 | :--- | :--- | :--- |
-| Chat con agentes | Pi / OpenCode | Un pane por agente |
+| Chat con agentes | T3 webapp / Pi / OpenCode | T3 threads o un pane por agente |
 | Tareas y grafo | Kanvas | `just board` (navegador) |
 | Estado en terminal | Kanvas | `just status`, `just ready` |
-| PR y diff | GitHub | `just ship` imprime la URL; revisa y mergea en navegador/móvil |
+| PR y diff | GitHub | `just ship` imprime la URL; revisa y autoriza el merge |
 | Diagramas | Mermaid | Markdown en `docs/`; render en VS Code, Obsidian o GitHub |
 | Notas | `docs/` | `specs.md`, `glossary.md`, `05-decisions.md` (lite+) |
 
@@ -32,6 +32,17 @@ herdr pane run "just board"
 Si Herdr cambia, Kanvas y el navegador siguen. No escribas un plugin de Herdr
 para el template.
 
+## T3 Code (opcional)
+
+T3 Code webapp es otro host: server local + navegador, sin Electron. Los
+adaptadores de agentes viven en `.github/agents/` y el proyecto trae `t3.json`
+con `defaultThreadEnvMode: "local"`. Usa **New worktree** cuando Freya delegue
+varios escritores; si el worktree no tiene Kanvas, corre `just setup` una vez.
+`kanvas.json` sigue siendo la única fuente de verdad; T3 no lo reemplaza.
+
+El merge no lo inicia el agente: el humano autoriza y el agente puede ejecutar
+`merge-pr` o `CONFIRM=merge just merge`. Si no hay autorización, para en el PR.
+
 ## Ciclo diario
 
 1. `just status` o `just board`.
@@ -39,7 +50,8 @@ para el template.
 3. `just finish <ID> "<summary>"`.
 4. En `lite`/`full`: `/review` y `just review <ID>`.
 5. `just ship "<msg>"`; revisa el PR en el navegador.
-6. `CONFIRM=merge just merge` (humano); `just done`.
+6. El humano autoriza el merge; el agente puede ejecutar
+   `merge-pr`/`CONFIRM=merge just merge`; `just done`.
 7. `just done` vuelve a `main` y limpia.
 
 ## Qué no hacer

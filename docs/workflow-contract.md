@@ -22,7 +22,7 @@
 | 2 | Governance y dotfiles | La base de gobernanza vive en este template; `dotfiles` es la plataforma. `agent-governance` está archivado. |
 | 3 | Skills base | Las 12 skills viven aquí y los proyectos podan. Las de dotfiles son repo-local, no globales. |
 | 4 | `meta/` | `docs/_templates/meta/`; opcional y fuera del camino crítico: es negocio, no método. |
-| 5 | "Done" | Rama `task/<ID>` → `just gate` → review → done en el board → merge humano. El agente nunca mergea a la base. |
+| 5 | "Done" | Rama `task/<ID>` → `just gate` → review → done en el board → **merge autorizado**. El humano autoriza; el agente puede ejecutar `merge-pr` o `CONFIRM=merge just merge`; el worker nunca mergea. |
 | 6 | Diseño | Lo escribe el humano primero; el agente grilla y revisa. Modo `fast` solo para proyectos desechables. |
 | 7 | Descomposición | Slices verticales demoables. El prefactoring y la Fase 0 pueden ser horizontales. |
 | 8 | Review | Contexto limpio y dos ejes (spec + estándares), más la revisión humana. El worker no se auto-revisa. |
@@ -61,6 +61,21 @@
 - `done` es una acción del board; el agente no edita `kanvas.json` a `done`.
 - En `solo`, T1 (docs/estado) va directo; el código es T2 y va por PR. Si el
   proyecto es público, se despliega o toca datos, usa `integrate: pr`.
+
+## Actualización 2026-12-03 — T3 y merge autorizado
+
+- **T3 Code webapp es un host opcional**, no parte del método. Los adaptadores
+  viven en `.github/agents/` (`freya`, `architect`, `worker`, `reviewer`,
+  `scout`); los roles canónicos siguen en `.agents/agents/`.
+- `t3.json` deja `defaultThreadEnvMode: "local"` para respetar el camino por
+  defecto del template. Usa **New worktree** cuando Freya delegue varios
+  escritores en paralelo; el estado sigue en `kanvas.json`.
+- El merge deja de ser “solo el humano ejecuta”: **el humano autoriza** y el
+  agente puede ejecutar `merge-pr` (si está instalado) o
+  `CONFIRM=merge just merge`; sin autorización, para en el PR. El worker nunca
+  mergea.
+- La revisión del merge no cambia el método: specs, TDD, gates, review y gate
+  humano siguen siendo la fuente de verdad.
 
 ## Revisión tras el piloto
 

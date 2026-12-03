@@ -5,8 +5,10 @@ primer diseño y decide; el **design reviewer** (agente) lo interroga, propone
 alternativas y revisa; los **workers** ejecutan una tarea a la vez con **TDD
 estricto**. El estado vive en un tablero **Kanvas** (`kanvas.json`), que el
 humano aprueba y cierra en el navegador. Este archivo es la fuente de verdad
-universal para **cualquier agente** (OpenCode, Pi, Antigravity): las reglas son
-agnósticas a la herramienta.
+universal para **cualquier agente** (OpenCode, Pi, Antigravity) y para la webapp
+**T3 Code** como host: las reglas son agnósticas a la herramienta. Los
+adaptadores de agentes T3 viven en `.github/agents/`; los roles canónicos siguen
+en `.agents/agents/`.
 
 > **Ley local:** este `AGENTS.md` manda en los proyectos nacidos de este
 > template. Un repo de aprendizaje conserva sus propias reglas (por ejemplo,
@@ -46,7 +48,19 @@ antes de codear.
 - Elige **lane** y **perfil** (solo/team).
 - **Aprueba propuestas, revisa y marca done en el board.** Esas acciones no se
   hacen por CLI.
-- Verifica y mergea. **Solo el humano mergea a la base.**
+- Verifica y **autoriza** el merge. **Solo el humano autoriza el merge a la
+  base**; el agente puede ejecutarlo con `merge-pr` (o
+  `CONFIRM=merge just merge`) cuando tú lo autorizas. El worker no mergea.
+
+### Lead / orquestador (`freya`, opcional en T3)
+
+- Recibe el objetivo, lee el estado y delega en `architect`, `worker`,
+  `reviewer` y `scout`.
+- No authora el primer diseño ni sustituye al humano; propone tareas y verifica
+  evidencia.
+- El merge sigue la regla del humano: autorización explícita, nunca por
+  iniciativa del lead.
+- En OpenCode/Pi no hace falta: puedes seguir cambiando de rol con `Tab`.
 
 ### Design reviewer (agente `architect`)
 - **Interroga** el diseño del humano (`/grill`): preguntas en rondas, con una
@@ -138,7 +152,8 @@ El agente que escribe **no** se marca done:
    `docs/reviews/<ID>.md` con dos secciones separadas: `## Spec` y
    `## Estándares`. `just review <ID>` comprueba que existe.
 3. El **humano** aprueba y marca **done en el board**.
-4. El **humano** mergea la rama `task/<ID>`.
+4. El **humano autoriza** el merge; el agente puede ejecutarlo con `merge-pr` o
+   `CONFIRM=merge just merge`. El worker nunca mergea.
 
 `done` = aprobado en el board **y** mergeado. Si el merge falla, vuelve a review.
 Si el agente necesita una decisión, `kanvas ask <ID> "<pregunta>"`: el board
@@ -187,10 +202,11 @@ cambios.
 
 - [Conventional Commits](https://www.conventionalcommits.org/) en inglés (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
 - **Un checkpoint significativo = un commit.** El historial de git es el plan.
-- La rama de trabajo es `task/<ID>`; el merge lo hace el humano.
+- La rama de trabajo es `task/<ID>`; el merge lo **autoriza** el humano.
 - `just ship "<msg>" ["<body>"]` publica la rama: commit, push y PR. No mergea.
-- `just merge` es **solo humano**: `CONFIRM=merge just merge`; corre el gate y
-  no usa `--auto` sin checks requeridos. `just done` vuelve a main y limpia.
+- `just merge` exige autorización humana: el agente puede ejecutar
+  `CONFIRM=merge just merge` solo si el humano la dio; corre el gate y no usa
+  `--auto` sin checks requeridos. `just done` vuelve a main y limpia.
 - No abusar de comentarios ni tokens: código autodocumentado (ver `.agents/codestyle.md`).
 
 ---
@@ -269,8 +285,8 @@ JWT con expiración y sin tokens en logs.
   `team` cuando haya colaboración (`integrate: pr`, CODEOWNERS/approvals). En una
   empresa manda el flujo de la empresa.
 - En `solo`, T1 (docs/estado) va directo; **el código es T2** y va por PR con
-  merge humano. Si el proyecto es público, se despliega o toca datos, usa
-  `integrate: pr` para todo.
+  merge autorizado (humano; el agente lo ejecuta solo con permiso). Si el
+  proyecto es público, se despliega o toca datos, usa `integrate: pr` para todo.
 
 ---
 
