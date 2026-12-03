@@ -95,7 +95,7 @@ ship MSG *BODY:
     gh pr create --base main --head "$branch" --title "$(git log -1 --pretty=%s)" --body-file "$body_file"
     rm -f "$body_file"
 
-# Solo el humano: CONFIRM=merge just merge. Corre el gate y mergea.
+# Requiere autorización humana: CONFIRM=merge just merge. Corre el gate y mergea.
 merge:
     #!/usr/bin/env bash
     set -euo pipefail

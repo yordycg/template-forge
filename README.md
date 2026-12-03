@@ -52,15 +52,17 @@ su lane.
 
 ## Review y merge
 
-Una tarea, una rama `task/<ID>`. El agente nunca mergea a la base: deja la tarea
+Una tarea, una rama `task/<ID>`. El agente no mergea por su cuenta: deja la tarea
 en `review`; en `lite`/`full` escribe `docs/reviews/<ID>.md`; el humano marca
-`done` en el board y mergea. Los worktrees son opcionales y solo para
-paralelismo real (`worktree-new <slug>`).
+`done` en el board y **autoriza** el merge. El agente puede ejecutarlo con
+`merge-pr` o `CONFIRM=merge just merge` cuando tiene esa autorización; el worker
+nunca mergea. Los worktrees son opcionales y solo para paralelismo real
+(`worktree-new <slug>`).
 
 `just ship "<msg>" ["<body>"]` publica la rama: commit, push y PR. `just merge`
-(solo el humano) se ejecuta como `CONFIRM=merge just merge`: corre el gate,
-squash y borra la rama; sin checks requeridos no usa `--auto`. `just done` vuelve
-a `main` y limpia.
+se ejecuta como `CONFIRM=merge just merge` con autorización humana: corre el
+gate, squash y borra la rama; sin checks requeridos no usa `--auto`. `just done`
+vuelve a `main` y limpia.
 
 `just install-hooks` instala `pre-commit` (el gate), `post-checkout` (bootstrap
 de worktrees vía `~/.local/bin/worktree-bootstrap`) y `post-merge` (limpieza vía
