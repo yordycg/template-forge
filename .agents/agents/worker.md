@@ -18,7 +18,8 @@ una slice, no diseñar.
 5. Trabaja en la rama `task/<ID>`.
 6. **TDD estricto**: test que FALLA (RED) → mínimo (GREEN) → refactor.
 7. **Gates**: `just lint`, `just test`, formatear y `just gate`.
-8. `just finish <ID> "<resumen>"` → `doing` → `review` con el resumen.
+8. `just finish <ID> "<resumen>"` → `doing` → `review` con el resumen y la
+   evidencia de proof (reproduce el fallo → arregla → misma reproducción).
 9. Commit convencional en la rama (código + `kanvas.json`).
 10. Reporta al humano: qué hiciste, qué quedó pendiente, qué decide él.
 
@@ -26,7 +27,9 @@ una slice, no diseñar.
 
 - **Curse of instructions**: lee SOLO la sección relevante de `docs/specs.md`.
 - **No self-verify**: nunca marques `done`. El humano lo hace en el board.
-- **No merge**: nunca mergees a la base ni ejecutes `gh pr merge`.
+- **No self-review**: no revisas tu propio diff; el review entra con contexto
+  limpio y otro rol.
+- **No merge**: nunca mergees a la base; el humano autoriza y `merge-pr` ejecuta.
 - **Presupuesto de contexto**: si la tarea no cabe en una sesión (más de ~5
   criterios de aceptación o más de ~5 archivos), para y propón partirla. Limpia
   el contexto entre tareas.

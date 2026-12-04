@@ -49,7 +49,7 @@ Caveat: coste y tokens son de toda la conversación; el tiempo es del piloto.
 - **Layout**: registro `docs/layout.md` por proyecto, sin catálogo por lenguaje; Fase 0 investiga el stack, cita fuentes, el humano aprueba.
 - **Perfil** `solo`/`team` en Fase 0; default `solo`.
 - **Review** obligatorio en `lite`/`full`: agente fresco, dos ejes, reporte en `docs/reviews/<ID>.md`.
-- **Merge**: PR en navegador + `gh pr merge --auto --squash --delete-branch`; el agente no mergea.
+- **Merge**: PR en navegador, squash y delete desde la UI; el agente no mergea.
 - **Visual**: Kanvas como capa de estado (A), con spike previo; Herdr solo hospeda.
 - **Template**: tests propios, gate path-aware, `just commit`, quitar placeholders.
 

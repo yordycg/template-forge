@@ -6,9 +6,9 @@ alternativas y revisa; los **workers** ejecutan una tarea a la vez con **TDD
 estricto**. El estado vive en un tablero **Kanvas** (`kanvas.json`), que el
 humano aprueba y cierra en el navegador. Este archivo es la fuente de verdad
 universal para **cualquier agente** (OpenCode, Pi, Antigravity) y para la webapp
-**T3 Code** como host: las reglas son agnósticas a la herramienta. Los
-adaptadores de agentes T3 viven en `.github/agents/`; los roles canónicos siguen
-en `.agents/agents/`.
+**T3 Code** como host: las reglas son agnósticas a la herramienta. Los roles
+canónicos viven en `.agents/agents/`; en T3 el rol va en el BRIEF y el modelo,
+no en un adaptador específico.
 
 > **Ley local:** este `AGENTS.md` manda en los proyectos nacidos de este
 > template. Un repo de aprendizaje conserva sus propias reglas (por ejemplo,
@@ -117,6 +117,9 @@ propósito. En un **proyecto**, ejecuta el gate real del stack.
 `just commit "<msg>"` hace `git add -A` y commitea; úsalo en vez de recordar el
 `git add`.
 
+Antes de `just finish`, adjunta la evidencia de proof (§6): reproducción del
+fallo, arreglo y la misma reproducción en verde.
+
 ---
 
 ## 5. Herramientas de tokens
@@ -142,7 +145,7 @@ Dos reglas para no inundar el contexto; detalle en la skill base `token-tools`.
 
 ---
 
-## 6. Review, verify y merge
+## 6. Review, verify, proof y merge
 
 El agente que escribe **no** se marca done:
 
@@ -158,6 +161,47 @@ El agente que escribe **no** se marca done:
 `done` = aprobado en el board **y** mergeado. Si el merge falla, vuelve a review.
 Si el agente necesita una decisión, `kanvas ask <ID> "<pregunta>"`: el board
 muestra “Waiting for you”.
+
+### Presupuesto de review
+
+- **3 rondas** por tarea; **5** solo si toca seguridad, datos, autenticación o
+  un non-negotiable. Los nits no abren otra ronda.
+- **Builder ≠ reviewer**: quien escribe no revisa su diff. El revisor entra con
+  contexto limpio y, si el host lo permite, con otro modelo.
+- **Sin revisores anidados**: el revisor revisa el diff él mismo; no delega la
+  revisión.
+- Cada ronda cierra con veredicto (`approve`, `approve with nits`,
+  `request changes`). Agotado el presupuesto, para y escala al humano.
+- **Dismissals por escrito**: descartar un hallazgo exige una respuesta en el PR
+  con el motivo (falso positivo, fuera de scope, decisión aceptada). Sin
+  respuesta, el hallazgo sigue abierto.
+- **Disclosure en el PR**, como última línea:
+  `Reviewed by <modelo>, N rounds, <verdict>`. Si no hubo review independiente,
+  `Reviewed by none (solo <modelo>)`.
+
+### Proof (evidencia)
+
+Sin evidencia no hay `done`; la falta de proof es un **blocker** de review.
+
+1. **Reproduce** el fallo o el comportamiento actual antes de tocar código
+   (comando, test en rojo o el error tal cual).
+2. **Arregla** con el cambio mínimo.
+3. **Repite la misma reproducción**: ahora pasa.
+4. **Corre la app** o el flujo real afectado, no solo los tests.
+5. **Verde en CI y gates**: `just gate` y los checks del PR.
+6. **Adjunta la evidencia** en el PR: salida de los comandos, tests y captura si
+   aplica. Sin eso, el review devuelve `request changes`.
+
+### Merge
+
+- Un solo camino: `merge-pr`, invocado por `CONFIRM=merge just merge` (o
+  directamente). `merge-pr` aplica `.agents/policy.yml`: `merge: delegated`,
+  `merge_checks` y `merge_protected`.
+- Las rutas protegidas (`.agents/**`, `AGENTS.md`, `docs/non-negotiables.md`,
+  `.github/**`) exigen confirmación humana explícita:
+  `CONFIRM_PROTECTED=1 CONFIRM=merge just merge`.
+- Si `merge-pr` no está instalado, `just merge` falla con el comando exacto; no
+  hay fallback a `gh`.
 
 ---
 
@@ -204,9 +248,9 @@ cambios.
 - **Un checkpoint significativo = un commit.** El historial de git es el plan.
 - La rama de trabajo es `task/<ID>`; el merge lo **autoriza** el humano.
 - `just ship "<msg>" ["<body>"]` publica la rama: commit, push y PR. No mergea.
-- `just merge` exige autorización humana: el agente puede ejecutar
-  `CONFIRM=merge just merge` solo si el humano la dio; corre el gate y no usa
-  `--auto` sin checks requeridos. `just done` vuelve a main y limpia.
+- `just merge` exige autorización humana y ejecuta `merge-pr`: el gate y las
+  rutas protegidas salen de `.agents/policy.yml`. Si `merge-pr` falta, falla
+  con el comando exacto y no usa `gh`. `just done` vuelve a main y limpia.
 - No abusar de comentarios ni tokens: código autodocumentado (ver `.agents/codestyle.md`).
 
 ---
@@ -223,6 +267,7 @@ las credenciales y el thinking se configuran en el nodo (`dotfiles`:
 | **Design reviewer** (`architect`) | `opencode-go/deepseek-v4.1-flash` | Grilling, design review, ADRs, Fase 0 |
 | **Worker** | `opencode-go/deepseek-v4.1-flash` | Slices verticales con TDD estricto |
 | **Scout** | `opencode-go/deepseek-v4.1-flash` | Exploración/investigación |
+| **Reviewer** (`reviewer`) | `opencode-go/deepseek-v4-pro` | Review de solo lectura con contexto limpio |
 
 Cambiar de modelo es editar el `model:` de `.agents/agents/*.md`; no se toca la
 gobernanza. El proveedor y las credenciales viven en el nodo, no en el proyecto.
@@ -232,7 +277,7 @@ gobernanza. El proveedor y las credenciales viven en el nodo, no en el proyecto.
 ## 11. Notas por agente
 
 ### opencode
-- Subagentes en `.agents/agents/`: `architect.md` (design reviewer), `worker.md` y `scout.md`.
+- Subagentes en `.agents/agents/`: `architect.md` (design reviewer), `worker.md`, `scout.md` y `reviewer.md`.
 - El comando `just setup` crea automáticamente el symlink `.opencode/agent -> ../.agents/agents` (ignorado en git) para que OpenCode cargue los roles con `Tab`.
 - El agente predeterminado es el worker. El humano escribe el primer diseño.
 

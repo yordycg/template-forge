@@ -34,11 +34,13 @@ para el template.
 
 ## T3 Code (opcional)
 
-T3 Code webapp es otro host: server local + navegador, sin Electron. Los
-adaptadores de agentes viven en `.github/agents/` y el proyecto trae `t3.json`
-con `defaultThreadEnvMode: "local"`. Usa **New worktree** cuando Freya delegue
-varios escritores; si el worktree no tiene Kanvas, corre `just setup` una vez.
-`kanvas.json` sigue siendo la única fuente de verdad; T3 no lo reemplaza.
+T3 Code webapp es otro host: server local + navegador, sin Electron. Los roles
+canónicos viven en `.agents/agents/` y el proyecto trae `t3.json` con
+`defaultThreadEnvMode: "local"`. En T3 el rol va en el BRIEF y el modelo, no en
+un adaptador. Usa **New worktree** (`isolation: "worktree"`) cuando Freya delegue
+varios escritores; el default sigue en `local` para trabajo en solitario. Si el
+worktree no tiene Kanvas, corre `just setup` una vez. `kanvas.json` sigue siendo
+la única fuente de verdad; T3 no lo reemplaza.
 
 El merge no lo inicia el agente: el humano autoriza y el agente puede ejecutar
 `merge-pr` o `CONFIRM=merge just merge`. Si no hay autorización, para en el PR.
