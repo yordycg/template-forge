@@ -164,7 +164,8 @@ El agente que escribe **no** se marca done:
    vacío, ambas secciones y la línea de disclosure.
 4. `just ship "<msg>" ["<body>"] [--task <ID>]` publica la rama y el PR. Deriva
    `Task:` de `task/<ID>` y `Lane:` de `docs/lane.md`, y rellena
-   `.github/pull_request_template.md` (proof RED→GREEN, review y disclosure).
+   `.github/pull_request_template.md` (estructura de proof RED→GREEN y review);
+   la línea `Reviewed by` se completa con el veredicto real.
    En `merge_checks`, `lite`/`full` vuelve a validar el review del rango con
    `bin/review-check.sh --range origin/main...HEAD`.
 5. El **humano** aprueba y marca **done en el board**.
