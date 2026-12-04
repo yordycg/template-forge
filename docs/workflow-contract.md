@@ -137,6 +137,18 @@
   incluidos archivos sin commitear. En local no cambia.
 - **Reproducción:** `CI=true just gate`; detalle en `README.md` § CI.
 
+## Actualización 2026-12-04 — F8 P6: ergonomía de Kanvas
+
+- **Wrappers en el Justfile:** `just ask <ID> "<pregunta>"` (tarea en espera en
+  el board), `just show <ID>` (descripción, dependencias y notas) y
+  `just batch <archivo.json>` (propuestas en lote, todo o nada). `batch` falla
+  con un mensaje claro si el archivo no existe.
+- **Aprobación:** el agente propone con `just propose` (pocas tareas) o
+  `just batch` (>3); aprobar, revisar y marcar `done` siguen siendo del humano
+  en el board.
+- **Docs:** `AGENTS.md`, `.agents/rules.md`, `docs/harness.md` y
+  `.agents/agents/architect.md` documentan el flujo y el cheatsheet.
+
 ## Revisión tras el piloto
 
 - Governance: archivada; la base quedó en este template y la plataforma en

@@ -15,10 +15,26 @@ el board siguen.
 | :--- | :--- | :--- |
 | Chat con agentes | T3 webapp / Pi / OpenCode | T3 threads o un pane por agente |
 | Tareas y grafo | Kanvas | `just board` (navegador) |
-| Estado en terminal | Kanvas | `just status`, `just ready` |
+| Estado en terminal | Kanvas | `just status`, `just ready`, `just show <ID>` |
+| Preguntas y aprobación | Kanvas | `just ask <ID>`; aprobación en el board |
 | PR y diff | GitHub | `just ship` imprime la URL; revisa y autoriza el merge |
 | Diagramas | Mermaid | Markdown en `docs/`; render en VS Code, Obsidian o GitHub |
 | Notas | `docs/` | `specs.md`, `glossary.md`, `05-decisions.md` (lite+) |
+
+## Cheatsheet de Kanvas
+
+| Acción | Comando | Quién |
+| :--- | :--- | :--- |
+| Ver el tablero | `just board` | humano |
+| Ver detalle | `just show <ID>` | ambos |
+| Preguntar y esperar | `just ask <ID> "<pregunta>"` | agente |
+| Proponer una tarea | `just propose <grupo> <título> "<texto>"` | agente |
+| Proponer un plan (>3) | `just batch <archivo.json>` | agente |
+| Aprobar / marcar done | board | **solo humano** |
+
+`just batch` toma `{"groups": [...], "tasks": [...]}`; es todo o nada y todo
+llega como propuesta. Un plan de 4 o más tareas va en batch; con pocas, una a
+una con `just propose`.
 
 ## Herdr (opcional)
 
@@ -47,8 +63,10 @@ El merge no lo inicia el agente: el humano autoriza y el agente puede ejecutar
 
 ## Ciclo diario
 
-1. `just status` o `just board`.
-2. `just start <ID>`; TDD (`just red` → `just commit`); `just gate`.
+1. `just status` o `just board`; `just show <ID>` si necesitas el detalle.
+2. `just start <ID>`; TDD (`just red` → `just commit`); `just gate`. Si falta
+   una decisión, `just ask <ID> "<pregunta>"` y espera: la tarea queda en espera
+   en el board hasta la respuesta.
 3. `just finish <ID> "<summary>"` (mueve a review; no exige el reporte).
 4. En `lite`/`full`: un revisor fresco escribe `docs/reviews/<ID>.md`; el
    builder lo commitea literal y valida con `just review <ID>`.

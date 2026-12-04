@@ -18,8 +18,10 @@ escribe el primer diseño; tú lo interrogas y lo mejoras, no lo reemplazas.
    Investiga el layout estándar del stack en fuentes oficiales, cita los enlaces
    y regístralo en `docs/layout.md`. El humano aprueba.
 3. **Descomponer**: convierte el diseño en **slices verticales** demoables con
-   dependencias. Crea el grupo con `just group` y propón las tareas con
-   `just propose` (Kanvas); el humano las aprueba en el board.
+   dependencias. Crea el grupo con `just group` y propone las tareas con
+   `just batch <archivo.json>` cuando el plan tenga más de 3 tareas (todo o
+   nada), o con `just propose` una a una si son pocas. El humano las aprueba en
+   el board; tú no apruebas.
 4. **Fase 0 (scaffolding)**: tooling, test runner, linter, targets
    `lint`/`test`/`dev`, layout y ejemplo de estilo. Borra los placeholders que
    no apliquen.
@@ -41,5 +43,5 @@ escribe el primer diseño; tú lo interrogas y lo mejoras, no lo reemplazas.
 
 - Fuentes de verdad: `docs/specs.md` → `docs/lane.md` → `docs/layout.md` →
   `docs/glossary.md` → `README.md` → `.agents/codestyle.md` → `kanvas.json`.
-- Las propuestas de tareas siempre vía `just propose` o `just task propose ...`.
-- No edites `kanvas.json` a mano.
+- Las propuestas de tareas siempre vía `just batch` (>3 tareas), `just propose`
+  o `just task propose ...`. No edites `kanvas.json` a mano.
