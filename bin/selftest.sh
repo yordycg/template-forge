@@ -121,6 +121,19 @@ expect "secret-scan mantiene protect --staged en local" 0 "protect --staged --re
 expect "secret-scan falla sin gitleaks" 1 "mise install gitleaks" \
     env PATH="$TMP" /bin/bash "$BIN/secret-scan.sh"
 
+if command -v gitleaks > /dev/null 2>&1; then
+    secret_real="$TMP/secret-real"
+    new_repo "$secret_real"
+    printf 'x\n' > "$secret_real/README.md"
+    baseline "$secret_real"
+    # Token de alta entropia: un ghp_ de unos no dispara el filtro de entropia.
+    printf 'token = "ghp_9fK2mQ7vR4tY8pL1nB6xC3zA5sD0eF2gH4jK"\n' > "$secret_real/leak.txt" # gitleaks:allow
+    expect "secret-scan detecta un secreto real (alta entropia)" 1 "-" \
+        run_in "$secret_real" env CI=true bash "$BIN/secret-scan.sh"
+else
+    echo "· [selftest] gitleaks no instalado; se omite la deteccion real."
+fi
+
 # --- review-check.sh ---
 
 review_missing="$TMP/review-missing"
