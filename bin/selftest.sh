@@ -183,6 +183,41 @@ git -C "$review_nolane" commit -qm "docs: note"
 expect "review-check falla sin lane (fail-closed)" 1 "no se pudo leer 'lane:'" \
     run_in "$review_nolane" bash "$BIN/review-check.sh" --range HEAD~1...HEAD
 
+# --- pr-body.sh ---
+
+body_tpl="$TMP/pr-body-template"
+mkdir -p "$body_tpl/.github"
+printf 'Task: <ID>\nLane: <tiny|lite|full>\n\n## What\n\ncambio\n\nClass: T2\n' \
+    > "$body_tpl/.github/pull_request_template.md"
+body_out="$(run_in "$body_tpl" bash "$BIN/pr-body.sh" --task T1 --lane lite 2>&1)" || true
+if [ "$(printf '%s\n' "$body_out" | grep -c '^Task: T1$')" -eq 1 ] &&
+    [ "$(printf '%s\n' "$body_out" | grep -c '^Lane: lite$')" -eq 1 ] &&
+    [ "$(printf '%s\n' "$body_out" | grep -c '^Class: T2$')" -eq 1 ] &&
+    printf '%s\n' "$body_out" | grep -q '^## What$'; then
+    ok "pr-body rellena la plantilla sin duplicar Task/Lane/Class"
+else
+    ko "pr-body rellena la plantilla sin duplicar Task/Lane/Class"
+    printf '%s\n' "$body_out" | sed 's/^/    /' >&2
+fi
+
+body_manual="$TMP/pr-body-manual"
+mkdir -p "$body_manual"
+printf 'Task: OLD\nLane: full\n\n## What\n\nmanual\n\nClass: T1\n' > "$body_manual/body.md"
+body_out="$(run_in "$body_manual" bash "$BIN/pr-body.sh" --task T2 --lane tiny --class T2 --body "$body_manual/body.md" 2>&1)" || true
+if [ "$(printf '%s\n' "$body_out" | grep -c '^Task: T2$')" -eq 1 ] &&
+    [ "$(printf '%s\n' "$body_out" | grep -c '^Lane: tiny$')" -eq 1 ] &&
+    [ "$(printf '%s\n' "$body_out" | grep -c '^Class: T2$')" -eq 1 ] &&
+    printf '%s\n' "$body_out" | grep -q '^manual$' &&
+    ! printf '%s\n' "$body_out" | grep -qE '^(Task: OLD|Lane: full|Class: T1)$'; then
+    ok "pr-body repone Task/Lane/Class sin romper el body manual"
+else
+    ko "pr-body repone Task/Lane/Class sin romper el body manual"
+    printf '%s\n' "$body_out" | sed 's/^/    /' >&2
+fi
+
+expect "pr-body rechaza una lane inválida" 1 "Lane inválida" \
+    run_in "$body_tpl" bash "$BIN/pr-body.sh" --task T1 --lane huge
+
 if [ "$failed" -eq 0 ]; then
     echo "✓ [selftest] ${passed} checks OK"
     exit 0

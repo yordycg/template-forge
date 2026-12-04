@@ -52,7 +52,9 @@ El merge no lo inicia el agente: el humano autoriza y el agente puede ejecutar
 3. `just finish <ID> "<summary>"` (mueve a review; no exige el reporte).
 4. En `lite`/`full`: un revisor fresco escribe `docs/reviews/<ID>.md`; el
    builder lo commitea literal y valida con `just review <ID>`.
-5. `just ship "<msg>"`; revisa el PR en el navegador.
+5. `just ship "<msg>" [--task <ID>]`: deriva `Task`/`Lane`, incluye proof
+   RED→GREEN, review y disclosure; sin proof es blocker. Revisa el PR en el
+   navegador.
 6. El humano marca done y autoriza el merge; el agente puede ejecutar
    `merge-pr`/`CONFIRM=merge just merge`.
 7. `just done` vuelve a `main` y limpia.

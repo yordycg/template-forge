@@ -1,9 +1,10 @@
 # Reviews
 
-Un archivo por tarea: `<ID>.md`. En `tiny` es opcional.
+Un archivo por tarea: `docs/reviews/<ID>.md`. En `tiny` es opcional; en
+`lite`/`full` es obligatorio.
 
-El revisor independiente (contexto limpio) escribe dos secciones separadas y
-cierra con la disclosure:
+La plantilla canónica es [`docs/_templates/review.md`](../_templates/review.md).
+Cópiala y rellénala: no inventes secciones ni las fusiones.
 
 ```markdown
 ## Spec
@@ -12,13 +13,35 @@ cierra con la disclosure:
 ## Estándares
 - ...
 
+## Hallazgos
+
+| Severidad | Archivo:línea | Corrección |
+| :--- | :--- | :--- |
+| blocker | `archivo:línea` | ... |
+
+## Verificación
+
+Verificado:
+- `comando` → resultado.
+
+No verificado:
+- ...
+
+## Veredicto
+
 Reviewed by <modelo>, N rounds, <verdict>
 ```
 
-No las fusiona ni las reordena.
+La cabecera registra base, rama, lane, builder, reviewer y fecha. El reporte
+cierra con la disclosure; `bin/review-check.sh` exige `## Spec`, `## Estándares`
+y `Reviewed by <modelo>, N rounds, <verdict>`.
+
+El revisor independiente (contexto limpio) escribe el reporte con dos ejes
+separados. El builder lo commitea **literal**, sin reescribir hallazgos,
+veredicto ni disclosure, y valida con `just review <ID>`.
 
 En lanes `lite` y `full`, el orden es: `just finish <ID> "<summary>"` mueve la
 tarea a review; el revisor escribe este archivo; el builder lo commitea
-**literal** (sin reescribir hallazgos) y valida con `just review <ID>`. En
-`merge_checks`, `bin/review-check.sh --range origin/main...HEAD` exige el
-reporte del PR. `just finish` no exige el archivo: hacerlo antes era imposible.
+**literal** y valida con `just review <ID>`. En `merge_checks`,
+`bin/review-check.sh --range origin/main...HEAD` exige el reporte del PR.
+`just finish` no exige el archivo: hacerlo antes era imposible.

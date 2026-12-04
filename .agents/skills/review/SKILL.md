@@ -24,9 +24,12 @@ scope: project
 5. Verifica el **proof**: que exista la reproducción del fallo, el arreglo y la
    misma reproducción en verde, además de la app y los gates. Sin evidencia, es
    un blocker.
-6. Escribe `docs/reviews/<ID>.md` con `## Spec` y `## Estándares`, sin fusionar
-   ni reordenar. Cierra con el total por eje, el peor hallazgo de cada uno y la
-   línea de disclosure.
+6. Copia [`docs/_templates/review.md`](../../../docs/_templates/review.md) a
+   `docs/reviews/<ID>.md` y rellénala. Conserva la cabecera (base, rama, lane,
+   builder, reviewer, fecha), `## Spec`, `## Estándares`, la tabla
+   `severidad | archivo:línea | corrección`, `## Verificación` (qué sí y qué no)
+   y `## Veredicto`. Cierra con el total por eje, el peor hallazgo de cada uno y
+   la línea de disclosure.
 
 ## Presupuesto
 
@@ -58,5 +61,6 @@ Si no hubo review independiente: `Reviewed by none, 0 rounds, verdict: open`
 - No inventes criterios: si falta un estándar, dilo.
 - Cada hallazgo con evidencia (`archivo:línea`).
 - En `lite`/`full`, escribe el reporte después de `just finish`; el builder lo
-  commitea literal y `just review <ID>` lo valida (secciones + disclosure).
+  commitea **literal** (sin editar hallazgos, veredicto ni disclosure) y
+  `just review <ID>` lo valida (secciones + disclosure).
 - No mergeas ni ejecutas `merge-pr`: el merge lo autoriza el humano.

@@ -79,6 +79,8 @@ red MSG:
     RED=1 git commit -m "test: {{MSG}}"
 
 # Publica la rama actual: commit, push y PR. No mergea.
+# Deriva Task: de task/<ID> (o `--task <ID>`) y Lane: de docs/lane.md; si el
+# body no trae esas líneas, las añade al principio sin tocar el resto.
 ship MSG *BODY:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -88,20 +90,63 @@ ship MSG *BODY:
         exit 1
     fi
     git add -A
-    git commit -m "{{MSG}}"
+    if git diff --cached --quiet; then
+        echo "Sin cambios nuevos; publico el HEAD actual."
+    else
+        git commit -m "{{MSG}}"
+    fi
     git push -u origin "$branch"
     if gh pr view "$branch" --json number >/dev/null 2>&1; then
         echo "PR existente: $(gh pr view "$branch" --json url --jq .url)"
         exit 0
     fi
-    body="{{BODY}}"
-    if [ -z "$body" ]; then
-        body="$(git log -1 --pretty=%b)"
+    raw_body="{{BODY}}"
+    task="${TASK:-}"
+    if [ -z "$task" ] && [[ "$raw_body" =~ (^|[[:space:]])--task(=|[[:space:]]+)([A-Za-z0-9._-]+) ]]; then
+        task="${BASH_REMATCH[3]}"
+        raw_body="$(printf '%s\n' "$raw_body" | sed -E 's/(^|[[:space:]])--task(=|[[:space:]]+)[A-Za-z0-9._-]+/\1/g' | sed -E '1s/^[[:space:]]+//')"
+    fi
+    case "$branch" in
+        task/*) [ -n "$task" ] || task="${branch#task/}" ;;
+    esac
+    if [ -z "$task" ]; then
+        task="$(printf '%s\n' "$raw_body" | sed -n 's/^Task:[[:space:]]*//p' | head -n 1)"
+    fi
+    if [ -z "$task" ]; then
+        echo "✗ No pude derivar Task: usa la rama task/<ID> o --task <ID>." >&2
+        exit 1
+    fi
+    lane="${LANE:-}"
+    if [ -z "$lane" ] && [ -f docs/lane.md ]; then
+        lane="$(sed -n 's/^lane:[[:space:]]*\([^[:space:]#]*\).*/\1/p' docs/lane.md | head -n 1)"
+    fi
+    if [ -z "$lane" ]; then
+        lane="$(printf '%s\n' "$raw_body" | sed -n 's/^Lane:[[:space:]]*//p' | head -n 1)"
+    fi
+    case "$lane" in
+        tiny | lite | full) ;;
+        *)
+            echo "✗ No pude derivar Lane: revisa docs/lane.md o pasa Lane: en el body." >&2
+            exit 1
+            ;;
+    esac
+    class="T2"
+    if command -v change-class >/dev/null 2>&1; then
+        derived="$(change-class --json 2>/dev/null | sed -n 's/.*"class":[[:space:]]*"\(T[12]\)".*/\1/p' | head -n 1)"
+        if [ -n "$derived" ]; then
+            class="$derived"
+        fi
     fi
     body_file="$(mktemp)"
-    printf '%s\n\nClass: T2\n' "$body" > "$body_file"
-    gh pr create --base main --head "$branch" --title "$(git log -1 --pretty=%s)" --body-file "$body_file"
-    rm -f "$body_file"
+    pr_body="$(mktemp)"
+    trap 'rm -f "$body_file" "$pr_body"' EXIT
+    if [ -n "${raw_body//[[:space:]]/}" ]; then
+        printf '%s\n' "$raw_body" > "$body_file"
+        bash bin/pr-body.sh --task "$task" --lane "$lane" --class "$class" --body "$body_file" > "$pr_body"
+    else
+        bash bin/pr-body.sh --task "$task" --lane "$lane" --class "$class" > "$pr_body"
+    fi
+    gh pr create --base main --head "$branch" --title "$(git log -1 --pretty=%s)" --body-file "$pr_body"
 
 # Requiere autorización humana: CONFIRM=merge just merge. Corre el gate y mergea
 # con merge-pr; no hay fallback a `gh`. Rutas protegidas por la política:
