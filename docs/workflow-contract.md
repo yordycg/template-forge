@@ -47,7 +47,8 @@
 - Kanvas es una dependencia instalada por `just setup`, no código vendorizado:
   `bin/kanvas` usa la copia del proyecto o `uvx`.
 - `just` envuelve `kanvas`; `just finish <ID> "<summary>"` y `just review <ID>`.
-- En lanes `lite`/`full`, `docs/reviews/<ID>.md` es obligatorio antes de `finish`.
+- En lanes `lite`/`full`, `docs/reviews/<ID>.md` se escribe después de `finish`;
+  el builder lo commitea literal y `just review <ID>` lo valida.
 - Lane y layout: `docs/lane.md` y `docs/layout.md`; plantillas completas en
   `docs/_templates/`.
 - Perfil `solo` por defecto (`integrate: direct`); `team` (`pr`) al colaborar.
@@ -94,6 +95,19 @@
   adaptadores de Copilot de `.github/` (se conserva el PR template).
 - **Worktree:** `t3.json` sigue con `defaultThreadEnvMode: "local"`; con varios
   escritores, cada uno usa su worktree (`isolation: "worktree"`).
+
+## Actualización 2026-12-04 — F8 P1: RED en git y review tras finish
+
+- **RED en git:** `just red "<msg>"` commitea solo tests (o `RED_PATHS`) con
+  `RED=1`; el hook exige que la suite falle, rechaza `src/` y no admite
+  `--no-verify`. El GREEN va con `just commit`. El PR conserva `test:` antes de
+  `feat:`/`fix:`.
+- **Review después de finish:** `just finish` ya no exige el reporte; el revisor
+  escribe `docs/reviews/<ID>.md` y el builder lo commitea literal. `just review
+  <ID>` valida secciones y disclosure.
+- **Merge con review:** `merge_checks` añade
+  `bin/review-check.sh --range origin/main...HEAD`; un merge lite/full sin
+  reporte falla.
 
 ## Revisión tras el piloto
 

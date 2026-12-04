@@ -22,7 +22,8 @@ una slice, no diseñar.
 8. `just finish <ID> "<resumen>"` → `doing` → `review` con el resumen y la
    evidencia de proof (reproduce el fallo → arregla → misma reproducción).
 9. Commits convencionales en la rama: el `test:` RED antes del `feat:`/`fix:`
-   GREEN; incluye `kanvas.json`.
+   GREEN; incluye `kanvas.json`. En `lite`/`full`, tras el review commitea
+   `docs/reviews/<ID>.md` literal y valida con `just review <ID>`.
 10. Reporta al humano: qué hiciste, qué quedó pendiente, qué decide él.
 
 ## Reglas duras

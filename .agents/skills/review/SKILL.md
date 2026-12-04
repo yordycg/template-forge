@@ -56,5 +56,6 @@ Si no hubo review independiente: `Reviewed by none (solo <modelo>)`.
 - No modifiques código, la spec ni el estado.
 - No inventes criterios: si falta un estándar, dilo.
 - Cada hallazgo con evidencia (`archivo:línea`).
-- En `lite`/`full`, `just finish <ID> "<summary>"` exige este archivo.
+- En `lite`/`full`, escribe el reporte después de `just finish`; el builder lo
+  commitea literal y `just review <ID>` lo valida (secciones + disclosure).
 - No mergeas ni ejecutas `merge-pr`: el merge lo autoriza el humano.

@@ -104,6 +104,71 @@ git -C "$red_green" add tests/pass.sh
 expect "red-gate rechaza una suite que pasa" 1 "La suite pasó" \
     run_in "$red_green" env RED=1 bash "$BIN/red-gate.sh"
 
+# --- review-check.sh ---
+
+review_missing="$TMP/review-missing"
+new_repo "$review_missing"
+mkdir -p "$review_missing/docs"
+printf 'lane: lite\n' > "$review_missing/docs/lane.md"
+baseline "$review_missing"
+expect "review-check falla sin reporte en lite" 1 "Falta docs/reviews/T1.md" \
+    run_in "$review_missing" bash "$BIN/review-check.sh" T1
+
+review_ok="$TMP/review-ok"
+new_repo "$review_ok"
+mkdir -p "$review_ok/docs/reviews"
+printf 'lane: lite\n' > "$review_ok/docs/lane.md"
+printf '## Spec\n- cumple.\n\n## Estándares\n- cumple.\n\nReviewed by selftest, 1 round, approve\n' \
+    > "$review_ok/docs/reviews/T1.md"
+baseline "$review_ok"
+expect "review-check acepta un reporte válido" 0 "docs/reviews/T1.md" \
+    run_in "$review_ok" bash "$BIN/review-check.sh" T1
+
+review_bad="$TMP/review-bad"
+new_repo "$review_bad"
+mkdir -p "$review_bad/docs/reviews"
+printf 'lane: lite\n' > "$review_bad/docs/lane.md"
+printf '## Spec\n- cumple.\n\n## Estándares\n- cumple.\n' \
+    > "$review_bad/docs/reviews/T1.md"
+baseline "$review_bad"
+expect "review-check exige la línea de disclosure" 1 "Reviewed by" \
+    run_in "$review_bad" bash "$BIN/review-check.sh" T1
+
+review_tiny="$TMP/review-tiny"
+new_repo "$review_tiny"
+mkdir -p "$review_tiny/docs"
+printf 'lane: tiny\n' > "$review_tiny/docs/lane.md"
+baseline "$review_tiny"
+expect "review-check no exige reporte en tiny" 0 "tiny" \
+    run_in "$review_tiny" bash "$BIN/review-check.sh" T1
+
+review_range="$TMP/review-range"
+new_repo "$review_range"
+mkdir -p "$review_range/docs/reviews"
+printf 'lane: lite\n' > "$review_range/docs/lane.md"
+baseline "$review_range"
+git -C "$review_range" switch -q -c task/T1
+printf '## Spec\n- cumple.\n\n## Estándares\n- cumple.\n\nReviewed by selftest, 1 round, approve\n' \
+    > "$review_range/docs/reviews/T1.md"
+git -C "$review_range" add docs/reviews/T1.md
+git -C "$review_range" commit -qm "docs(review): add T1 report"
+expect "review-check valida el rango con reporte" 0 "docs/reviews/T1.md" \
+    run_in "$review_range" bash "$BIN/review-check.sh" --range HEAD~1...HEAD
+
+git -C "$review_range" switch -q -c task/T2 HEAD~1
+printf 'nota\n' > "$review_range/docs/notes.md"
+git -C "$review_range" add docs/notes.md
+git -C "$review_range" commit -qm "docs: add note"
+expect "review-check falla en rango sin reporte" 1 "Falta docs/reviews/T2.md" \
+    run_in "$review_range" bash "$BIN/review-check.sh" --range HEAD~1...HEAD
+
+git -C "$review_range" switch -q -c feature/no-review HEAD~1
+printf 'otra nota\n' > "$review_range/docs/notes-2.md"
+git -C "$review_range" add docs/notes-2.md
+git -C "$review_range" commit -qm "docs: add another note"
+expect "review-check falla en rango sin task ni reporte" 1 "No encuentro" \
+    run_in "$review_range" bash "$BIN/review-check.sh" --range HEAD~1...HEAD
+
 if [ "$failed" -eq 0 ]; then
     echo "✓ [selftest] ${passed} checks OK"
     exit 0
