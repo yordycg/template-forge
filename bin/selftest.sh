@@ -279,7 +279,7 @@ fi
 
 meta_stub="$TMP/pr-meta-bin"
 mkdir -p "$meta_stub"
-printf '#!/usr/bin/env bash\nprintf %s "{\\"class\\":\\"T1\\"}"\n' > "$meta_stub/change-class"
+printf '#!/usr/bin/env bash\nprintf %%s "{\\"class\\":\\"T1\\"}"\n' > "$meta_stub/change-class"
 chmod +x "$meta_stub/change-class"
 meta_out="$(run_in "$meta_repo" env PATH="$meta_stub:$PATH" bash "$BIN/pr-meta.sh" --task T3 --lane lite 2>&1)" || true
 if [ "$(printf '%s\n' "$meta_out" | grep -c '^Class: T1$')" -eq 1 ]; then
