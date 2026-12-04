@@ -118,6 +118,10 @@ En el **repo plantilla**, `just gate` detecta el remoto y ejecuta
 `bin/self-gate.sh` (bash, Python y Kanvas) porque sus `lint`/`test` son stubs a
 propósito. En un **proyecto**, ejecuta el gate real del stack.
 
+En lanes `lite`/`full`, `just gate` ejecuta además `bin/lane-check.sh --warn`:
+avisa de docs faltantes o placeholders sin bloquear la Fase 0. El bloqueo real
+ocurre en `just ship`, `just merge` y `merge_checks` con el modo estricto.
+
 `just commit "<msg>"` hace `git add -A` y commitea; úsalo en vez de recordar el
 `git add`.
 
@@ -166,6 +170,8 @@ El agente que escribe **no** se marca done:
    `Task:` de `task/<ID>` y `Lane:` de `docs/lane.md`, y rellena
    `.github/pull_request_template.md` (estructura de proof RED→GREEN y review);
    la línea `Reviewed by` se completa con el veredicto real.
+   `just ship` y `merge_checks` corren `bin/lane-check.sh --strict`: un doc
+   faltante, un placeholder o `"yolo": true` en `lite`/`full` bloquean.
    En `merge_checks`, `lite`/`full` vuelve a validar el review del rango con
    `bin/review-check.sh --range origin/main...HEAD`.
 5. El **humano** aprueba y marca **done en el board**.
@@ -333,13 +339,21 @@ Se documentan en `docs/non-negotiables.md` y se enlazan desde `docs/specs.md §7
 Ejemplos típicos de un backend: SQL siempre parametrizado, passwords con bcrypt,
 JWT con expiración y sin tokens en logs.
 
+Al añadir el test que protege una regla, el **builder** actualiza la columna
+`Estado` de `docs/non-negotiables.md` (`pending` → `covered`) y enlaza el test.
+El diseño y el texto de la regla no se tocan.
+
 ---
 
 ## 14. Lanes, layout y perfil
 
 - **Lane** (`docs/lane.md`): `tiny`, `lite` o `full`. El proyecto solo crea los
-  documentos de su lane; al cerrar el diseño, borra los que no apliquen o sigan
+  documentos de su lane; al cerrar el diseño, retira los que no apliquen o sigan
   vacíos. Las plantillas completas viven en `docs/_templates/`.
+  `just lane <lane>` copia los docs que falten sin borrar nada y
+  `just promote <lane>` añade el checklist; bajar de lane exige `--force` humano.
+  `bin/lane-check.sh` verifica docs reales (sin placeholders) y prohíbe
+  `"yolo": true` en `lite`/`full`.
 - **Layout** (`docs/layout.md`): decisión del proyecto, no del template. La Fase 0
   investiga el estándar del stack, cita fuentes oficiales y la registra; el humano
   aprueba. Los placeholders `src/`/`tests/` se borran si no aplican.
