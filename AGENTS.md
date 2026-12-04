@@ -94,12 +94,16 @@ antes de codear.
 
 > Nada de código sin un test que falle primero. "Escribe tests que FALLEN, no implementes aún."
 
-1. **RED** — escribe el test que falla (la feature no existe).
-2. **GREEN** — implementa el mínimo para que pase.
-3. **REFACTOR** — limpia manteniendo el verde.
+1. **RED** — escribe el test que falla (la feature no existe) y commitea solo
+   tests con `just red "<msg>"` (`RED=1`). El hook exige que la suite falle,
+   rechaza `src/` y nunca se salta con `--no-verify`.
+2. **GREEN** — implementa el mínimo para que pase y commitea con
+   `just commit "feat: ..."` (o `fix:`).
+3. **REFACTOR** — limpia manteniendo el verde; commit aparte si aporta.
 
-Evidencia: el test falla **antes** de implementar y pasa **después**. `just test`
-en verde al terminar.
+Evidencia en git: el commit `test:` (RED) va antes del `feat:`/`fix:` (GREEN).
+El squash del PR conserva ambos commits como historia visible en el PR. `just
+test` en verde al terminar.
 
 ---
 

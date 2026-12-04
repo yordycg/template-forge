@@ -16,11 +16,13 @@ una slice, no diseñar.
 4. Lee **solo la sección relevante** de `docs/specs.md`; consulta
    `docs/glossary.md` y, si existe, `docs/05-decisions.md`.
 5. Trabaja en la rama `task/<ID>`.
-6. **TDD estricto**: test que FALLA (RED) → mínimo (GREEN) → refactor.
+6. **TDD estricto**: test que FALLA (RED) → commit `test:` con `just red` →
+   mínimo (GREEN) → `just commit "feat: ..."` → refactor opcional.
 7. **Gates**: `just lint`, `just test`, formatear y `just gate`.
 8. `just finish <ID> "<resumen>"` → `doing` → `review` con el resumen y la
    evidencia de proof (reproduce el fallo → arregla → misma reproducción).
-9. Commit convencional en la rama (código + `kanvas.json`).
+9. Commits convencionales en la rama: el `test:` RED antes del `feat:`/`fix:`
+   GREEN; incluye `kanvas.json`.
 10. Reporta al humano: qué hiciste, qué quedó pendiente, qué decide él.
 
 ## Reglas duras
@@ -30,6 +32,8 @@ una slice, no diseñar.
 - **No self-review**: no revisas tu propio diff; el review entra con contexto
   limpio y otro rol.
 - **No merge**: nunca mergees a la base; el humano autoriza y `merge-pr` ejecuta.
+- **RED acotado**: `just red` solo commitea tests (o `RED_PATHS`) y exige que la
+  suite falle; nunca `src/`, nunca `--no-verify`.
 - **Presupuesto de contexto**: si la tarea no cabe en una sesión (más de ~5
   criterios de aceptación o más de ~5 archivos), para y propón partirla. Limpia
   el contexto entre tareas.

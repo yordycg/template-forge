@@ -70,6 +70,16 @@ commit MSG:
     git add -A
     git commit -m "{{MSG}}"
 
+# Commitea el RED de TDD: solo tests (o RED_PATHS) y la suite debe fallar.
+red MSG:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    paths="${RED_PATHS:-tests}"
+    [ -n "$paths" ] || { echo "RED_PATHS está vacío" >&2; exit 1; }
+    # RED_PATHS acepta varios paths separados por espacios.
+    git add -- $paths
+    RED=1 git commit -m "test: {{MSG}}"
+
 # Publica la rama actual: commit, push y PR. No mergea.
 ship MSG *BODY:
     #!/usr/bin/env bash
@@ -191,6 +201,10 @@ gate:
 # Los proyectos no lo usan; su gate es `gate`.
 self-gate:
     bash bin/self-gate.sh
+
+# Autotest del tooling de gobernanza (red-gate, review-check).
+selftest:
+    bash bin/selftest.sh
 
 dev:
     #!/usr/bin/env bash
