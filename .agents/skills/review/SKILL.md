@@ -1,6 +1,6 @@
 ---
 name: review
-description: Revisa el diff con contexto limpio en dos ejes separados, spec y estándares, y escribe el reporte en docs/reviews/<ID>.md. Úsala antes de que el humano marque done una tarea en lite/full. No la uses para reescribir la implementación. Use when a task is ready for fresh-context review; do not use to rewrite the implementation.
+description: Revisa el diff con contexto limpio en dos ejes separados, spec y estándares, con presupuesto de 3 rondas (5 por riesgo) y escribe el reporte en docs/reviews/<ID>.md. Úsala antes de que el humano marque done una tarea en lite/full. No la uses para reescribir la implementación ni para revisar tu propio diff. Use when a task is ready for fresh-context review; do not use to rewrite the implementation.
 scope: project
 ---
 
@@ -21,12 +21,40 @@ scope: project
      solo si el repo no documenta lo contrario. Si toca auth, datos, entradas,
      dependencias o tools, aplica también `security-basics`; si toca un secreto,
      `secrets-hygiene`.
-5. Escribe `docs/reviews/<ID>.md` con `## Spec` y `## Estándares`, sin fusionar
-   ni reordenar. Cierra con el total por eje y el peor hallazgo de cada uno.
+5. Verifica el **proof**: que exista la reproducción del fallo, el arreglo y la
+   misma reproducción en verde, además de la app y los gates. Sin evidencia, es
+   un blocker.
+6. Escribe `docs/reviews/<ID>.md` con `## Spec` y `## Estándares`, sin fusionar
+   ni reordenar. Cierra con el total por eje, el peor hallazgo de cada uno y la
+   línea de disclosure.
+
+## Presupuesto
+
+- **3 rondas** por tarea; **5** solo si toca seguridad, datos, autenticación o un
+  non-negotiable. Los nits no abren otra ronda.
+- **Builder ≠ reviewer**: no revises el diff que escribiste; si te toca, pide un
+  revisor fresco.
+- **Sin revisores anidados**: no delegues la revisión.
+- Cada ronda termina con veredicto: `approve`, `approve with nits` o
+  `request changes`. Agotado el presupuesto sin veredicto, para y escala al
+  humano.
+- **Dismissals por escrito**: descartar un hallazgo exige justificarlo; sin
+  justificación, sigue abierto.
+
+## Disclosure en el PR
+
+La última línea del reporte y del PR:
+
+```text
+Reviewed by <modelo>, N rounds, <verdict>
+```
+
+Si no hubo review independiente: `Reviewed by none (solo <modelo>)`.
 
 ## Reglas
 
-- No modifiques código ni la spec.
+- No modifiques código, la spec ni el estado.
 - No inventes criterios: si falta un estándar, dilo.
 - Cada hallazgo con evidencia (`archivo:línea`).
 - En `lite`/`full`, `just finish <ID> "<summary>"` exige este archivo.
+- No mergeas ni ejecutas `merge-pr`: el merge lo autoriza el humano.
