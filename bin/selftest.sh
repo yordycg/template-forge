@@ -169,6 +169,9 @@ git -C "$review_range" commit -qm "docs: add another note"
 expect "review-check falla en rango sin task ni reporte" 1 "No encuentro" \
     run_in "$review_range" bash "$BIN/review-check.sh" --range HEAD~1...HEAD
 
+expect "review-check falla con rango inválido" 1 "Rango inválido" \
+    run_in "$review_range" bash "$BIN/review-check.sh" --range does-not-exist...HEAD
+
 if [ "$failed" -eq 0 ]; then
     echo "✓ [selftest] ${passed} checks OK"
     exit 0

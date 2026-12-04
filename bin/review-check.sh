@@ -131,13 +131,18 @@ case "$branch" in
     task/*) add_id "${branch#task/}" ;;
 esac
 
+if ! changed="$(git diff --name-only "$range" -- docs/reviews)"; then
+    echo "✗ [review-check] Rango inválido: $range." >&2
+    exit 1
+fi
+
 while IFS= read -r file; do
     [ -n "$file" ] || continue
     base="${file#docs/reviews/}"
     base="${base%.md}"
     [ "$base" = "README" ] && continue
     add_id "$base"
-done < <(git diff --name-only "$range" -- docs/reviews 2> /dev/null || true)
+done <<< "$changed"
 
 if [ -z "$ids" ]; then
     echo "✗ [review-check] No encuentro reporte de review en $range; añade docs/reviews/<ID>.md." >&2
