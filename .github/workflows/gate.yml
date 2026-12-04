@@ -21,21 +21,22 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # gitleaks detect recorre el histórico. Con el clon shallow por
           # defecto solo vería el último commit.
           fetch-depth: 0
 
       - name: Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: uv 0.11.30 (Kanvas)
-        uses: astral-sh/setup-uv@v6
+        uses: astral-sh/setup-uv@v10
         with:
           version: "0.11.30"
+          enable-cache: false
 
       - name: just 1.56.0
         env:
