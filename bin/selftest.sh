@@ -104,6 +104,36 @@ git -C "$red_green" add tests/pass.sh
 expect "red-gate rechaza una suite que pasa" 1 "La suite pasó" \
     run_in "$red_green" env RED=1 bash "$BIN/red-gate.sh"
 
+# --- secret-scan.sh ---
+
+secret_bin="$TMP/secret-bin"
+mkdir -p "$secret_bin"
+printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*"\n' > "$secret_bin/gitleaks"
+chmod +x "$secret_bin/gitleaks"
+expect "secret-scan usa detect en CI" 0 "detect --source . --redact" \
+    env PATH="$secret_bin:$PATH" CI=true bash "$BIN/secret-scan.sh"
+expect "secret-scan escanea el árbol en CI" 0 "dir . --redact" \
+    env PATH="$secret_bin:$PATH" CI=true bash "$BIN/secret-scan.sh"
+expect "secret-scan usa detect en GitHub Actions" 0 "detect --source . --redact" \
+    env PATH="$secret_bin:$PATH" GITHUB_ACTIONS=true bash "$BIN/secret-scan.sh"
+expect "secret-scan mantiene protect --staged en local" 0 "protect --staged --redact" \
+    env -u CI -u GITHUB_ACTIONS PATH="$secret_bin:$PATH" bash "$BIN/secret-scan.sh"
+expect "secret-scan falla sin gitleaks" 1 "mise install gitleaks" \
+    env PATH="$TMP" /bin/bash "$BIN/secret-scan.sh"
+
+if command -v gitleaks > /dev/null 2>&1; then
+    secret_real="$TMP/secret-real"
+    new_repo "$secret_real"
+    printf 'x\n' > "$secret_real/README.md"
+    baseline "$secret_real"
+    # Token de alta entropia: un ghp_ de unos no dispara el filtro de entropia.
+    printf 'token = "ghp_9fK2mQ7vR4tY8pL1nB6xC3zA5sD0eF2gH4jK"\n' > "$secret_real/leak.txt" # gitleaks:allow
+    expect "secret-scan detecta un secreto real (alta entropia)" 1 "-" \
+        run_in "$secret_real" env CI=true bash "$BIN/secret-scan.sh"
+else
+    echo "· [selftest] gitleaks no instalado; se omite la deteccion real."
+fi
+
 # --- review-check.sh ---
 
 review_missing="$TMP/review-missing"
