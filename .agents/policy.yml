@@ -15,11 +15,10 @@ limits: { lines: 300, files: 10 }
 checks:
   - just gate
 # Gate mínimo en el punto de merge, en un worktree limpio del head del PR.
-# `just self-gate` es el gate del repo plantilla; `just gate` es el del
-# proyecto (en el template delega en self-gate).
+# `just gate` es portable: en el repo plantilla delega en `self-gate`; en un
+# proyecto ejecuta su lint + test + Kanvas.
 merge_checks:
   - git diff --check HEAD
-  - just self-gate
   - just gate
 # Rutas que nunca se mergean solas: en `delegated` exigen que el humano lo
 # confirme (`--confirm-protected` o `CONFIRM_PROTECTED=1`).

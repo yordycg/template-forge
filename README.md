@@ -20,9 +20,9 @@
 - `just`, `python3` y `git`.
 - `uv` para instalar Kanvas (`uvx kanvas-board init`).
 - `gitleaks` para el gate de secretos.
-- `gh` opcional, para `just ship`/`just merge`.
+- `gh` opcional, para `just ship` (push y PR).
 - `merge-pr` para `just merge` (el gate y las rutas protegidas salen de
-  `.agents/policy.yml`).
+  `.agents/policy.yml`); sin él, `just merge` falla y no cae a `gh pr merge`.
 
 ## Instalación
 
