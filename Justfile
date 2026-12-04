@@ -95,7 +95,9 @@ ship MSG *BODY:
     gh pr create --base main --head "$branch" --title "$(git log -1 --pretty=%s)" --body-file "$body_file"
     rm -f "$body_file"
 
-# Requiere autorización humana: CONFIRM=merge just merge. Corre el gate y mergea.
+# Requiere autorización humana: CONFIRM=merge just merge. Corre el gate y mergea
+# con merge-pr; no hay fallback a `gh`. Rutas protegidas por la política:
+# CONFIRM_PROTECTED=1 CONFIRM=merge just merge.
 merge:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -108,8 +110,19 @@ merge:
         echo "Estás en main; no hay PR que mergear." >&2
         exit 1
     fi
+    merge_pr="${MERGE_PR:-$(command -v merge-pr || true)}"
+    if [ -z "$merge_pr" ]; then
+        echo "✗ Falta merge-pr; no hay fallback a \`gh\`." >&2
+        echo "  Instala merge-pr y ejecuta a mano:" >&2
+        echo "    merge-pr --branch '$branch' --authorized-by \"\${AUTHORIZED_BY:-\$USER}\"" >&2
+        exit 1
+    fi
     just gate
-    gh pr merge "$branch" --squash --delete-branch
+    args=(--branch "$branch" --authorized-by "${AUTHORIZED_BY:-${USER:-human}}")
+    if [ "${CONFIRM_PROTECTED:-0}" = "1" ]; then
+        args+=(--confirm-protected)
+    fi
+    "$merge_pr" "${args[@]}"
 
 # Tras el merge: vuelve a main, actualiza y borra la rama local.
 done:
