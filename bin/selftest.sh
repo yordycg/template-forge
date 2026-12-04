@@ -172,6 +172,17 @@ expect "review-check falla en rango sin task ni reporte" 1 "No encuentro" \
 expect "review-check falla con rango inválido" 1 "Rango inválido" \
     run_in "$review_range" bash "$BIN/review-check.sh" --range does-not-exist...HEAD
 
+review_nolane="$TMP/review-nolane"
+new_repo "$review_nolane"
+printf 'seed\n' > "$review_nolane/seed.txt"
+baseline "$review_nolane"
+git -C "$review_nolane" switch -q -c task/T9
+printf 'nota\n' > "$review_nolane/note.txt"
+git -C "$review_nolane" add note.txt
+git -C "$review_nolane" commit -qm "docs: note"
+expect "review-check falla sin lane (fail-closed)" 1 "no se pudo leer 'lane:'" \
+    run_in "$review_nolane" bash "$BIN/review-check.sh" --range HEAD~1...HEAD
+
 if [ "$failed" -eq 0 ]; then
     echo "✓ [selftest] ${passed} checks OK"
     exit 0

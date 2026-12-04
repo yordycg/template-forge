@@ -54,6 +54,17 @@ if [ "$rc" -ne 0 ]; then
     exit 1
 fi
 
+echo "→ [red-gate] Secretos en lo staged..."
+if command -v gitleaks > /dev/null 2>&1; then
+    if ! gitleaks protect --staged --redact > /dev/null 2>&1; then
+        echo "✗ [red-gate] gitleaks detectó un secreto en el commit RED." >&2
+        exit 1
+    fi
+    echo "✓ [red-gate] sin secretos."
+else
+    echo "! [red-gate] gitleaks no está instalado; no se escanean secretos." >&2
+fi
+
 echo "→ [red-gate] Suite de tests (debe fallar)..."
 log="$(mktemp)"
 trap 'rm -f "$log"' EXIT

@@ -105,7 +105,11 @@ fi
 
 case "$lane" in
     lite | full) required=1 ;;
-    *) required=0 ;;
+    tiny) required=0 ;;
+    *)
+        echo "✗ [review-check] no se pudo leer 'lane:' de docs/lane.md; el review no se puede validar." >&2
+        exit 1
+        ;;
 esac
 
 if [ "$required" -eq 0 ]; then

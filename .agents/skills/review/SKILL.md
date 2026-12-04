@@ -49,7 +49,8 @@ La última línea del reporte y del PR:
 Reviewed by <modelo>, N rounds, <verdict>
 ```
 
-Si no hubo review independiente: `Reviewed by none (solo <modelo>)`.
+Si no hubo review independiente: `Reviewed by none, 0 rounds, verdict: open`
+(el merge de `lite`/`full` lo rechaza).
 
 ## Reglas
 
