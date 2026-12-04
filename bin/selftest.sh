@@ -11,6 +11,7 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX GIT_COMMON_DIR
 unset GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 
 BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$BIN/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -474,6 +475,28 @@ if [ -f "$lane_cmd/docs/01-discovery.md" ]; then
 else
     ko "lane no borra docs al bajar"
 fi
+
+# --- Justfile: wrappers de Kanvas (ask, show, batch) ---
+
+kanvas_just="$TMP/kanvas-just"
+mkdir -p "$kanvas_just/bin"
+printf '#!/usr/bin/env bash\nprintf "kanvas %%s\\n" "$*"\n' > "$kanvas_just/bin/kanvas"
+chmod +x "$kanvas_just/bin/kanvas"
+
+just_in() {
+    run_in "$kanvas_just" just --justfile "$ROOT/Justfile" --working-directory "$kanvas_just" "$@"
+}
+
+expect "just ask pasa el ID y la pregunta" 0 "kanvas ask T-01 Seguimos con el plan" \
+    just_in ask T-01 "Seguimos con el plan"
+expect "just show pide el detalle de la tarea" 0 "kanvas show T-01" \
+    just_in show T-01
+expect "just batch falla si falta el archivo" 1 "Falta el archivo JSON: no-existe.json" \
+    just_in batch no-existe.json
+printf '{"tasks":[{"title":"Primera","desc":"Uno"},{"title":"Segunda","desc":"Dos"}]}\n' \
+    > "$kanvas_just/plan.json"
+expect "just batch pasa --file" 0 "kanvas batch --file plan.json" \
+    just_in batch plan.json
 
 if [ "$failed" -eq 0 ]; then
     echo "✓ [selftest] ${passed} checks OK"
