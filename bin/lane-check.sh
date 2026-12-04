@@ -71,11 +71,23 @@ check_doc() {
         add_problem "$file está vacío; escribe el contenido real de tu lane."
         return
     fi
-    for marker in '<!--' '<Término>' '[Título corto'; do
+    for marker in \
+        '<Término>' \
+        '[Título corto' \
+        '<nombre de la feature>' \
+        'tests/<archivo>' \
+        'ADR-XXX' \
+        '[Alternativa' \
+        '| pending |'; do
         if line="$(grep -nF -m1 -- "$marker" "$file" | cut -d: -f1)"; then
             add_problem "$file: placeholder '$marker' en la línea $line; sustitúyelo por contenido real."
         fi
     done
+    # Un comentario HTML normal no es placeholder; los de las plantillas sí
+    # llevan una pregunta, puntos suspensivos, un ejemplo o un TODO.
+    if line="$(grep -nE '<!--.*(¿|\.\.\.|<|ej\.|TODO)' "$file" | cut -d: -f1 | head -n 1)" && [ -n "$line" ]; then
+        add_problem "$file: comentario de plantilla en la línea $line; sustitúyelo por contenido real."
+    fi
 }
 
 if [ -z "$lane" ] && [ -f docs/lane.md ]; then
@@ -91,6 +103,12 @@ case "$lane" in
         add_problem "Lane inválida: '$lane' (usa tiny, lite o full)."
         ;;
 esac
+
+if [ "$lane" = "tiny" ] && [ ! -f .template ]; then
+    for file in docs/specs.md docs/non-negotiables.md README.md; do
+        check_doc "$file"
+    done
+fi
 
 if [ "$lane" = "lite" ] || [ "$lane" = "full" ]; then
     for file in docs/specs.md docs/non-negotiables.md docs/layout.md docs/glossary.md docs/05-decisions.md; do

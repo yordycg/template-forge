@@ -310,12 +310,21 @@ baseline "$lane_lite"
 expect "lane-check acepta un lite completo" 0 "lane lite" \
     run_in "$lane_lite" bash "$BIN/lane-check.sh"
 
-printf '<!-- pendiente -->\n' >> "$lane_lite/docs/layout.md"
-expect "lane-check falla con placeholder en lite" 1 "placeholder '<!--'" \
+printf '<!-- ¿Qué problema resuelve? -->\n' >> "$lane_lite/docs/layout.md"
+expect "lane-check falla con comentario de plantilla" 1 "comentario de plantilla" \
     run_in "$lane_lite" bash "$BIN/lane-check.sh"
-expect "lane-check --warn no bloquea placeholders" 0 "placeholder '<!--'" \
+expect "lane-check --warn no bloquea placeholders" 0 "comentario de plantilla" \
     run_in "$lane_lite" bash "$BIN/lane-check.sh" --warn
 printf 'Contenido real de layout.\n' > "$lane_lite/docs/layout.md"
+printf '<!-- nota interna sin patron de plantilla -->\n' >> "$lane_lite/docs/layout.md"
+expect "lane-check ignora un comentario HTML normal" 0 "lane lite" \
+    run_in "$lane_lite" bash "$BIN/lane-check.sh"
+printf 'Contenido real de layout.\n' > "$lane_lite/docs/layout.md"
+
+printf '| 1 | Regla | `tests/<archivo>` | pending |\n' >> "$lane_lite/docs/non-negotiables.md"
+expect "lane-check detecta tests/<archivo>" 1 "placeholder 'tests/<archivo>'" \
+    run_in "$lane_lite" bash "$BIN/lane-check.sh"
+printf 'Contenido real de non-negotiables.\n' > "$lane_lite/docs/non-negotiables.md"
 
 printf '## <Término>\n' >> "$lane_lite/docs/glossary.md"
 expect "lane-check detecta <Término>" 1 "placeholder '<Término>'" \
@@ -330,9 +339,21 @@ printf 'Contenido real de 05-decisions.\n' > "$lane_lite/docs/05-decisions.md"
 printf '{"kanvas":1,"tasks":[{"id":"T1","yolo":true}]}\n' > "$lane_lite/kanvas.json"
 expect "lane-check falla con yolo en lite" 1 '"yolo": true' \
     run_in "$lane_lite" bash "$BIN/lane-check.sh"
+printf 'lane: tiny\n' > "$lane_lite/docs/lane.md"
+printf 'Spec real.\n' > "$lane_lite/docs/specs.md"
+printf 'Reglas.\n' > "$lane_lite/docs/non-negotiables.md"
+printf 'README.\n' > "$lane_lite/README.md"
 expect "lane-check permite yolo en tiny" 0 "lane tiny" \
     run_in "$lane_lite" bash "$BIN/lane-check.sh" --lane tiny
 printf '{"kanvas":1,"tasks":[]}\n' > "$lane_lite/kanvas.json"
+
+printf '## <nombre de la feature>\n' > "$lane_lite/docs/specs.md"
+expect "lane-check falla con placeholder en tiny" 1 "placeholder '<nombre de la feature>'" \
+    run_in "$lane_lite" bash "$BIN/lane-check.sh"
+: > "$lane_lite/.template"
+expect "lane-check omite el repo plantilla" 0 "lane tiny" \
+    run_in "$lane_lite" bash "$BIN/lane-check.sh"
+rm -f "$lane_lite/.template"
 
 lane_full="$TMP/lane-full"
 new_repo "$lane_full"
