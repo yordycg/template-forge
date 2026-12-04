@@ -52,8 +52,9 @@
   `docs/_templates/`.
 - Perfil `solo` por defecto (`integrate: direct`); `team` (`pr`) al colaborar.
 - `src/` y `tests/` se eliminan como placeholders; el layout lo define la Fase 0.
-- `just ship` publica la rama y abre el PR; el merge lo hace el humano con
-  `CONFIRM=merge just merge`; `just done` vuelve a `main` y limpia.
+- `just ship` publica la rama y abre el PR; el humano autoriza el merge y el
+  agente puede ejecutarlo con `CONFIRM=merge just merge`; `just done` vuelve a
+  `main` y limpia.
 - `bin/setup` fija el título del board al nombre del proyecto y poda la historia
   del template (`docs/handoff`, `docs/retro`, `docs/diagrams` vacío).
 - `just merge` exige `CONFIRM=merge`, corre `just gate` y no usa `--auto` sin
