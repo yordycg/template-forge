@@ -47,6 +47,21 @@ finish ID MSG:
 note ID MSG:
     bin/kanvas note "{{ID}}" "{{MSG}}"
 
+# Pregunta al humano: el board muestra la tarea en espera hasta la respuesta.
+ask ID MSG:
+    bin/kanvas ask "{{ID}}" "{{MSG}}"
+
+# Detalle de una tarea: descripción, dependencias y notas.
+show ID:
+    bin/kanvas show "{{ID}}"
+
+# Propone grupos y tareas en lote desde un JSON (plan >3 tareas).
+batch FILE:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    [ -f "{{FILE}}" ] || { echo "Falta el archivo JSON: {{FILE}}" >&2; exit 1; }
+    bin/kanvas batch --file "{{FILE}}"
+
 propose GROUP TITLE MSG:
     bin/kanvas propose "{{GROUP}}" "{{TITLE}}" "{{MSG}}"
 
