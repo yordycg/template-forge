@@ -52,8 +52,9 @@
   `docs/_templates/`.
 - Perfil `solo` por defecto (`integrate: direct`); `team` (`pr`) al colaborar.
 - `src/` y `tests/` se eliminan como placeholders; el layout lo define la Fase 0.
-- `just ship` publica la rama y abre el PR; el merge lo hace el humano con
-  `CONFIRM=merge just merge`; `just done` vuelve a `main` y limpia.
+- `just ship` publica la rama y abre el PR; el humano autoriza el merge y el
+  agente puede ejecutarlo con `CONFIRM=merge just merge`; `just done` vuelve a
+  `main` y limpia.
 - `bin/setup` fija el título del board al nombre del proyecto y poda la historia
   del template (`docs/handoff`, `docs/retro`, `docs/diagrams` vacío).
 - `just merge` exige `CONFIRM=merge`, corre `just gate` y no usa `--auto` sin
@@ -64,9 +65,9 @@
 
 ## Actualización 2026-12-03 — T3 y merge autorizado
 
-- **T3 Code webapp es un host opcional**, no parte del método. Los adaptadores
-  viven en `.github/agents/` (`freya`, `architect`, `worker`, `reviewer`,
-  `scout`); los roles canónicos siguen en `.agents/agents/`.
+- **T3 Code webapp es un host opcional**, no parte del método. Los roles
+  canónicos viven en `.agents/agents/` (`architect`, `worker`, `reviewer`,
+  `scout`); en T3 el rol va en el BRIEF y el modelo, sin adaptador específico.
 - `t3.json` deja `defaultThreadEnvMode: "local"` para respetar el camino por
   defecto del template. Usa **New worktree** cuando Freya delegue varios
   escritores en paralelo; el estado sigue en `kanvas.json`.
@@ -76,6 +77,23 @@
   mergea.
 - La revisión del merge no cambia el método: specs, TDD, gates, review y gate
   humano siguen siendo la fuente de verdad.
+
+## Actualización 2026-12-04 — P0 de template-forge
+
+- **Merge único:** `.agents/policy.yml` declara `merge: delegated`,
+  `merge_checks` y `merge_protected`. `CONFIRM=merge just merge` corre el gate y
+  ejecuta `merge-pr`; si falta, falla con el comando exacto y no hay fallback a
+  `gh`. Las rutas protegidas exigen `CONFIRM_PROTECTED=1`.
+- **Review con presupuesto:** 3 rondas por tarea (5 si toca seguridad o datos),
+  builder ≠ reviewer, sin revisores anidados, nits sin ronda nueva, dismissals
+  por escrito y `Reviewed by <modelo>, N rounds, <verdict>` en el PR.
+- **Proof:** reproducir el fallo → arreglar → ver pasar la misma reproducción;
+  correr la app; CI; evidencia en el PR. Sin evidencia, blocker.
+- **Roles:** el reviewer canónico vive en `.agents/agents/reviewer.md` (solo
+  lectura, modelo fuerte); worker/architect/scout siguen en flash. Se retiran los
+  adaptadores de Copilot de `.github/` (se conserva el PR template).
+- **Worktree:** `t3.json` sigue con `defaultThreadEnvMode: "local"`; con varios
+  escritores, cada uno usa su worktree (`isolation: "worktree"`).
 
 ## Revisión tras el piloto
 

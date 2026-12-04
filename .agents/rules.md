@@ -26,7 +26,7 @@ just lint / just test / just gate
 just self-gate              # solo en el repo plantilla
 just commit "<msg>"         # git add -A + commit
 just ship "<msg>" ["<body>"]  # commit + push + PR
-CONFIRM=merge just merge    # solo humano: gate + squash + delete
+CONFIRM=merge just merge    # autorización humana: gate + merge-pr
 just done                   # main + pull + borrar rama
 just review <ID>            # exige docs/reviews/<ID>.md
 ```
@@ -56,8 +56,11 @@ board.
 2. **No self-verify**: el worker no marca `done`; lo hace el humano en el board.
    El agente no edita `kanvas.json` a `done`.
 3. **Review fresco** en `lite`/`full`: `docs/reviews/<ID>.md` con `## Spec` y
-   `## Estándares`; `just finish` lo exige.
-4. **No merge del agente**: el worker trabaja en `task/<ID>`; el merge es del humano.
+   `## Estándares`; `just finish` lo exige. Builder ≠ reviewer, 3 rondas (5 por
+   riesgo) y veredicto con disclosure en el PR.
+4. **Merge autorizado**: el worker nunca mergea. El humano autoriza y el agente
+   ejecuta `merge-pr` (`CONFIRM=merge just merge`); sin autorización, para. Sin
+   `merge-pr`, el target falla y no cae a `gh`.
 5. **Presupuesto de contexto**: una tarea = una sesión; si no cabe, se parte.
 6. **No editar `kanvas.json` a mano**: usa `just task` o `kanvas.py`.
 7. **Gates antes de commit**: `just gate`; en el repo plantilla, `just self-gate`.

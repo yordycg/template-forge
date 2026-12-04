@@ -2,6 +2,9 @@ version: 1
 base: main
 remote: origin
 integrate: direct
+# El humano autoriza el merge y el agente lo ejecuta con `merge-pr`
+# (`CONFIRM=merge just merge`); sin autorización, el agente para en el PR.
+merge: delegated
 t1:
   - docs/**
   - README.md
@@ -11,3 +14,16 @@ limits: { lines: 300, files: 10 }
 # La allowlist ya bloquea el código: todo lo que no esté aquí es T2.
 checks:
   - just gate
+# Gate mínimo en el punto de merge, en un worktree limpio del head del PR.
+# `just gate` es portable: en el repo plantilla delega en `self-gate`; en un
+# proyecto ejecuta su lint + test + Kanvas.
+merge_checks:
+  - git diff --check HEAD
+  - just gate
+# Rutas que nunca se mergean solas: en `delegated` exigen que el humano lo
+# confirme (`--confirm-protected` o `CONFIRM_PROTECTED=1`).
+merge_protected:
+  - .agents/**
+  - AGENTS.md
+  - docs/non-negotiables.md
+  - .github/**

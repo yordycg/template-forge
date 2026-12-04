@@ -20,7 +20,9 @@
 - `just`, `python3` y `git`.
 - `uv` para instalar Kanvas (`uvx kanvas-board init`).
 - `gitleaks` para el gate de secretos.
-- `gh` opcional, para `just ship`/`just merge`.
+- `gh` opcional, para `just ship` (push y PR).
+- `merge-pr` para `just merge` (el gate y las rutas protegidas salen de
+  `.agents/policy.yml`); sin él, `just merge` falla y no cae a `gh pr merge`.
 
 ## Instalación
 
@@ -60,9 +62,10 @@ nunca mergea. Los worktrees son opcionales y solo para paralelismo real
 (`worktree-new <slug>`).
 
 `just ship "<msg>" ["<body>"]` publica la rama: commit, push y PR. `just merge`
-se ejecuta como `CONFIRM=merge just merge` con autorización humana: corre el
-gate, squash y borra la rama; sin checks requeridos no usa `--auto`. `just done`
-vuelve a `main` y limpia.
+se ejecuta como `CONFIRM=merge just merge` con autorización humana: corre el gate
+y llama a `merge-pr` (squash + delete); las rutas protegidas exigen
+`CONFIRM_PROTECTED=1`. Si `merge-pr` no está instalado, falla con el comando
+exacto y no cae a `gh`. `just done` vuelve a `main` y limpia.
 
 `just install-hooks` instala `pre-commit` (el gate), `post-checkout` (bootstrap
 de worktrees vía `~/.local/bin/worktree-bootstrap`) y `post-merge` (limpieza vía
