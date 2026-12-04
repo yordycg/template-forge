@@ -2,4 +2,9 @@
 # pre-commit — Hook instalado en .git/hooks/pre-commit vía `just install-hooks`.
 set -euo pipefail
 
+# RED es una excepción estrecha: solo tests y la suite debe fallar.
+if [ "${RED:-0}" = "1" ]; then
+    exec bash bin/red-gate.sh
+fi
+
 bash bin/gate.sh

@@ -20,6 +20,7 @@ checks:
 merge_checks:
   - git diff --check HEAD
   - just gate
+  - bash bin/review-check.sh --range origin/main...HEAD
 # Rutas que nunca se mergean solas: en `delegated` exigen que el humano lo
 # confirme (`--confirm-protected` o `CONFIRM_PROTECTED=1`).
 merge_protected:

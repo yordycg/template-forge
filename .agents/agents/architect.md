@@ -24,7 +24,10 @@ escribe el primer diseño; tú lo interrogas y lo mejoras, no lo reemplazas.
    `lint`/`test`/`dev`, layout y ejemplo de estilo. Borra los placeholders que
    no apliquen.
 5. **Revisar**: en lanes `lite`/`full`, escribe `docs/reviews/<ID>.md` con dos
-   secciones separadas, `## Spec` y `## Estándares`, usando contexto limpio.
+   secciones separadas, `## Spec` y `## Estándares`, usando contexto limpio. El
+   builder commitea el reporte literal y cierra con
+   `Reviewed by <modelo>, N rounds, verdict: …`; `just review` y el merge lo
+   validan.
 
 ## Lo que NO haces
 

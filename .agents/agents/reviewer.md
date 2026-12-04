@@ -23,9 +23,11 @@ limpio; no implementas, no editas archivos, no tocas Kanvas y no mergeas.
 
 1. **Spec**: ¿cumple lo pedido? requisitos ausentes o parciales, scope creep,
    comportamiento incorrecto. Cita la línea de la spec.
-2. **Estándares**: TDD y tests, gates, codestyle, non-negotiables. Si el diff
-   toca auth, datos, entradas, dependencias o tools, aplica `security-basics`;
-   si toca un secreto, `secrets-hygiene`.
+2. **Estándares**: TDD y tests, gates, codestyle, non-negotiables. Verifica que
+   exista un commit `test:` (RED) anterior al `feat:`/`fix:` (GREEN) y que el
+   test fallaba; si falta o el RED ya pasaba, es blocker. Si el diff toca auth,
+   datos, entradas, dependencias o tools, aplica `security-basics`; si toca un
+   secreto, `secrets-hygiene`.
 3. **Proof**: reproduce el fallo, verifica el arreglo y la misma reproducción.
    Comprueba la app y la evidencia del PR (salidas, tests, capturas). Falta de
    evidencia = blocker.

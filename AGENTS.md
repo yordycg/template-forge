@@ -94,12 +94,16 @@ antes de codear.
 
 > Nada de código sin un test que falle primero. "Escribe tests que FALLEN, no implementes aún."
 
-1. **RED** — escribe el test que falla (la feature no existe).
-2. **GREEN** — implementa el mínimo para que pase.
-3. **REFACTOR** — limpia manteniendo el verde.
+1. **RED** — escribe el test que falla (la feature no existe) y commitea solo
+   tests con `just red "<msg>"` (`RED=1`). El hook exige que la suite falle,
+   rechaza `src/` y nunca se salta con `--no-verify`.
+2. **GREEN** — implementa el mínimo para que pase y commitea con
+   `just commit "feat: ..."` (o `fix:`).
+3. **REFACTOR** — limpia manteniendo el verde; commit aparte si aporta.
 
-Evidencia: el test falla **antes** de implementar y pasa **después**. `just test`
-en verde al terminar.
+Evidencia en git: el commit `test:` (RED) va antes del `feat:`/`fix:` (GREEN).
+El squash del PR conserva ambos commits como historia visible en el PR. `just
+test` en verde al terminar.
 
 ---
 
@@ -150,12 +154,19 @@ Dos reglas para no inundar el contexto; detalle en la skill base `token-tools`.
 El agente que escribe **no** se marca done:
 
 1. El worker termina y deja la tarea en **Review** con
-   `just finish <ID> "<summary>"`.
+   `just finish <ID> "<summary>"`. `finish` solo mueve el estado: no exige el
+   reporte.
 2. En lanes `lite`/`full`, un **revisor con contexto limpio** escribe
    `docs/reviews/<ID>.md` con dos secciones separadas: `## Spec` y
-   `## Estándares`. `just review <ID>` comprueba que existe.
-3. El **humano** aprueba y marca **done en el board**.
-4. El **humano autoriza** el merge; el agente puede ejecutarlo con `merge-pr` o
+   `## Estándares`, y cierra con `Reviewed by <modelo>, N rounds, <verdict>`.
+3. El **builder commitea el reporte literal** (sin reescribir hallazgos) y
+   valida con `just review <ID>`; `bin/review-check.sh` exige el archivo no
+   vacío, ambas secciones y la línea de disclosure.
+4. `just ship "<msg>" ["<body>"]` publica la rama y el PR. En `merge_checks`,
+   `lite`/`full` vuelve a validar el review del rango con
+   `bin/review-check.sh --range origin/main...HEAD`.
+5. El **humano** aprueba y marca **done en el board**.
+6. El **humano autoriza** el merge; el agente puede ejecutarlo con `merge-pr` o
    `CONFIRM=merge just merge`. El worker nunca mergea.
 
 `done` = aprobado en el board **y** mergeado. Si el merge falla, vuelve a review.
@@ -231,8 +242,10 @@ El board (`just board`) es la vista; `kanvas status` es la vista de terminal.
 4. **Fase 0**: layout, `lint`/`test`/`dev` reales y ejemplo de estilo.
 5. **Worker**: `just status` → `just ready` → `just start <ID>` → TDD → gates →
    `just finish <ID> "<summary>"`.
-6. **Revisor fresco** (lite/full): `docs/reviews/<ID>.md`.
-7. **Humano**: done en el board y merge de `task/<ID>`.
+6. **Revisor fresco** (lite/full): escribe `docs/reviews/<ID>.md`; el builder lo
+   commitea literal y valida con `just review <ID>`.
+7. **Ship y humano**: `just ship "<msg>"`; el humano marca done en el board y
+   autoriza el merge.
 8. Reporte: qué hizo, qué quedó pendiente, qué decide el humano.
 
 **Presupuesto de contexto:** una tarea = una sesión. Si tiene más de ~5

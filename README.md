@@ -55,7 +55,8 @@ su lane.
 ## Review y merge
 
 Una tarea, una rama `task/<ID>`. El agente no mergea por su cuenta: deja la tarea
-en `review`; en `lite`/`full` escribe `docs/reviews/<ID>.md`; el humano marca
+en `review`; en `lite`/`full` un revisor fresco escribe `docs/reviews/<ID>.md`,
+el builder lo commitea literal y `just review <ID>` lo valida; el humano marca
 `done` en el board y **autoriza** el merge. El agente puede ejecutarlo con
 `merge-pr` o `CONFIRM=merge just merge` cuando tiene esa autorización; el worker
 nunca mergea. Los worktrees son opcionales y solo para paralelismo real

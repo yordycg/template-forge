@@ -48,12 +48,13 @@ El merge no lo inicia el agente: el humano autoriza y el agente puede ejecutar
 ## Ciclo diario
 
 1. `just status` o `just board`.
-2. `just start <ID>`; TDD; `just gate`.
-3. `just finish <ID> "<summary>"`.
-4. En `lite`/`full`: `/review` y `just review <ID>`.
+2. `just start <ID>`; TDD (`just red` → `just commit`); `just gate`.
+3. `just finish <ID> "<summary>"` (mueve a review; no exige el reporte).
+4. En `lite`/`full`: un revisor fresco escribe `docs/reviews/<ID>.md`; el
+   builder lo commitea literal y valida con `just review <ID>`.
 5. `just ship "<msg>"`; revisa el PR en el navegador.
-6. El humano autoriza el merge; el agente puede ejecutar
-   `merge-pr`/`CONFIRM=merge just merge`; `just done`.
+6. El humano marca done y autoriza el merge; el agente puede ejecutar
+   `merge-pr`/`CONFIRM=merge just merge`.
 7. `just done` vuelve a `main` y limpia.
 
 ## Qué no hacer

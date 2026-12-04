@@ -49,12 +49,14 @@ La última línea del reporte y del PR:
 Reviewed by <modelo>, N rounds, <verdict>
 ```
 
-Si no hubo review independiente: `Reviewed by none (solo <modelo>)`.
+Si no hubo review independiente: `Reviewed by none, 0 rounds, verdict: open`
+(el merge de `lite`/`full` lo rechaza).
 
 ## Reglas
 
 - No modifiques código, la spec ni el estado.
 - No inventes criterios: si falta un estándar, dilo.
 - Cada hallazgo con evidencia (`archivo:línea`).
-- En `lite`/`full`, `just finish <ID> "<summary>"` exige este archivo.
+- En `lite`/`full`, escribe el reporte después de `just finish`; el builder lo
+  commitea literal y `just review <ID>` lo valida (secciones + disclosure).
 - No mergeas ni ejecutas `merge-pr`: el merge lo autoriza el humano.

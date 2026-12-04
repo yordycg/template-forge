@@ -33,14 +33,16 @@ ready:
 start ID:
     bin/kanvas start {{ID}}
 
-# `just finish <ID> "<summary>"`. En lite/full exige el review.
+# `just finish <ID> "<summary>"`: mueve la tarea a review. El reporte se
+# escribe después; `just review <ID>` lo valida.
 finish ID MSG:
     #!/usr/bin/env bash
     set -euo pipefail
-    if grep -qE '^lane: (lite|full)' docs/lane.md 2>/dev/null; then
-        test -s "docs/reviews/{{ID}}.md" || { echo "Falta docs/reviews/{{ID}}.md"; exit 1; }
-    fi
     bin/kanvas finish "{{ID}}" -m "{{MSG}}"
+    if grep -qE '^lane: (lite|full)' docs/lane.md 2>/dev/null; then
+        echo "Siguiente: un revisor con contexto limpio escribe docs/reviews/{{ID}}.md."
+        echo "Commitea el reporte literal y valida con: just review {{ID}}"
+    fi
 
 note ID MSG:
     bin/kanvas note "{{ID}}" "{{MSG}}"
@@ -58,17 +60,23 @@ task *ARGS:
 board:
     bin/kanvas serve
 
-# Verifica que exista el reporte de review.
+# Verifica el reporte de review (lite/full; en tiny no es obligatorio).
 review ID:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    mkdir -p docs/reviews
-    echo "Ejecuta /review para {{ID}} y guarda el reporte en docs/reviews/{{ID}}.md"
-    test -s "docs/reviews/{{ID}}.md"
+    bash bin/review-check.sh "{{ID}}"
 
 commit MSG:
     git add -A
     git commit -m "{{MSG}}"
+
+# Commitea el RED de TDD: solo tests (o RED_PATHS) y la suite debe fallar.
+red MSG:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    paths="${RED_PATHS:-tests}"
+    [ -n "$paths" ] || { echo "RED_PATHS está vacío" >&2; exit 1; }
+    # RED_PATHS acepta varios paths separados por espacios.
+    git add -- $paths
+    RED=1 git commit -m "test: {{MSG}}"
 
 # Publica la rama actual: commit, push y PR. No mergea.
 ship MSG *BODY:
@@ -191,6 +199,10 @@ gate:
 # Los proyectos no lo usan; su gate es `gate`.
 self-gate:
     bash bin/self-gate.sh
+
+# Autotest del tooling de gobernanza (red-gate, review-check).
+selftest:
+    bash bin/selftest.sh
 
 dev:
     #!/usr/bin/env bash

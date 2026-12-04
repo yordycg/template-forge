@@ -16,14 +16,22 @@ scope: base
 
 1. **RED**: write the smallest test that expresses the next behavior. Run it. It must
    fail, and fail for the right reason (assertion, not import or syntax).
-2. **GREEN**: write the minimal production code that makes it pass. No extra features.
-3. **REFACTOR**: improve names and structure with the test green. Re-run.
-4. **COMMIT**: one atomic Conventional Commit with test and code together.
-5. Repeat for the next behavior.
+2. **COMMIT RED**: commit only the failing test with `just red "<msg>"` (or
+   `RED=1 git commit ...`). The hook rejects `src/` and a suite that passes.
+3. **GREEN**: write the minimal production code that makes it pass. No extra features.
+4. **COMMIT GREEN**: commit the code with `just commit "feat: ..."` (or `fix: ...`).
+5. **REFACTOR**: improve names and structure with the test green. Re-run and
+   commit separately if it adds value.
+6. Repeat for the next behavior.
+
+The PR keeps both commits: the `test:` RED before the `feat:`/`fix:` GREEN. A
+squash changes the base branch history, not the evidence shown in the PR.
 
 ## Rules
 
 - Never write production code before a failing test for it.
+- Never use `--no-verify`; if RED is rejected, fix the test or the staging.
+- RED commits touch only tests (or `RED_PATHS`); never `src/`.
 - One new test at a time. Do not batch a dozen failing tests.
 - Test behavior, not implementation details.
 - Keep tests deterministic: no network, no clock, no order dependence.
@@ -38,5 +46,6 @@ behavior. Do not mix the refactor and the feature in the same commit.
 ## Anti-patterns
 
 - Test written after the code, then "watching" it pass once.
+- A RED commit that already passes the suite.
 - Mocking the thing under test.
 - A test that passes before the change.
