@@ -11,10 +11,14 @@ vista; `just status` es la vista de terminal. No hay `tasks.yaml` ni `TASKS.md`.
 # Agente
 just status                 # overview del board
 just ready                  # tareas listas
+just show <ID>              # detalle: descripción, dependencias y notas
 just start <ID>             # todo -> doing
 just finish <ID> "<texto>"  # doing -> review, con resumen
 just note <ID> "<texto>"    # nota en la tarea
-just propose <grupo> <título> "<texto>"  # propuesta (crea el grupo con `just group`)
+just ask <ID> "<pregunta>"  # deja la tarea en espera de respuesta humana
+just propose <grupo> <título> "<texto>"  # propuesta individual
+just batch <archivo.json>   # propone grupos y tareas en lote (>3 tareas)
+just group <nombre>         # crea el grupo
 just task <cmd>             # passthrough a kanvas.py
 
 # Humano (en el board)
@@ -34,7 +38,9 @@ just review <ID>            # valida docs/reviews/<ID>.md (lite/full)
 ```
 
 Aprobar y marcar `done` **no** se hacen por CLI: son acciones del humano en el
-board.
+board. El agente propone y espera: `just batch` cuando el plan tiene más de 3
+tareas, `just propose` una a una si son pocas. Para una decisión bloqueante,
+`just ask <ID> "<pregunta>"` deja la tarjeta en espera hasta la respuesta.
 
 ---
 
@@ -42,7 +48,7 @@ board.
 
 | Estado | Quién lo mueve | Significado |
 |---|---|---|
-| `proposed` | Agente (`just propose`) | Esperando aprobación humana |
+| `proposed` | Agente (`just propose`/`batch`) | Esperando aprobación humana |
 | `todo` | Humano (board) | Aprobada y lista |
 | `doing` | Agente (`just start`) o humano | En curso (WIP=1) |
 | `review` | Agente (`just finish -m`) | Implementada, esperando review |
@@ -56,7 +62,8 @@ board.
 
 1. **WIP = 1**: una sola tarea `doing`.
 2. **No self-verify**: el worker no marca `done`; lo hace el humano en el board.
-   El agente no edita `kanvas.json` a `done`.
+   El agente no edita `kanvas.json` a `done` ni aprueba propuestas. Si necesita
+   una decisión, `just ask <ID> "<pregunta>"` y espera.
 3. **Review fresco** en `lite`/`full`: el revisor escribe
    `docs/reviews/<ID>.md` con `## Spec`, `## Estándares` y la línea
    `Reviewed by <modelo>, N rounds, <verdict>`; el builder lo commitea literal y

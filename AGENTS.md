@@ -68,7 +68,9 @@ antes de codear.
 - Propone el **lane** y el **layout**; investiga el estándar del stack en
   fuentes oficiales, las cita y las registra en `docs/layout.md`.
 - Descompone en **slices verticales** demoables y propone tareas con
-  `just propose` (Kanvas).
+  `just propose` (Kanvas); para planes de más de 3 tareas usa
+  `just batch <archivo.json>` (todo o nada). El humano las aprueba en el board;
+  el agente no aprueba ni marca done.
 - Ejecuta la **Fase 0 (scaffolding)**: tooling, `lint`/`test`/`dev`, layout y
   ejemplo de estilo.
 - Revisa con **contexto limpio** y escribe `docs/reviews/<ID>.md` en lanes
@@ -81,8 +83,9 @@ antes de codear.
   ADRs.
 - Aplica **TDD estricto** y corre los **gates** antes de cada commit.
 - Trabaja en la rama `task/<ID>`; **nunca mergea**.
-- Usa Kanvas: `just status`, `just ready`, `just start <ID>`,
-  `just finish <ID> "<summary>"`, `just note <ID> "<text>"`.
+- Usa Kanvas: `just status`, `just ready`, `just show <ID>`, `just start <ID>`,
+  `just finish <ID> "<summary>"`, `just note <ID> "<text>"`. Si necesitas una
+  decisión, `just ask <ID> "<pregunta>"` y espera la respuesta.
 - **Edición de archivos:** al usar `edit`, copia el bloque **exacto** del archivo
   (indentación incluida). Si el bloque no es único o no estás seguro de sus
   espacios, usa `write` con el contenido completo en lugar de adivinar. Un `edit`
@@ -179,8 +182,10 @@ El agente que escribe **no** se marca done:
    `CONFIRM=merge just merge`. El worker nunca mergea.
 
 `done` = aprobado en el board **y** mergeado. Si el merge falla, vuelve a review.
-Si el agente necesita una decisión, `kanvas ask <ID> "<pregunta>"`: el board
-muestra “Waiting for you”.
+Si el agente necesita una decisión, `just ask <ID> "<pregunta>"`: el board
+muestra “Waiting for you” y la tarea queda en espera hasta la respuesta. El
+detalle de una tarea (descripción, dependencias y notas) se consulta con
+`just show <ID>`.
 
 ### Presupuesto de review
 
@@ -233,22 +238,25 @@ El board (`just board`) es la vista; `kanvas status` es la vista de terminal.
 
 | Estado | Quién lo mueve |
 | :--- | :--- |
-| `proposed` | El agente propone (`just propose`) |
+| `proposed` | El agente propone (`just propose` o `just batch`) |
 | `todo` | El humano aprueba en el board |
 | `doing` | El agente (`just start`) o el humano |
 | `review` | El agente (`just finish -m`) |
 | `done` | **Solo el humano**, en el board |
 
-`blocked` se calcula solo. No edites `kanvas.json` a mano: usa
-`just task <comando>` o `kanvas.py`.
+`blocked` se calcula solo. `just show <ID>` imprime descripción, dependencias y
+notas; `just ask <ID> "<pregunta>"` deja la tarjeta en espera hasta la respuesta
+humana. Aprobar y marcar `done` siguen siendo del humano. No edites
+`kanvas.json` a mano: usa `just task <comando>` o `kanvas.py`.
 
 ---
 
 ## 8. Sesión típica
 
 1. El **humano** escribe el diseño, elige lane y perfil.
-2. El **design reviewer** hace `/grill`, investiga el layout, propone tareas.
-3. El **humano** aprueba las propuestas en el board.
+2. El **design reviewer** hace `/grill`, investiga el layout y propone tareas
+   (`just batch` si son más de 3; `just propose` una a una si son pocas).
+3. El **humano** aprueba las propuestas en el board; el agente no aprueba.
 4. **Fase 0**: layout, `lint`/`test`/`dev` reales y ejemplo de estilo.
 5. **Worker**: `just status` → `just ready` → `just start <ID>` → TDD → gates →
    `just finish <ID> "<summary>"`.
