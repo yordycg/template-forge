@@ -49,7 +49,7 @@ Caveat: coste y tokens son de toda la conversación; el tiempo es del piloto.
 - **Layout**: registro `docs/layout.md` por proyecto, sin catálogo por lenguaje; Fase 0 investiga el stack, cita fuentes, el humano aprueba.
 - **Perfil** `solo`/`team` en Fase 0; default `solo`.
 - **Review** obligatorio en `lite`/`full`: agente fresco, dos ejes, reporte en `docs/reviews/<ID>.md`.
-- **Merge**: PR en navegador, squash y delete desde la UI; el agente no mergea.
+- **Merge**: PR en navegador + `gh pr merge --auto --squash --delete-branch`; el agente no mergea.
 - **Visual**: Kanvas como capa de estado (A), con spike previo; Herdr solo hospeda.
 - **Template**: tests propios, gate path-aware, `just commit`, quitar placeholders.
 
@@ -58,3 +58,10 @@ Caveat: coste y tokens son de toda la conversación; el tiempo es del piloto.
 1. Spike de Kanvas en una copia.
 2. T2 del template con lanes, layout, perfil, policy/gate y tests.
 3. Automatización y composición visual.
+
+## Nota histórica (2026-12-04)
+
+Este texto refleja el flujo vigente el 2026-12-01. Desde el P0, el merge tiene
+un solo camino: el humano autoriza y el agente ejecuta `merge-pr` (o el humano
+usa `CONFIRM=merge just merge`); `gh pr merge` ya no se usa a mano. El registro
+del piloto se conserva tal cual.
