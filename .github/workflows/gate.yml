@@ -33,7 +33,7 @@ jobs:
           python-version: "3.12"
 
       - name: uv 0.11.30 (Kanvas)
-        uses: astral-sh/setup-uv@v10
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "0.11.30"
           enable-cache: false
