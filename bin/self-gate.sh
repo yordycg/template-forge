@@ -34,7 +34,7 @@ fi
 echo "→ [self-gate] Kanvas (estado y dependencias)..."
 bin/kanvas check || rc=1
 
-echo "→ [self-gate] Autotest del tooling (red-gate, review-check)..."
+echo "→ [self-gate] Autotest del tooling (gates, review, lane, PR)..."
 bash bin/selftest.sh || rc=1
 
 if [ "$rc" -eq 0 ]; then
