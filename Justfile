@@ -64,6 +64,18 @@ board:
 review ID:
     bash bin/review-check.sh "{{ID}}"
 
+# Verifica los docs del lane y el flag YOLO. Sin flags usa modo estricto.
+lane-check *ARGS:
+    bash bin/lane-check.sh {{ARGS}}
+
+# Copia los docs que falten para el lane y actualiza docs/lane.md. No borra.
+lane TARGET *ARGS:
+    bash bin/lane.sh lane "{{TARGET}}" {{ARGS}}
+
+# Promociona el lane: `lane` + checklist. Bajar de lane exige --force humano.
+promote TARGET *ARGS:
+    bash bin/lane.sh promote "{{TARGET}}" {{ARGS}}
+
 commit MSG:
     git add -A
     git commit -m "{{MSG}}"
@@ -89,6 +101,7 @@ ship MSG *BODY:
         echo "Crea una rama task/<ID> primero." >&2
         exit 1
     fi
+    bash bin/lane-check.sh --strict
     git add -A
     if git diff --cached --quiet; then
         echo "Sin cambios nuevos; publico el HEAD actual."
@@ -100,49 +113,18 @@ ship MSG *BODY:
         echo "PR existente: $(gh pr view "$branch" --json url --jq .url)"
         exit 0
     fi
-    raw_body="{{BODY}}"
-    task="${TASK:-}"
-    if [ -z "$task" ] && [[ "$raw_body" =~ (^|[[:space:]])--task(=|[[:space:]]+)([A-Za-z0-9._-]+) ]]; then
-        task="${BASH_REMATCH[3]}"
-        raw_body="$(printf '%s\n' "$raw_body" | sed -E 's/(^|[[:space:]])--task(=|[[:space:]]+)[A-Za-z0-9._-]+/\1/g' | sed -E '1s/^[[:space:]]+//')"
-    fi
-    case "$branch" in
-        task/*) [ -n "$task" ] || task="${branch#task/}" ;;
-    esac
-    if [ -z "$task" ]; then
-        task="$(printf '%s\n' "$raw_body" | sed -n 's/^Task:[[:space:]]*//p' | head -n 1)"
-    fi
-    if [ -z "$task" ]; then
-        echo "✗ No pude derivar Task: usa la rama task/<ID> o --task <ID>." >&2
-        exit 1
-    fi
-    lane="${LANE:-}"
-    if [ -z "$lane" ] && [ -f docs/lane.md ]; then
-        lane="$(sed -n 's/^lane:[[:space:]]*\([^[:space:]#]*\).*/\1/p' docs/lane.md | head -n 1)"
-    fi
-    if [ -z "$lane" ]; then
-        lane="$(printf '%s\n' "$raw_body" | sed -n 's/^Lane:[[:space:]]*//p' | head -n 1)"
-    fi
-    case "$lane" in
-        tiny | lite | full) ;;
-        *)
-            echo "✗ No pude derivar Lane: revisa docs/lane.md o pasa Lane: en el body." >&2
-            exit 1
-            ;;
-    esac
-    class="T2"
-    if command -v change-class >/dev/null 2>&1; then
-        derived="$(change-class --json 2>/dev/null | sed -n 's/.*"class":[[:space:]]*"\(T[12]\)".*/\1/p' | head -n 1)"
-        if [ -n "$derived" ]; then
-            class="$derived"
-        fi
-    fi
     body_file="$(mktemp)"
+    clean_body="$(mktemp)"
+    meta_file="$(mktemp)"
     pr_body="$(mktemp)"
-    trap 'rm -f "$body_file" "$pr_body"' EXIT
-    if [ -n "${raw_body//[[:space:]]/}" ]; then
-        printf '%s\n' "$raw_body" > "$body_file"
-        bash bin/pr-body.sh --task "$task" --lane "$lane" --class "$class" --body "$body_file" > "$pr_body"
+    trap 'rm -f "$body_file" "$clean_body" "$meta_file" "$pr_body"' EXIT
+    printf '%s\n' "{{BODY}}" > "$body_file"
+    bash bin/pr-meta.sh --branch "$branch" --body-file "$body_file" --body-out "$clean_body" > "$meta_file"
+    task="$(sed -n 's/^Task:[[:space:]]*//p' "$meta_file" | head -n 1)"
+    lane="$(sed -n 's/^Lane:[[:space:]]*//p' "$meta_file" | head -n 1)"
+    class="$(sed -n 's/^Class:[[:space:]]*//p' "$meta_file" | head -n 1)"
+    if grep -q '[^[:space:]]' "$clean_body"; then
+        bash bin/pr-body.sh --task "$task" --lane "$lane" --class "$class" --body "$clean_body" > "$pr_body"
     else
         bash bin/pr-body.sh --task "$task" --lane "$lane" --class "$class" > "$pr_body"
     fi
@@ -163,6 +145,7 @@ merge:
         echo "Estás en main; no hay PR que mergear." >&2
         exit 1
     fi
+    bash bin/lane-check.sh --strict
     merge_pr="${MERGE_PR:-$(command -v merge-pr || true)}"
     if [ -z "$merge_pr" ]; then
         echo "✗ Falta merge-pr; no hay fallback a \`gh\`." >&2
@@ -233,11 +216,13 @@ test:
     echo "✗ FASE 0: define 'test' en el Justfile (pytest, vitest, go test...)." >&2
     exit 1
 
-# Gate completo pre-commit: lint + test + Kanvas
+# Gate completo pre-commit: lane (aviso) + lint + test + Kanvas.
 # En el repo plantilla, bin/gate.sh detecta el remoto y usa bin/self-gate.sh.
+# lane-check --warn no bloquea la Fase 0; ship y merge usan el modo estricto.
 gate:
     #!/usr/bin/env bash
     set -euo pipefail
+    bash bin/lane-check.sh --warn || true
     bash bin/gate.sh
 
 # Gate del repo plantilla: bash + Python + Kanvas.
@@ -245,7 +230,7 @@ gate:
 self-gate:
     bash bin/self-gate.sh
 
-# Autotest del tooling de gobernanza (red-gate, review-check).
+# Autotest del tooling de gobernanza (gates, review, lane y PR).
 selftest:
     bash bin/selftest.sh
 

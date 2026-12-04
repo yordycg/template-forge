@@ -109,6 +109,23 @@
   `bin/review-check.sh --range origin/main...HEAD`; un merge lite/full sin
   reporte falla.
 
+## Actualización 2026-12-04 — F8 P4: lane verificable
+
+- **Lane verificable:** `bin/lane-check.sh` exige los docs reales del lane
+  (`lite`: specs, non-negotiables, layout, glossary, 05-decisions; `full`: además
+  01–06, meta/00, meta/07), detecta placeholders (`<!--`, `<Término>`,
+  `[Título corto`) y prohíbe `"yolo": true` en `lite`/`full`.
+- **Gate y merge:** `just gate` avisa con `--warn`; `just ship`, `just merge` y
+  `merge_checks` bloquean con el modo estricto.
+- **Scaffolding y promoción:** `just lane <lane>` copia los docs que falten sin
+  borrar y actualiza `docs/lane.md`; `just promote <lane>` añade el checklist.
+  Bajar de lane exige `--force` humano.
+- **Derivación de ship:** `bin/pr-meta.sh` extrae Task/Lane/Class y limpia el
+  body; `bin/selftest.sh` cubre ramas `task/<ID>`, `--task`, body, lane inválida,
+  rama no-task y la clase de `change-class`.
+- **Non-negotiables:** el builder actualiza la columna `Estado` al añadir el
+  test; el diseño de la regla no se toca.
+
 ## Revisión tras el piloto
 
 - Governance: archivada; la base quedó en este template y la plataforma en

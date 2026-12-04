@@ -218,6 +218,233 @@ fi
 expect "pr-body rechaza una lane inválida" 1 "Lane inválida" \
     run_in "$body_tpl" bash "$BIN/pr-body.sh" --task T1 --lane huge
 
+# --- pr-meta.sh (derivación de Task/Lane/Class de ship) ---
+
+meta_repo="$TMP/pr-meta"
+new_repo "$meta_repo"
+mkdir -p "$meta_repo/docs"
+printf 'lane: lite\n' > "$meta_repo/docs/lane.md"
+printf 'seed\n' > "$meta_repo/seed.txt"
+baseline "$meta_repo"
+git -C "$meta_repo" switch -q -c task/T1
+
+meta_out="$(run_in "$meta_repo" bash "$BIN/pr-meta.sh" --class T2 2>&1)" || true
+if [ "$(printf '%s\n' "$meta_out" | grep -c '^Task: T1$')" -eq 1 ] &&
+    [ "$(printf '%s\n' "$meta_out" | grep -c '^Lane: lite$')" -eq 1 ] &&
+    [ "$(printf '%s\n' "$meta_out" | grep -c '^Class: T2$')" -eq 1 ]; then
+    ok "pr-meta deriva Task de la rama task/<ID>"
+else
+    ko "pr-meta deriva Task de la rama task/<ID>"
+    printf '%s\n' "$meta_out" | sed 's/^/    /' >&2
+fi
+
+git -C "$meta_repo" switch -q -c feature/explicit
+meta_out="$(run_in "$meta_repo" bash "$BIN/pr-meta.sh" --task B2 --lane full --class T1 2>&1)" || true
+if [ "$(printf '%s\n' "$meta_out" | grep -c '^Task: B2$')" -eq 1 ] &&
+    [ "$(printf '%s\n' "$meta_out" | grep -c '^Lane: full$')" -eq 1 ] &&
+    [ "$(printf '%s\n' "$meta_out" | grep -c '^Class: T1$')" -eq 1 ]; then
+    ok "pr-meta acepta --task, --lane y --class explícitos"
+else
+    ko "pr-meta acepta --task, --lane y --class explícitos"
+    printf '%s\n' "$meta_out" | sed 's/^/    /' >&2
+fi
+
+meta_body="$TMP/pr-meta-body"
+new_repo "$meta_body"
+printf 'Task: B9\nLane: full\n\n## What\n\nmanual\n\nClass: T1\n' > "$meta_body/body.md"
+meta_out="$(run_in "$meta_body" bash "$BIN/pr-meta.sh" --body-file "$meta_body/body.md" --body-out "$meta_body/clean.md" --class T2 2>&1)" || true
+if [ "$(printf '%s\n' "$meta_out" | grep -c '^Task: B9$')" -eq 1 ] &&
+    [ "$(printf '%s\n' "$meta_out" | grep -c '^Lane: full$')" -eq 1 ] &&
+    [ "$(printf '%s\n' "$meta_out" | grep -c '^Class: T2$')" -eq 1 ] &&
+    grep -q '^## What$' "$meta_body/clean.md" &&
+    ! grep -qE '^(Task|Lane|Class):' "$meta_body/clean.md"; then
+    ok "pr-meta deriva Task/Lane del body y lo limpia"
+else
+    ko "pr-meta deriva Task/Lane del body y lo limpia"
+    printf '%s\n' "$meta_out" | sed 's/^/    /' >&2
+fi
+
+meta_flag="$TMP/pr-meta-flag"
+new_repo "$meta_flag"
+printf 'Task: viejo\nLane: tiny\n\n--task Z7\n\n## What\n\nflag\n' > "$meta_flag/body.md"
+meta_out="$(run_in "$meta_flag" bash "$BIN/pr-meta.sh" --body-file "$meta_flag/body.md" --body-out "$meta_flag/clean.md" --class T2 2>&1)" || true
+if [ "$(printf '%s\n' "$meta_out" | grep -c '^Task: Z7$')" -eq 1 ] &&
+    [ "$(printf '%s\n' "$meta_out" | grep -c '^Lane: tiny$')" -eq 1 ] &&
+    ! grep -q -- '--task' "$meta_flag/clean.md"; then
+    ok "pr-meta acepta --task dentro del body y lo elimina"
+else
+    ko "pr-meta acepta --task dentro del body y lo elimina"
+    printf '%s\n' "$meta_out" | sed 's/^/    /' >&2
+fi
+
+meta_stub="$TMP/pr-meta-bin"
+mkdir -p "$meta_stub"
+printf '#!/usr/bin/env bash\nprintf %%s "{\\"class\\":\\"T1\\"}"\n' > "$meta_stub/change-class"
+chmod +x "$meta_stub/change-class"
+meta_out="$(run_in "$meta_repo" env PATH="$meta_stub:$PATH" bash "$BIN/pr-meta.sh" --task T3 --lane lite 2>&1)" || true
+if [ "$(printf '%s\n' "$meta_out" | grep -c '^Class: T1$')" -eq 1 ]; then
+    ok "pr-meta deriva Class de change-class"
+else
+    ko "pr-meta deriva Class de change-class"
+    printf '%s\n' "$meta_out" | sed 's/^/    /' >&2
+fi
+
+expect "pr-meta rechaza una lane inválida" 1 "Lane inválida" \
+    run_in "$meta_repo" bash "$BIN/pr-meta.sh" --task T1 --lane huge
+
+git -C "$meta_repo" switch -q -c feature/no-task
+expect "pr-meta exige Task en una rama no-task" 1 "No pude derivar Task" \
+    run_in "$meta_repo" bash "$BIN/pr-meta.sh" --lane lite
+
+# --- lane-check.sh ---
+
+lane_lite="$TMP/lane-lite"
+new_repo "$lane_lite"
+mkdir -p "$lane_lite/docs"
+printf 'lane: lite\n' > "$lane_lite/docs/lane.md"
+for doc in specs non-negotiables layout glossary 05-decisions; do
+    printf 'Contenido real de %s.\n' "$doc" > "$lane_lite/docs/$doc.md"
+done
+printf '{"kanvas":1,"tasks":[]}\n' > "$lane_lite/kanvas.json"
+baseline "$lane_lite"
+expect "lane-check acepta un lite completo" 0 "lane lite" \
+    run_in "$lane_lite" bash "$BIN/lane-check.sh"
+
+printf '<!-- ¿Qué problema resuelve? -->\n' >> "$lane_lite/docs/layout.md"
+expect "lane-check falla con comentario de plantilla" 1 "comentario de plantilla" \
+    run_in "$lane_lite" bash "$BIN/lane-check.sh"
+expect "lane-check --warn no bloquea placeholders" 0 "comentario de plantilla" \
+    run_in "$lane_lite" bash "$BIN/lane-check.sh" --warn
+printf 'Contenido real de layout.\n' > "$lane_lite/docs/layout.md"
+printf '<!-- nota interna sin patron de plantilla -->\n' >> "$lane_lite/docs/layout.md"
+expect "lane-check ignora un comentario HTML normal" 0 "lane lite" \
+    run_in "$lane_lite" bash "$BIN/lane-check.sh"
+printf 'Contenido real de layout.\n' > "$lane_lite/docs/layout.md"
+
+printf '| 1 | Regla | `tests/<archivo>` | pending |\n' >> "$lane_lite/docs/non-negotiables.md"
+expect "lane-check detecta tests/<archivo>" 1 "placeholder 'tests/<archivo>'" \
+    run_in "$lane_lite" bash "$BIN/lane-check.sh"
+printf 'Contenido real de non-negotiables.\n' > "$lane_lite/docs/non-negotiables.md"
+
+printf '## <Término>\n' >> "$lane_lite/docs/glossary.md"
+expect "lane-check detecta <Término>" 1 "placeholder '<Término>'" \
+    run_in "$lane_lite" bash "$BIN/lane-check.sh"
+printf 'Contenido real de glossary.\n' > "$lane_lite/docs/glossary.md"
+
+printf '## ADR-001: [Título corto de la decisión]\n' >> "$lane_lite/docs/05-decisions.md"
+expect "lane-check detecta [Título corto" 1 "placeholder '[Título corto'" \
+    run_in "$lane_lite" bash "$BIN/lane-check.sh"
+printf 'Contenido real de 05-decisions.\n' > "$lane_lite/docs/05-decisions.md"
+
+printf '{"kanvas":1,"tasks":[{"id":"T1","yolo":true}]}\n' > "$lane_lite/kanvas.json"
+expect "lane-check falla con yolo en lite" 1 '"yolo": true' \
+    run_in "$lane_lite" bash "$BIN/lane-check.sh"
+printf 'lane: tiny\n' > "$lane_lite/docs/lane.md"
+printf 'Spec real.\n' > "$lane_lite/docs/specs.md"
+printf 'Reglas.\n' > "$lane_lite/docs/non-negotiables.md"
+printf 'README.\n' > "$lane_lite/README.md"
+expect "lane-check permite yolo en tiny" 0 "lane tiny" \
+    run_in "$lane_lite" bash "$BIN/lane-check.sh" --lane tiny
+printf '{"kanvas":1,"tasks":[]}\n' > "$lane_lite/kanvas.json"
+
+printf '## <nombre de la feature>\n' > "$lane_lite/docs/specs.md"
+expect "lane-check falla con placeholder en tiny" 1 "placeholder '<nombre de la feature>'" \
+    run_in "$lane_lite" bash "$BIN/lane-check.sh"
+: > "$lane_lite/.template"
+expect "lane-check omite el repo plantilla" 0 "lane tiny" \
+    run_in "$lane_lite" bash "$BIN/lane-check.sh"
+rm -f "$lane_lite/.template"
+
+lane_full="$TMP/lane-full"
+new_repo "$lane_full"
+mkdir -p "$lane_full/docs/meta"
+printf 'lane: full\n' > "$lane_full/docs/lane.md"
+for doc in specs non-negotiables layout glossary 05-decisions 01-discovery 02-requirements 03-architecture 04-pseudocode 06-testing; do
+    printf 'Contenido real de %s.\n' "$doc" > "$lane_full/docs/$doc.md"
+done
+printf 'Propuesta real.\n' > "$lane_full/docs/meta/00-proposal-scope.md"
+printf 'Entrega real.\n' > "$lane_full/docs/meta/07-delivery-handover.md"
+printf '{"kanvas":1,"tasks":[]}\n' > "$lane_full/kanvas.json"
+baseline "$lane_full"
+expect "lane-check acepta un full completo" 0 "lane full" \
+    run_in "$lane_full" bash "$BIN/lane-check.sh"
+rm "$lane_full/docs/06-testing.md"
+expect "lane-check falla si falta un doc de full" 1 "docs/06-testing.md" \
+    run_in "$lane_full" bash "$BIN/lane-check.sh"
+printf 'Contenido real de 06-testing.\n' > "$lane_full/docs/06-testing.md"
+: > "$lane_full/docs/05-decisions.md"
+expect "lane-check falla con un doc vacío" 1 "está vacío" \
+    run_in "$lane_full" bash "$BIN/lane-check.sh"
+
+# --- lane.sh (lane y promote) ---
+
+lane_cmd="$TMP/lane-cmd"
+new_repo "$lane_cmd"
+mkdir -p "$lane_cmd/docs"
+printf 'lane: tiny\n' > "$lane_cmd/docs/lane.md"
+for doc in specs non-negotiables layout glossary; do
+    printf 'Contenido real de %s.\n' "$doc" > "$lane_cmd/docs/$doc.md"
+done
+cp -R "$BIN/../docs/_templates" "$lane_cmd/docs/"
+printf 'keep\n' > "$lane_cmd/docs/keep.md"
+baseline "$lane_cmd"
+
+expect "lane lite copia 05-decisions" 0 "docs/05-decisions.md" \
+    run_in "$lane_cmd" bash "$BIN/lane.sh" lane lite
+if grep -qx 'lane: lite' "$lane_cmd/docs/lane.md" &&
+    [ -f "$lane_cmd/docs/05-decisions.md" ] &&
+    [ -f "$lane_cmd/docs/keep.md" ] &&
+    [ ! -e "$lane_cmd/docs/01-discovery.md" ]; then
+    ok "lane lite actualiza el lane y no borra docs"
+else
+    ko "lane lite actualiza el lane y no borra docs"
+fi
+
+lane_before="$(cd "$lane_cmd" && find docs -type f -print0 | sort -z | xargs -0 sha256sum)"
+lane_out="$(run_in "$lane_cmd" bash "$BIN/lane.sh" lane lite 2>&1)" || true
+lane_after="$(cd "$lane_cmd" && find docs -type f -print0 | sort -z | xargs -0 sha256sum)"
+if [ "$lane_before" = "$lane_after" ] &&
+    printf '%s\n' "$lane_out" | grep -q 'ya existe'; then
+    ok "lane lite es idempotente"
+else
+    ko "lane lite es idempotente"
+    printf '%s\n' "$lane_out" | sed 's/^/    /' >&2
+fi
+
+expect "promote full copia los docs de full" 0 "docs/01-discovery.md" \
+    run_in "$lane_cmd" bash "$BIN/lane.sh" promote full
+expect "promote full imprime el checklist" 0 "Checklist de promoción a full" \
+    run_in "$lane_cmd" bash "$BIN/lane.sh" promote full
+if grep -qx 'lane: full' "$lane_cmd/docs/lane.md" &&
+    [ -f "$lane_cmd/docs/06-testing.md" ] &&
+    [ -f "$lane_cmd/docs/meta/00-proposal-scope.md" ] &&
+    [ -f "$lane_cmd/docs/meta/07-delivery-handover.md" ]; then
+    ok "promote full deja el lane y los docs completos"
+else
+    ko "promote full deja el lane y los docs completos"
+fi
+
+full_before="$(cd "$lane_cmd" && find docs -type f -print0 | sort -z | xargs -0 sha256sum)"
+full_out="$(run_in "$lane_cmd" bash "$BIN/lane.sh" promote full 2>&1)" || true
+full_after="$(cd "$lane_cmd" && find docs -type f -print0 | sort -z | xargs -0 sha256sum)"
+if [ "$full_before" = "$full_after" ] &&
+    printf '%s\n' "$full_out" | grep -q 'ya existe'; then
+    ok "promote full es idempotente"
+else
+    ko "promote full es idempotente"
+    printf '%s\n' "$full_out" | sed 's/^/    /' >&2
+fi
+
+expect "lane rechaza bajar sin --force" 1 "--force" \
+    run_in "$lane_cmd" bash "$BIN/lane.sh" lane lite
+expect "lane permite bajar con --force" 0 "lane: lite" \
+    run_in "$lane_cmd" bash "$BIN/lane.sh" lane lite --force
+if [ -f "$lane_cmd/docs/01-discovery.md" ]; then
+    ok "lane no borra docs al bajar"
+else
+    ko "lane no borra docs al bajar"
+fi
+
 if [ "$failed" -eq 0 ]; then
     echo "✓ [selftest] ${passed} checks OK"
     exit 0
