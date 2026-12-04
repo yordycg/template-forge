@@ -12,7 +12,11 @@ if ! command -v gitleaks >/dev/null 2>&1; then
 fi
 
 if [ "${CI:-}" = "true" ] || [ "${GITHUB_ACTIONS:-}" = "true" ]; then
-    exec gitleaks detect --source . --redact "$@"
+    # `detect` cubre el histórico; `dir` cubre el árbol de trabajo, incluidos
+    # archivos sin commitear. Juntos escanean todo el checkout de CI.
+    gitleaks detect --source . --redact "$@"
+    gitleaks dir . --redact "$@"
+    exit 0
 fi
 
 exec gitleaks protect --staged --redact "$@"

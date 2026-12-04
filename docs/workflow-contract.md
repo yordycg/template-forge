@@ -132,8 +132,9 @@
   job Ubuntu para PR y push a `main`, con `contents: read`, timeout y versiones
   fijas de `just`, `gitleaks` y `uv`.
 - **Secretos en CI:** `bin/secret-scan.sh` cambia `protect --staged` por
-  `detect --source . --redact` cuando `CI=true` o `GITHUB_ACTIONS=true`; así se
-  escanea el checkout completo, histórico incluido. En local no cambia.
+  `detect --source .` (histórico) más `dir .` (árbol de trabajo) cuando
+  `CI=true` o `GITHUB_ACTIONS=true`; así se escanea el checkout completo,
+  incluidos archivos sin commitear. En local no cambia.
 - **Reproducción:** `CI=true just gate`; detalle en `README.md` § CI.
 
 ## Revisión tras el piloto

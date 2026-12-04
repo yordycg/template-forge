@@ -112,6 +112,8 @@ printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*"\n' > "$secret_bin/gitleaks"
 chmod +x "$secret_bin/gitleaks"
 expect "secret-scan usa detect en CI" 0 "detect --source . --redact" \
     env PATH="$secret_bin:$PATH" CI=true bash "$BIN/secret-scan.sh"
+expect "secret-scan escanea el árbol en CI" 0 "dir . --redact" \
+    env PATH="$secret_bin:$PATH" CI=true bash "$BIN/secret-scan.sh"
 expect "secret-scan usa detect en GitHub Actions" 0 "detect --source . --redact" \
     env PATH="$secret_bin:$PATH" GITHUB_ACTIONS=true bash "$BIN/secret-scan.sh"
 expect "secret-scan mantiene protect --staged en local" 0 "protect --staged --redact" \
