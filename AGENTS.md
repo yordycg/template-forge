@@ -162,8 +162,11 @@ El agente que escribe **no** se marca done:
 3. El **builder commitea el reporte literal** (sin reescribir hallazgos) y
    valida con `just review <ID>`; `bin/review-check.sh` exige el archivo no
    vacío, ambas secciones y la línea de disclosure.
-4. `just ship "<msg>" ["<body>"]` publica la rama y el PR. En `merge_checks`,
-   `lite`/`full` vuelve a validar el review del rango con
+4. `just ship "<msg>" ["<body>"] [--task <ID>]` publica la rama y el PR. Deriva
+   `Task:` de `task/<ID>` y `Lane:` de `docs/lane.md`, y rellena
+   `.github/pull_request_template.md` (estructura de proof RED→GREEN y review);
+   la línea `Reviewed by` se completa con el veredicto real.
+   En `merge_checks`, `lite`/`full` vuelve a validar el review del rango con
    `bin/review-check.sh --range origin/main...HEAD`.
 5. El **humano** aprueba y marca **done en el board**.
 6. El **humano autoriza** el merge; el agente puede ejecutarlo con `merge-pr` o
@@ -200,8 +203,9 @@ Sin evidencia no hay `done`; la falta de proof es un **blocker** de review.
 3. **Repite la misma reproducción**: ahora pasa.
 4. **Corre la app** o el flujo real afectado, no solo los tests.
 5. **Verde en CI y gates**: `just gate` y los checks del PR.
-6. **Adjunta la evidencia** en el PR: salida de los comandos, tests y captura si
-   aplica. Sin eso, el review devuelve `request changes`.
+6. **Adjunta la evidencia** en el PR con la plantilla: `Task`, `Lane`, `## Proof`
+   con el commit RED (sha, comando y fallo), GREEN (comando y app/flujo real) y
+   la `## Review` con la disclosure. Sin proof, el PR es un **blocker** de review.
 
 ### Merge
 
