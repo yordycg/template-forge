@@ -44,7 +44,7 @@ bash bin/check-stubs.sh
 
 echo "→ [gate] Secretos..."
 if command -v gitleaks >/dev/null 2>&1; then
-    run_step "gitleaks" gitleaks protect --staged --redact
+    run_step "gitleaks" bash bin/secret-scan.sh
 else
     echo "✗ [gate] gitleaks no está instalado (mise install gitleaks)" >&2
     exit 1

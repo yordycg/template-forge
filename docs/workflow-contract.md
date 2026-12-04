@@ -126,6 +126,16 @@
 - **Non-negotiables:** el builder actualiza la columna `Estado` al añadir el
   test; el diseño de la regla no se toca.
 
+## Actualización 2026-12-04 — F8 P5: gate en CI
+
+- **Workflow mínimo:** `.github/workflows/gate.yml` ejecuta `just gate` en un
+  job Ubuntu para PR y push a `main`, con `contents: read`, timeout y versiones
+  fijas de `just`, `gitleaks` y `uv`.
+- **Secretos en CI:** `bin/secret-scan.sh` cambia `protect --staged` por
+  `detect --source . --redact` cuando `CI=true` o `GITHUB_ACTIONS=true`; así se
+  escanea el checkout completo, histórico incluido. En local no cambia.
+- **Reproducción:** `CI=true just gate`; detalle en `README.md` § CI.
+
 ## Revisión tras el piloto
 
 - Governance: archivada; la base quedó en este template y la plataforma en

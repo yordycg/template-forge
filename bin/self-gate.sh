@@ -21,7 +21,7 @@ bash bin/skills-lint || rc=1
 echo "→ [self-gate] Secretos..."
 if command -v gitleaks >/dev/null 2>&1; then
     log="$(mktemp)"
-    if ! gitleaks protect --staged --redact >"$log" 2>&1; then
+    if ! bash bin/secret-scan.sh >"$log" 2>&1; then
         cat "$log" >&2
         rc=1
     fi

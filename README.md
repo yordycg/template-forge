@@ -86,3 +86,18 @@ just lint
 just test
 just gate
 ```
+
+## CI
+
+`.github/workflows/gate.yml` ejecuta `just gate` en un único job Ubuntu para
+cada PR y cada push a `main`. Instala versiones fijas —`just` 1.56.0,
+`gitleaks` 8.30.1 y `uv` 0.11.30— y Python 3.12; no hay matriz, secretos ni
+deploy, y el token es de solo lectura (`contents: read`).
+
+En CI `gitleaks` usa `detect --source . --redact`: escanea el checkout completo
+y su histórico, porque no existe staging. En local el gate mantiene `protect
+--staged`. Para reproducir el CI:
+
+```bash
+CI=true just gate
+```
