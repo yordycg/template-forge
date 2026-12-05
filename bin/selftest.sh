@@ -319,7 +319,8 @@ write_review "$review_range/docs/reviews/T1.md" "$range_base" \
 git -C "$review_range" add docs/reviews/T1.md
 git -C "$review_range" commit -qm "docs(review): add T1 report"
 expect "review-check valida el rango con reporte" 0 "docs/reviews/T1.md" \
-    run_in "$review_range" bash "$BIN/review-check.sh" --range HEAD~1...HEAD
+    run_in "$review_range" env CHANGE_CLASS=/bin/false \
+    bash "$BIN/review-check.sh" --range HEAD~1...HEAD
 
 git -C "$review_range" switch -q -c task/T2 HEAD~1
 printf 'print("hola")\n' > "$review_range/app.py"
@@ -380,7 +381,8 @@ printf 'otra nota\n' > "$review_range/docs/notes-2.md"
 git -C "$review_range" add docs/notes-2.md
 git -C "$review_range" commit -qm "docs: add another note"
 expect "review-check falla en rango sin task ni reporte" 1 "No encuentro" \
-    run_in "$review_range" bash "$BIN/review-check.sh" --range HEAD~1...HEAD
+    run_in "$review_range" env CHANGE_CLASS=/bin/false \
+    bash "$BIN/review-check.sh" --range HEAD~1...HEAD
 
 expect "review-check falla con rango inválido" 1 "Rango inválido" \
     run_in "$review_range" bash "$BIN/review-check.sh" --range does-not-exist...HEAD
