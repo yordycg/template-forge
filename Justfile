@@ -2,6 +2,11 @@
 # El estado vive en kanvas.json. El agente usa `kanvas`; el humano aprueba,
 # revisa y marca done en el board (`just board`).
 
+# Los argumentos llegan al script como $1, $2… sin interpolarse en la receta.
+# `just ship` lo necesita: el body de un PR es texto libre y un backtick o un
+# `$()` interpolado se ejecutaría (incidente P0.7).
+set positional-arguments
+
 default:
     @just --list
 
@@ -105,12 +110,36 @@ red MSG:
     git add -- $paths
     RED=1 git commit -m "test: {{MSG}}"
 
+# gh con el repo del origin fijado. Rechaza `--repo` y `gh pr merge`; el merge
+# va por `CONFIRM=merge just merge` y el wrapper valida el destino.
+gh *ARGS:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    bash bin/gh.sh "$@"
+
+# Quita un worktree con las validaciones de dotfiles: rechaza vacío, `/`, rutas
+# fuera de la raíz, ramas protegidas y worktrees sin mergear o sucios.
+worktree-remove SLUG:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    command -v worktree-remove > /dev/null 2>&1 ||
+        {
+            echo "✗ Falta worktree-remove (dotfiles); no uses 'git worktree remove'." >&2
+            exit 1
+        }
+    worktree-remove "$1"
+
 # Publica la rama actual: commit, push y PR. No mergea.
 # Deriva Task: de task/<ID> (o `--task <ID>`) y Lane: de docs/lane.md; si el
 # body no trae esas líneas, las añade al principio sin tocar el resto.
+# El body es literal: llega por argumento y se escribe con printf, sin `eval`
+# ni interpolación de la receta (backticks y `$()` no se ejecutan).
 ship MSG *BODY:
     #!/usr/bin/env bash
     set -euo pipefail
+    msg="$1"
+    shift
+    body="$*"
     branch="$(git branch --show-current)"
     if [ -z "$branch" ] || [ "$branch" = "main" ]; then
         echo "Crea una rama task/<ID> primero." >&2
@@ -121,7 +150,7 @@ ship MSG *BODY:
     if git diff --cached --quiet; then
         echo "Sin cambios nuevos; publico el HEAD actual."
     else
-        git commit -m "{{MSG}}"
+        git commit -m "$msg"
     fi
     git push -u origin "$branch"
     if gh pr view "$branch" --json number >/dev/null 2>&1; then
@@ -133,7 +162,7 @@ ship MSG *BODY:
     meta_file="$(mktemp)"
     pr_body="$(mktemp)"
     trap 'rm -f "$body_file" "$clean_body" "$meta_file" "$pr_body"' EXIT
-    printf '%s\n' "{{BODY}}" > "$body_file"
+    printf '%s\n' "$body" > "$body_file"
     bash bin/pr-meta.sh --branch "$branch" --body-file "$body_file" --body-out "$clean_body" > "$meta_file"
     task="$(sed -n 's/^Task:[[:space:]]*//p' "$meta_file" | head -n 1)"
     lane="$(sed -n 's/^Lane:[[:space:]]*//p' "$meta_file" | head -n 1)"
