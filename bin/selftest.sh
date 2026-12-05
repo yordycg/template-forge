@@ -821,6 +821,15 @@ expect "lane-check rechaza un committer @*.invalid" 1 "committer @*.invalid" \
 expect "lane-check falla con un rango inválido" 1 "Rango inválido" \
     run_in "$lane_authors" bash "$BIN/lane-check.sh" --range does-not-exist...HEAD
 
+guard_checked=1
+if [ -n "${REAL_BEFORE:-}" ] &&
+    bash "$BIN/repo-guard.sh" verify "$ROOT" "$REAL_BEFORE" > "$TMP/real-after.log" 2>&1; then
+    ok "el selftest no cambió core.bare, user.email ni HEAD del repo real"
+else
+    ko "el selftest no cambió core.bare, user.email ni HEAD del repo real"
+    [ -f "$TMP/real-after.log" ] && sed 's/^/    /' "$TMP/real-after.log" >&2
+fi
+
 if [ "$failed" -eq 0 ]; then
     echo "✓ [selftest] ${passed} checks OK"
     exit 0
