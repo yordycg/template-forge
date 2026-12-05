@@ -164,6 +164,20 @@
 - **Tests:** `bin/selftest.sh` cubre modelo igual, SHA distinto, trailer del
   revisor, trailer de otra tarea y re-review tras un fix.
 
+## Actualización 2026-12-05 — P0.7: ship literal y wrappers de shell
+
+- **`just ship` no interpola el body:** `set positional-arguments` y
+  `printf '%s\n' "$body"`; los backticks y `$()` del PR llegan literales. Un
+  test de `bin/selftest.sh` crea marcadores desde el body y falla si se
+  ejecutan.
+- **`just gh`:** fija `GH_REPO` desde `origin`; rechaza `--repo`/`-R` y
+  `gh pr merge`. Sin `origin` GitHub falla cerrado.
+- **`just worktree-remove`:** único verbo para quitar worktrees; `git worktree
+  remove` directo queda denegado por el guard de dotfiles.
+- **`just merge` desde un worktree:** `merge-pr` actualiza `main` en el
+  checkout donde esté y ya no falla al final por no poder hacer `git switch`;
+  el mensaje dice dónde quedó actualizado.
+
 ## Revisión tras el piloto
 
 - Governance: archivada; la base quedó en este template y la plataforma en

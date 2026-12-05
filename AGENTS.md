@@ -178,6 +178,9 @@ El agente que escribe **no** se marca done:
    `Task:` de `task/<ID>` y `Lane:` de `docs/lane.md`, y rellena
    `.github/pull_request_template.md` (estructura de proof RED→GREEN y review);
    la línea `Reviewed by` se completa con el veredicto real.
+   El body se pasa como argumento y se escribe con `printf`: es **texto
+   literal**, así que backticks y `$()` no se ejecutan. No lo interpolas en la
+   receta ni lo metes en `eval`.
    `just ship` y `merge_checks` corren `bin/lane-check.sh --strict`: un doc
    faltante, un placeholder o `"yolo": true` en `lite`/`full` bloquean.
    En `merge_checks`, `lite`/`full` vuelve a validar el review del rango con
@@ -255,6 +258,21 @@ Sin evidencia no hay `done`; la falta de proof es un **blocker** de review.
   `CONFIRM_PROTECTED=1 CONFIRM=merge just merge`.
 - Si `merge-pr` no está instalado, `just merge` falla con el comando exacto; no
   hay fallback a `gh`.
+
+### Shell y wrappers (P0.7)
+
+El guard de bash del lead (dotfiles) deniega `rm`, `git worktree remove`,
+`gh --repo`, `gh pr merge` y `git push` directos. En este repo los verbos
+seguros son solo estos wrappers:
+
+- `just ship "<msg>" "<body>"`: commit, push y PR; el body es literal.
+- `just gh <args>`: gh con `GH_REPO` fijado desde `origin`; rechaza `--repo` y
+  `gh pr merge`.
+- `just worktree-remove <slug>`: valida raíz, ruta y rama protegida; solo quita
+  worktrees mergeados, limpios y sin procesos dentro.
+- `CONFIRM=merge just merge`: único camino de merge.
+
+
 
 ---
 

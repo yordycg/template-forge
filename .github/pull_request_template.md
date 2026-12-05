@@ -27,6 +27,7 @@ Sin proof, el review devuelve `request changes`.
 
 ## Review
 
+- [ ] `just ship` recibió el body literal: no se ejecutaron backticks ni `$()`.
 - [ ] En `lite`/`full`, existe `docs/reviews/<ID>.md` con `## Spec` y `## Estándares`.
 - [ ] El reporte sigue [`docs/_templates/review.md`](docs/_templates/review.md) y
       trae el frontmatter de procedencia (`reviewed_sha`, `reviewer_model`,

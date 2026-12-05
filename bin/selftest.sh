@@ -629,6 +629,117 @@ printf '{"tasks":[{"title":"Primera","desc":"Uno"},{"title":"Segunda","desc":"Do
 expect "just batch pasa --file" 0 "kanvas batch --file plan.json" \
     just_in batch plan.json
 
+# --- Justfile: ship pasa el body literal, sin interpolar ---
+#
+# Regresión del incidente P0.7: `printf '%s\n' "{{BODY}}"` ejecutaba los
+# backticks y el `$()` del cuerpo del PR. El test usa un body que crea dos
+# marcadores si se evalúa y comprueba que el PR recibe el texto intacto.
+
+ship="$TMP/ship"
+ship_origin="$TMP/ship-origin.git"
+ship_bin="$TMP/ship-bin"
+git init --bare -q "$ship_origin"
+new_repo "$ship"
+git -C "$ship" remote add origin "$ship_origin"
+mkdir -p "$ship/bin" "$ship/docs" "$ship/.github"
+cp "$BIN/pr-meta.sh" "$BIN/pr-body.sh" "$ship/bin/"
+printf '#!/usr/bin/env bash\nexit 0\n' > "$ship/bin/lane-check.sh"
+chmod +x "$ship/bin/lane-check.sh"
+printf 'lane: lite\n' > "$ship/docs/lane.md"
+printf '# Pull request\n\nDescribe el cambio.\n' > "$ship/.github/pull_request_template.md"
+printf 'base\n' > "$ship/file.txt"
+git -C "$ship" add .
+git -C "$ship" commit -qm "chore: base"
+git -C "$ship" switch -qc task/T-1
+
+mkdir -p "$ship_bin"
+cat > "$ship_bin/gh" << 'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+if [ "${1:-} ${2:-}" = "pr view" ]; then
+    exit 1
+fi
+if [ "${1:-} ${2:-}" = "pr create" ]; then
+    shift 2
+    while [ "$#" -gt 0 ]; do
+        if [ "$1" = "--body-file" ] && [ "$#" -ge 2 ]; then
+            cp "$2" "$GH_BODY_OUT"
+        fi
+        shift
+    done
+    exit 0
+fi
+exit 0
+EOF
+chmod +x "$ship_bin/gh"
+
+marker="$TMP/ship-injected"
+marker2="$TMP/ship-injected-subshell"
+body='Body literal con `touch __M1__` y $(touch __M2__).'
+body="${body//__M1__/$marker}"
+body="${body//__M2__/$marker2}"
+ship_body="$TMP/ship-body"
+ship_out="$(run_in "$ship" env PATH="$ship_bin:$PATH" GH_BODY_OUT="$ship_body" \
+    just --justfile "$ROOT/Justfile" --working-directory "$ship" \
+    ship "test: ship literal" "$body" 2>&1)" || true
+if [ -e "$marker" ] || [ -e "$marker2" ]; then
+    ko "ship no ejecuta backticks ni \$() del body"
+    printf '%s\n' "$ship_out" | sed 's/^/    /' >&2
+elif [ -f "$ship_body" ] &&
+    grep -Fq '`touch' "$ship_body" &&
+    grep -Fq '$(touch' "$ship_body"; then
+    ok "ship pasa el body literal (backticks y \$() intactos)"
+else
+    ko "ship no entregó el body literal al PR"
+    printf '%s\n' "$ship_out" | sed 's/^/    /' >&2
+fi
+
+# --- Justfile: gh con el repo fijado y --repo rechazado ---
+
+gh_repo="$TMP/gh-repo"
+new_repo "$gh_repo"
+git -C "$gh_repo" remote add origin "git@github.com:acme/demo.git"
+mkdir -p "$gh_repo/bin"
+cp "$BIN/gh.sh" "$gh_repo/bin/gh.sh" 2> /dev/null || true
+
+gh_bin="$TMP/gh-bin"
+mkdir -p "$gh_bin"
+printf '#!/usr/bin/env bash\nprintf "GH_REPO=%%s args=%%s\\n" "${GH_REPO:-}" "$*"\n' > "$gh_bin/gh"
+chmod +x "$gh_bin/gh"
+
+just_gh() {
+    run_in "$gh_repo" env PATH="$gh_bin:$PATH" \
+        just --justfile "$ROOT/Justfile" --working-directory "$gh_repo" "$@"
+}
+
+expect "just gh fija el repo del origin" 0 "GH_REPO=acme/demo args=pr view 3" \
+    just_gh gh pr view 3
+expect "just gh rechaza --repo" 2 "--repo" \
+    just_gh gh --repo other/repo pr view 3
+expect "just gh rechaza --repo=..." 2 "--repo" \
+    just_gh gh pr view 3 --repo=other/repo
+expect "just gh manda el merge a just merge" 2 "CONFIRM=merge just merge" \
+    just_gh gh pr merge 3
+
+gh_no_origin="$TMP/gh-no-origin"
+mkdir -p "$gh_no_origin/bin"
+cp "$BIN/gh.sh" "$gh_no_origin/bin/gh.sh"
+expect "just gh falla sin origin" 2 "origin" \
+    run_in "$gh_no_origin" env PATH="$gh_bin:$PATH" \
+    just --justfile "$ROOT/Justfile" --working-directory "$gh_no_origin" gh pr view 3
+
+# --- Justfile: worktree-remove usa el wrapper, no git directo ---
+
+wt_repo="$TMP/wt-repo"
+new_repo "$wt_repo"
+wt_bin="$TMP/wt-bin"
+mkdir -p "$wt_bin"
+printf '#!/usr/bin/env bash\nprintf "worktree-remove %%s\\n" "$*"\n' > "$wt_bin/worktree-remove"
+chmod +x "$wt_bin/worktree-remove"
+expect "just worktree-remove delega en el wrapper" 0 "worktree-remove demo" \
+    run_in "$wt_repo" env PATH="$wt_bin:$PATH" \
+    just --justfile "$ROOT/Justfile" --working-directory "$wt_repo" worktree-remove demo
+
 if [ "$failed" -eq 0 ]; then
     echo "✓ [selftest] ${passed} checks OK"
     exit 0
