@@ -322,11 +322,58 @@ expect "review-check valida el rango con reporte" 0 "docs/reviews/T1.md" \
     run_in "$review_range" bash "$BIN/review-check.sh" --range HEAD~1...HEAD
 
 git -C "$review_range" switch -q -c task/T2 HEAD~1
-printf 'nota\n' > "$review_range/docs/notes.md"
-git -C "$review_range" add docs/notes.md
-git -C "$review_range" commit -qm "docs: add note"
+printf 'print("hola")\n' > "$review_range/app.py"
+git -C "$review_range" add app.py
+git -C "$review_range" commit -qm "feat: app"
 expect "review-check falla en rango sin reporte" 1 "Falta docs/reviews/T2.md" \
     run_in "$review_range" bash "$BIN/review-check.sh" --range HEAD~1...HEAD
+
+# Enrutado por clase (P1.0): docs/estado no paga LLM; el código sigue pidiendo
+# review. `change-class` es la fuente; si falta, review-check falla cerrado.
+review_route_bin="$TMP/review-route-bin"
+mkdir -p "$review_route_bin"
+cat > "$review_route_bin/change-class" << 'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+if [ "${FAKE_REQUIRES_LLM:-1}" = "0" ]; then
+    printf '%s\n' '{"review":{"class":"docs-state","route":"none","requires_llm":false}}'
+else
+    printf '%s\n' '{"review":{"class":"code","route":"pro-1-ronda","requires_llm":true}}'
+fi
+EOF
+chmod +x "$review_route_bin/change-class"
+
+review_docs="$TMP/review-docs"
+new_repo "$review_docs"
+mkdir -p "$review_docs/docs"
+printf 'lane: lite\n' > "$review_docs/docs/lane.md"
+baseline "$review_docs"
+review_docs_base="$(git -C "$review_docs" rev-parse HEAD)"
+git -C "$review_docs" switch -q -c task/R1
+printf '# Nota\n' > "$review_docs/docs/notes.md"
+git -C "$review_docs" add docs/notes.md
+git -C "$review_docs" commit -qm "docs: nota"
+expect "review-check omite LLM en docs/estado" 0 "sin review LLM" \
+    run_in "$review_docs" env PATH="$review_route_bin:$PATH" FAKE_REQUIRES_LLM=0 \
+    bash "$BIN/review-check.sh" --range "$review_docs_base...HEAD"
+
+review_code="$TMP/review-code"
+new_repo "$review_code"
+mkdir -p "$review_code/docs"
+printf 'lane: lite\n' > "$review_code/docs/lane.md"
+baseline "$review_code"
+review_code_base="$(git -C "$review_code" rev-parse HEAD)"
+git -C "$review_code" switch -q -c task/R2
+printf 'print("hola")\n' > "$review_code/app.py"
+git -C "$review_code" add app.py
+git -C "$review_code" commit -qm "feat: app"
+expect "review-check sigue exigiendo review en código" 1 "Falta" \
+    run_in "$review_code" env PATH="$review_route_bin:$PATH" FAKE_REQUIRES_LLM=1 \
+    bash "$BIN/review-check.sh" --range "$review_code_base...HEAD"
+
+expect "review-check falla cerrado sin change-class" 1 "Falta" \
+    run_in "$review_docs" env PATH="/usr/bin:/bin" \
+    bash "$BIN/review-check.sh" --range "$review_docs_base...HEAD"
 
 git -C "$review_range" switch -q -c feature/no-review HEAD~1
 printf 'otra nota\n' > "$review_range/docs/notes-2.md"
@@ -700,6 +747,9 @@ if [ "${1:-} ${2:-}" = "pr create" ]; then
         if [ "$1" = "--body-file" ] && [ "$#" -ge 2 ]; then
             cp "$2" "$GH_BODY_OUT"
         fi
+        if [ "$1" = "--title" ] && [ "$#" -ge 2 ]; then
+            printf '%s' "$2" > "$GH_TITLE_OUT"
+        fi
         shift
     done
     exit 0
@@ -714,7 +764,9 @@ body='Body literal con `touch __M1__` y $(touch __M2__).'
 body="${body//__M1__/$marker}"
 body="${body//__M2__/$marker2}"
 ship_body="$TMP/ship-body"
+ship_title="$TMP/ship-title"
 ship_out="$(run_in "$ship" env PATH="$ship_bin:$PATH" GH_BODY_OUT="$ship_body" \
+    GH_TITLE_OUT="$ship_title" TITLE="test: título desde TITLE" \
     just --justfile "$ROOT/Justfile" --working-directory "$ship" \
     ship "test: ship literal" "$body" 2>&1)" || true
 if [ -e "$marker" ] || [ -e "$marker2" ]; then
@@ -726,6 +778,13 @@ elif [ -f "$ship_body" ] &&
     ok "ship pasa el body literal (backticks y \$() intactos)"
 else
     ko "ship no entregó el body literal al PR"
+    printf '%s\n' "$ship_out" | sed 's/^/    /' >&2
+fi
+
+if [ "$(cat "$ship_title" 2> /dev/null || true)" = "test: título desde TITLE" ]; then
+    ok "ship usa TITLE= para el título del PR"
+else
+    ko "ship no usó TITLE= para el título del PR"
     printf '%s\n' "$ship_out" | sed 's/^/    /' >&2
 fi
 
