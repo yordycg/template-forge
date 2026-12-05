@@ -54,7 +54,8 @@ Al promover:
 1. `just promote <lane>` copia los docs que falten, actualiza `lane:` e imprime
    el checklist.
 2. Rellena cada doc con contenido real y elimina los placeholders.
-3. `bash bin/lane-check.sh --lane <lane>` en verde.
+3. `bash bin/lane-check.sh --lane <lane>` en verde; los commits del rango no
+   pueden llevar un autor ni committer `@*.invalid`.
 4. Actualiza `docs/non-negotiables.md`: cada regla con su test y su `Estado`.
 5. Corre `just gate` y revisa el board.
 

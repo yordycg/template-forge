@@ -19,7 +19,7 @@ checks:
 # proyecto ejecuta su lint + test + Kanvas.
 merge_checks:
   - git diff --check HEAD
-  - bash bin/lane-check.sh --strict
+  - bash bin/lane-check.sh --strict --range origin/main...HEAD
   - just gate
   - bash bin/review-check.sh --range origin/main...HEAD
 # Rutas que nunca se mergean solas: en `delegated` exigen que el humano lo

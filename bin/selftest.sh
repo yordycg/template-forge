@@ -13,7 +13,37 @@ unset GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$BIN/.." && pwd)"
 TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+
+# Snapshot del checkout real antes de tocar el entorno. La guarda lo compara al
+# final (y en la salida temprana) para fallar si un repo temporal lo modifica.
+REAL_BEFORE="$TMP/real-before"
+bash "$BIN/repo-guard.sh" snapshot "$ROOT" > "$REAL_BEFORE"
+
+# Sandbox: HOME temporal y sin config global ni de sistema. Así ningún repo
+# temporal lee ni escribe la configuración del usuario real, y --global no
+# puede contaminar el checkout. GIT_CEILING_DIRECTORIES impide que git suba
+# desde un temp hasta un worktree real si TMPDIR cae dentro de uno.
+SANDBOX_HOME="$TMP/home"
+mkdir -p "$SANDBOX_HOME"
+export HOME="$SANDBOX_HOME"
+export GIT_CONFIG_GLOBAL=/dev/null
+export GIT_CONFIG_NOSYSTEM=1
+export GIT_CEILING_DIRECTORIES="$TMP"
+unset GIT_CONFIG_SYSTEM GIT_CONFIG_COUNT
+while IFS= read -r var; do
+    unset "$var"
+done < <(compgen -v | grep -E '^GIT_CONFIG_(KEY|VALUE)_' || true)
+
+guard_checked=0
+cleanup() {
+    local rc=$?
+    if [ "$guard_checked" -eq 0 ] && [ -f "$REAL_BEFORE" ]; then
+        bash "$BIN/repo-guard.sh" verify "$ROOT" "$REAL_BEFORE" >&2 || rc=1
+    fi
+    rm -rf "$TMP"
+    exit "$rc"
+}
+trap cleanup EXIT
 
 passed=0
 failed=0
@@ -53,7 +83,12 @@ expect() {
 run_in() {
     local dir="$1"
     shift
-    (cd "$dir" && "$@")
+    (cd "$dir" && env \
+        HOME="$SANDBOX_HOME" \
+        GIT_CONFIG_GLOBAL=/dev/null \
+        GIT_CONFIG_NOSYSTEM=1 \
+        GIT_CEILING_DIRECTORIES="$TMP" \
+        "$@")
 }
 
 new_repo() {

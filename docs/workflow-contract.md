@@ -178,6 +178,26 @@
   checkout donde esté y ya no falla al final por no poder hacer `git switch`;
   el mensaje dice dónde quedó actualizado.
 
+## Actualización 2026-12-05 — P0.8: selftest aislado y autores
+
+- **Sandbox del selftest:** `bin/selftest.sh` crea `HOME` temporal, exporta
+  `GIT_CONFIG_GLOBAL=/dev/null`, desactiva la config de sistema y elimina
+  `GIT_CONFIG_COUNT`/`GIT_CONFIG_KEY_*`/`GIT_CONFIG_VALUE_*`; además mantiene el
+  `unset` de `GIT_DIR`/`GIT_INDEX_FILE` y acota la discovery con
+  `GIT_CEILING_DIRECTORIES`. Ningún repo temporal lee ni escribe la identidad
+  del usuario real.
+- **Guarda del repo real:** `bin/repo-guard.sh` toma un snapshot de
+  `core.bare`, `user.email`, `user.email.local` y HEAD antes de los tests y lo
+  verifica al final; una diferencia falla el selftest. Reproduce el incidente
+  del 2026-12-04 con un `GIT_DIR` heredado en un repo fixture.
+- **Autores `@*.invalid`:** `bin/lane-check.sh --range <base>...<head>` falla
+  si un autor o committer del rango termina en `.invalid`; los emails reales
+  pasan. Sin `--range` usa `origin/main...HEAD` cuando la base existe.
+  `merge_checks` lo ejecuta con el rango explícito.
+- **Tests:** `bin/selftest.sh` cubre el sandbox, la guarda (repo intacto y
+  corrupción detectada), autor válido, autor inválido, committer inválido y
+  rango inválido.
+
 ## Revisión tras el piloto
 
 - Governance: archivada; la base quedó en este template y la plataforma en
