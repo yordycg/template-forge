@@ -740,6 +740,87 @@ expect "just worktree-remove delega en el wrapper" 0 "worktree-remove demo" \
     run_in "$wt_repo" env PATH="$wt_bin:$PATH" \
     just --justfile "$ROOT/Justfile" --working-directory "$wt_repo" worktree-remove demo
 
+# --- Sandbox del selftest y guarda del repo real (P0.8) ---
+#
+# El incidente del 2026-12-04: un hook exportó GIT_DIR/GIT_INDEX_FILE, los
+# repos temporales commitearon en el checkout real y quedaron core.bare=true y
+# user.email=selftest. Unset aísla esas variables; el sandbox añade HOME
+# temporal y GIT_CONFIG_GLOBAL=/dev/null, y la guarda mide el repo real antes y
+# después para fallar si algo lo toca.
+
+if [ -n "${SANDBOX_HOME:-}" ] && [ "${HOME:-}" = "$SANDBOX_HOME" ] &&
+    [ "${GIT_CONFIG_GLOBAL:-}" = /dev/null ]; then
+    ok "selftest usa HOME temporal y GIT_CONFIG_GLOBAL=/dev/null"
+else
+    ko "selftest usa HOME temporal y GIT_CONFIG_GLOBAL=/dev/null (HOME=${HOME:-})"
+fi
+
+guard_repo="$TMP/guard-real"
+new_repo "$guard_repo"
+git -C "$guard_repo" config user.email dev@example.com
+git -C "$guard_repo" config user.name dev
+printf 'seed\n' > "$guard_repo/seed.txt"
+baseline "$guard_repo"
+
+guard_before="$TMP/guard-before"
+if bash "$BIN/repo-guard.sh" snapshot "$guard_repo" > "$guard_before"; then
+    ok "repo-guard toma un snapshot del repo real"
+    expect "repo-guard acepta un repo intacto" 0 "intacto" \
+        bash "$BIN/repo-guard.sh" verify "$guard_repo" "$guard_before"
+
+    # Reproducción del incidente: GIT_DIR apunta al repo real y un repo temp
+    # escribe su configuración. La guarda debe detectarlo.
+    guard_other="$TMP/guard-other"
+    new_repo "$guard_other"
+    env GIT_DIR="$guard_repo/.git" GIT_INDEX_FILE="$guard_repo/.git/index" \
+        git -C "$guard_other" config core.bare true
+    env GIT_DIR="$guard_repo/.git" GIT_INDEX_FILE="$guard_repo/.git/index" \
+        git -C "$guard_other" config user.email selftest@example.invalid
+    expect "repo-guard detecta core.bare y user.email cambiados" 1 "core.bare" \
+        bash "$BIN/repo-guard.sh" verify "$guard_repo" "$guard_before"
+    expect "repo-guard nombra el autor contaminado" 1 "selftest@example.invalid" \
+        bash "$BIN/repo-guard.sh" verify "$guard_repo" "$guard_before"
+else
+    ko "repo-guard toma un snapshot del repo real"
+fi
+
+# --- lane-check rechaza autores de sandbox (@*.invalid) ---
+
+lane_authors="$TMP/lane-authors"
+new_repo "$lane_authors"
+mkdir -p "$lane_authors/docs"
+printf 'lane: tiny\n' > "$lane_authors/docs/lane.md"
+: > "$lane_authors/.template"
+git -C "$lane_authors" config user.email dev@example.com
+git -C "$lane_authors" config user.name dev
+baseline "$lane_authors"
+authors_base="$(git -C "$lane_authors" rev-parse HEAD)"
+
+printf 'valid\n' > "$lane_authors/valid.txt"
+git -C "$lane_authors" add valid.txt
+git -C "$lane_authors" commit -qm "docs: valid author"
+expect "lane-check acepta autores con email válido" 0 "lane tiny" \
+    run_in "$lane_authors" bash "$BIN/lane-check.sh" --range "$authors_base...HEAD"
+
+authors_before_author="$(git -C "$lane_authors" rev-parse HEAD)"
+printf 'invalid author\n' > "$lane_authors/invalid-author.txt"
+git -C "$lane_authors" add invalid-author.txt
+git -C "$lane_authors" commit -qm "docs: invalid author" \
+    --author='selftest <selftest@example.invalid>'
+expect "lane-check rechaza un autor @*.invalid" 1 "autor @*.invalid" \
+    run_in "$lane_authors" bash "$BIN/lane-check.sh" --range "$authors_before_author...HEAD"
+
+authors_before_committer="$(git -C "$lane_authors" rev-parse HEAD)"
+printf 'invalid committer\n' > "$lane_authors/invalid-committer.txt"
+git -C "$lane_authors" add invalid-committer.txt
+GIT_COMMITTER_EMAIL=selftest@example.invalid \
+    git -C "$lane_authors" commit -qm "docs: invalid committer"
+expect "lane-check rechaza un committer @*.invalid" 1 "committer @*.invalid" \
+    run_in "$lane_authors" bash "$BIN/lane-check.sh" --range "$authors_before_committer...HEAD"
+
+expect "lane-check falla con un rango inválido" 1 "Rango inválido" \
+    run_in "$lane_authors" bash "$BIN/lane-check.sh" --range does-not-exist...HEAD
+
 if [ "$failed" -eq 0 ]; then
     echo "✓ [selftest] ${passed} checks OK"
     exit 0
