@@ -1,0 +1,9 @@
+# Enrutado de review por clase (P1.0).
+#
+# `docs-state` no paga review LLM: lo validan gate, lane-check y los checks de
+# docs. El código pide una ronda de `pro`; las rutas protegidas añaden al
+# humano. `change-class` lee este archivo de la base; `review-check` lo usa para
+# omitir el reporte en docs/estado.
+docs-state: none
+code: pro-1-ronda
+protected: pro+humano

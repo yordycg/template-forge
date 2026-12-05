@@ -172,7 +172,14 @@ ship MSG *BODY:
     else
         bash bin/pr-body.sh --task "$task" --lane "$lane" --class "$class" > "$pr_body"
     fi
-    gh pr create --base main --head "$branch" --title "$(git log -1 --pretty=%s)" --body-file "$pr_body"
+    # El título explícito gana al asunto del último commit. `TITLE=` evita que
+    # un commit de fix o un merge de main defina el título del PR.
+    title="${TITLE:-$(git log -1 --pretty=%s)}"
+    if [ -z "$title" ]; then
+        echo "El título del PR está vacío; pasa TITLE=\"...\"." >&2
+        exit 1
+    fi
+    gh pr create --base main --head "$branch" --title "$title" --body-file "$pr_body"
 
 # Requiere autorización humana: CONFIRM=merge just merge. Corre el gate y mergea
 # con merge-pr; no hay fallback a `gh`. Rutas protegidas por la política:

@@ -39,6 +39,21 @@ frontmatter() {
     ' "$file"
 }
 
+# Enrutado por clase (P1.0): docs/estado no paga LLM. La fuente es
+# `change-class --json`, que lee `.agents/review-policy.yaml` de la base. Sin
+# `change-class` se falla cerrado: el review sigue siendo obligatorio.
+review_optional() {
+    local tool="${CHANGE_CLASS:-change-class}"
+    command -v "$tool" > /dev/null 2>&1 || return 1
+    local -a args=(--repo "$ROOT" --json)
+    if [ -n "${range:-}" ]; then
+        args+=(--range "$range")
+    fi
+    local json
+    json="$("$tool" "${args[@]}" 2> /dev/null)" || return 1
+    printf '%s' "$json" | grep -Eq '"requires_llm":[[:space:]]*false'
+}
+
 # Base para buscar trailers: el rango explícito o la rama principal local.
 review_base() {
     local base
@@ -249,6 +264,13 @@ esac
 
 if [ "$required" -eq 0 ]; then
     echo "✓ [review-check] lane ${lane:-desconocido}; review no obligatorio."
+    exit 0
+fi
+
+# Docs/estado: gate determinista, sin reviewer LLM. El código y las protegidas
+# siguen el camino normal.
+if review_optional; then
+    echo "✓ [review-check] clase docs/estado; sin review LLM."
     exit 0
 fi
 
