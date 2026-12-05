@@ -3,11 +3,16 @@
 # y que lite/full no usan YOLO.
 #
 # Uso:
-#   bash bin/lane-check.sh [--warn|--strict] [--lane tiny|lite|full]
+#   bash bin/lane-check.sh [--warn|--strict] [--lane tiny|lite|full] [--range <base>...<head>]
 #
 # --warn nunca bloquea (se usa en `just gate` durante la Fase 0); --strict es el
 # modo por defecto y devuelve 1 ante cualquier hallazgo (`just ship`, `just merge`
 # y merge_checks). Tiny no exige docs ni prohíbe YOLO.
+#
+# --range valida los autores y committers de los commits nuevos. Sin --range se
+# usa origin/main (o main/master) contra HEAD; si la rama está en la base, se
+# omite. Un email @*.invalid es una identidad de sandbox y nunca debe entrar en
+# el historial del proyecto.
 set -euo pipefail
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
@@ -15,9 +20,12 @@ cd "$ROOT"
 
 mode="strict"
 lane=""
+range=""
+range_base=""
+range_head=""
 
 usage() {
-    echo "Uso: bash bin/lane-check.sh [--warn|--strict] [--lane tiny|lite|full]" >&2
+    echo "Uso: bash bin/lane-check.sh [--warn|--strict] [--lane tiny|lite|full] [--range <base>...<head>]" >&2
 }
 
 while [ "$#" -gt 0 ]; do
@@ -42,6 +50,18 @@ while [ "$#" -gt 0 ]; do
             lane="${1#*=}"
             shift
             ;;
+        --range)
+            [ "$#" -ge 2 ] || {
+                usage
+                exit 2
+            }
+            range="$2"
+            shift 2
+            ;;
+        --range=*)
+            range="${1#*=}"
+            shift
+            ;;
         -h | --help)
             usage
             exit 0
@@ -58,6 +78,57 @@ problems=()
 
 add_problem() {
     problems+=("$1")
+}
+
+parse_range() {
+    local raw="$1"
+    case "$raw" in
+        *...*)
+            range_base="${raw%%...*}"
+            range_head="${raw#*...}"
+            ;;
+        *..*)
+            range_base="${raw%%..*}"
+            range_head="${raw#*..}"
+            ;;
+        *)
+            add_problem "Rango inválido: '$raw'; usa <base>...<head>."
+            return 1
+            ;;
+    esac
+    if ! git rev-parse --verify --quiet "${range_base}^{commit}" > /dev/null; then
+        add_problem "Rango inválido: la base '$range_base' no existe."
+        return 1
+    fi
+    if ! git rev-parse --verify --quiet "${range_head}^{commit}" > /dev/null; then
+        add_problem "Rango inválido: el head '$range_head' no existe."
+        return 1
+    fi
+}
+
+default_range() {
+    local base
+    for base in origin/main origin/master main master; do
+        git rev-parse --verify --quiet "$base^{commit}" > /dev/null || continue
+        if [ "$(git rev-parse "$base")" != "$(git rev-parse HEAD)" ]; then
+            printf '%s...HEAD\n' "$base"
+        fi
+        return 0
+    done
+}
+
+check_authors() {
+    local sha email kind label
+    while IFS=$'\t' read -r sha email kind; do
+        [ -n "$sha" ] || continue
+        if printf '%s\n' "$email" | grep -Eiq '@[^@[:space:]]+\.invalid$'; then
+            case "$kind" in
+                committer) label="committer" ;;
+                *) label="autor" ;;
+            esac
+            add_problem "commit ${sha:0:12} ($label) usa $email: $label @*.invalid de sandbox; reescribe el commit con una identidad real."
+        fi
+    done < <(git log --format='%H%x09%ae%x09author%n%H%x09%ce%x09committer' "$range_base..$range_head")
 }
 
 check_doc() {
@@ -103,6 +174,13 @@ case "$lane" in
         add_problem "Lane inválida: '$lane' (usa tiny, lite o full)."
         ;;
 esac
+
+if [ -z "$range" ]; then
+    range="$(default_range)"
+fi
+if [ -n "$range" ] && parse_range "$range"; then
+    check_authors
+fi
 
 if [ "$lane" = "tiny" ] && [ ! -f .template ]; then
     for file in docs/specs.md docs/non-negotiables.md README.md; do

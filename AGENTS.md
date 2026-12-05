@@ -125,6 +125,20 @@ En lanes `lite`/`full`, `just gate` ejecuta además `bin/lane-check.sh --warn`:
 avisa de docs faltantes o placeholders sin bloquear la Fase 0. El bloqueo real
 ocurre en `just ship`, `just merge` y `merge_checks` con el modo estricto.
 
+**Selftest aislado.** `bin/selftest.sh` no hereda el entorno del hook: quita
+`GIT_DIR`/`GIT_INDEX_FILE`, corre con `HOME` temporal, `GIT_CONFIG_GLOBAL=/dev/null`
+y sin configuración de sistema. `bin/repo-guard.sh` mide `core.bare`,
+`user.email` y HEAD del checkout real antes y después; cualquier cambio falla el
+gate con el detalle del valor que cambió. Reproduce el incidente del
+2026-12-04, cuando un selftest heredó `GIT_DIR`, commiteó en el checkout real y
+dejó `core.bare=true` y `user.email=selftest`.
+
+**Autores de sandbox.** `bin/lane-check.sh --range <base>...<head>` rechaza
+autores y committers con email `@*.invalid`; son identidades de repos
+temporales y no pueden llegar al historial. Sin `--range` usa
+`origin/main...HEAD` (o `main`/`master`). `just ship` y `merge_checks` lo
+aplican en modo estricto.
+
 `just commit "<msg>"` hace `git add -A` y commitea; úsalo en vez de recordar el
 `git add`.
 

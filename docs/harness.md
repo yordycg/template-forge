@@ -79,6 +79,15 @@ El merge no lo inicia el agente: el humano autoriza y el agente puede ejecutar
    `merge-pr`/`CONFIRM=merge just merge`.
 7. `just done` vuelve a `main` y limpia.
 
+## Selftest aislado
+
+`just selftest` y `bin/selftest.sh` son seguros de correr dentro de un hook:
+crean `HOME` temporal, usan `GIT_CONFIG_GLOBAL=/dev/null`, desactivan la config
+de sistema y quitan `GIT_DIR`/`GIT_INDEX_FILE` heredados. `bin/repo-guard.sh`
+compara `core.bare`, `user.email` y HEAD del checkout real antes y después; si
+algo cambió, el selftest falla y no deja pasar el gate. `bin/lane-check.sh`
+rechaza además autores y committers `@*.invalid` en el rango del PR.
+
 ## Qué no hacer
 
 - Dos fuentes de estado (`kanvas.json` + otro tracker).
