@@ -55,11 +55,16 @@ su lane.
 ## Review y merge
 
 Una tarea, una rama `task/<ID>`. El agente no mergea por su cuenta: deja la tarea
-en `review`; en `lite`/`full` un revisor fresco escribe `docs/reviews/<ID>.md`,
-el builder lo commitea literal y `just review <ID>` lo valida; el humano marca
-`done` en el board y **autoriza** el merge. El agente puede ejecutarlo con
-`merge-pr` o `CONFIRM=merge just merge` cuando tiene esa autorización; el worker
-nunca mergea. Los worktrees son opcionales y solo para paralelismo real
+en `review`; en `lite`/`full` un revisor fresco escribe `docs/reviews/<ID>.md`
+con frontmatter de procedencia (`reviewed_sha`, `reviewer_model`,
+`writer_model`, `reviewer_task`, `verdict`, `blocking`), el builder lo commitea
+literal y `just review <ID>` lo valida. El check exige que `reviewed_sha` sea el
+head revisable, que el modelo del revisor no sea el del writer y que
+`reviewer_task` no firme commits del rango. Un fix de código tras el `APPROVE`
+exige re-review del diff y `reviewed_sha` al nuevo head. El humano marca `done`
+en el board y **autoriza** el merge. El agente puede ejecutarlo con `merge-pr` o
+`CONFIRM=merge just merge` cuando tiene esa autorización; el worker nunca
+mergea. Los worktrees son opcionales y solo para paralelismo real
 (`worktree-new <slug>`).
 
 `just ship "<msg>" ["<body>"]` publica la rama: commit, push y PR. `just merge`

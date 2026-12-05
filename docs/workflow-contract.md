@@ -149,6 +149,21 @@
 - **Docs:** `AGENTS.md`, `.agents/rules.md`, `docs/harness.md` y
   `.agents/agents/architect.md` documentan el flujo y el cheatsheet.
 
+## Actualización 2026-12-05 — P0.6: procedencia del review y re-review
+
+- **Frontmatter verificable:** `docs/_templates/review.md` exige
+  `reviewed_sha`, `reviewer_model`, `writer_model`, `reviewer_task`, `verdict` y
+  `blocking`. `bin/review-check.sh` deja de validar solo la existencia.
+- **Procedencia:** falla si `reviewed_sha` no coincide con el head revisable
+  (HEAD sin commits que solo tocan `docs/reviews/`), si
+  `reviewer_model == writer_model` o si `reviewer_task` aparece en un trailer
+  `Agent-Task` del rango. Reproduce NT-02.
+- **Re-review tras APPROVE:** un commit de código posterior a `reviewed_sha`
+  invalida el APPROVE; el revisor revisa solo el diff del fix y actualiza
+  `reviewed_sha`. `just review` y `merge_checks` fallan con el review obsoleto.
+- **Tests:** `bin/selftest.sh` cubre modelo igual, SHA distinto, trailer del
+  revisor, trailer de otra tarea y re-review tras un fix.
+
 ## Revisión tras el piloto
 
 - Governance: archivada; la base quedó en este template y la plataforma en

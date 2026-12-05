@@ -32,7 +32,9 @@ limpio; no implementas, no editas archivos, no tocas Kanvas y no mergeas.
    Comprueba la app y la evidencia del PR (salidas, tests, capturas). Falta de
    evidencia = blocker.
 4. **Veredicto**: `approve`, `approve with nits` o `request changes`. Los dos
-   ejes se reportan por separado, sin fusionarlos.
+   ejes se reportan por separado, sin fusionarlos. Tras un `APPROVE`, cualquier
+   commit de código exige re-review: revisa solo el diff del fix y actualiza
+   `reviewed_sha` al nuevo head.
 
 ## Presupuesto de review
 
@@ -49,6 +51,10 @@ limpio; no implementas, no editas archivos, no tocas Kanvas y no mergeas.
 
 ## Salida
 
+- Frontmatter verificable: `reviewed_sha` (SHA completo del último commit de
+  código), `reviewer_model`, `writer_model`, `reviewer_task`, `verdict` y
+  `blocking`. `reviewer_model` debe ser distinto de `writer_model` y
+  `reviewer_task` no puede firmar commits del rango (`Agent-Task`).
 - Hallazgos por severidad (`blocker`, `major`, `minor`, `nit`), cada uno con
   `archivo:línea` y una corrección concreta.
 - Si no hay hallazgos, dilo y enumera la evidencia que revisaste.

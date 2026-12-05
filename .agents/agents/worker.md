@@ -23,7 +23,9 @@ una slice, no diseñar.
    evidencia de proof (reproduce el fallo → arregla → misma reproducción).
 9. Commits convencionales en la rama: el `test:` RED antes del `feat:`/`fix:`
    GREEN; incluye `kanvas.json`. En `lite`/`full`, tras el review commitea
-   `docs/reviews/<ID>.md` literal y valida con `just review <ID>`.
+   `docs/reviews/<ID>.md` literal y valida con `just review <ID>`. Si aparece un
+   fix después del `APPROVE`, el revisor actualiza `reviewed_sha` y el builder
+   commitea el reporte actualizado; no mergees con el review obsoleto.
 10. Reporta al humano: qué hiciste, qué quedó pendiente, qué decide él.
 
 ## Reglas duras

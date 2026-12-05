@@ -68,8 +68,10 @@ El merge no lo inicia el agente: el humano autoriza y el agente puede ejecutar
    una decisión, `just ask <ID> "<pregunta>"` y espera: la tarea queda en espera
    en el board hasta la respuesta.
 3. `just finish <ID> "<summary>"` (mueve a review; no exige el reporte).
-4. En `lite`/`full`: un revisor fresco escribe `docs/reviews/<ID>.md`; el
-   builder lo commitea literal y valida con `just review <ID>`.
+4. En `lite`/`full`: un revisor fresco escribe `docs/reviews/<ID>.md` con el
+   frontmatter de procedencia; el builder lo commitea literal y valida con
+   `just review <ID>`. Un fix tras el `APPROVE` exige re-review y
+   `reviewed_sha` al nuevo head.
 5. `just ship "<msg>" [--task <ID>]`: deriva `Task`/`Lane`, incluye proof
    RED→GREEN y review; la disclosure se completa con el veredicto real. Sin
    proof es blocker. Revisa el PR en el navegador.

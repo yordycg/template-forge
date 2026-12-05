@@ -164,11 +164,16 @@ El agente que escribe **no** se marca done:
    `just finish <ID> "<summary>"`. `finish` solo mueve el estado: no exige el
    reporte.
 2. En lanes `lite`/`full`, un **revisor con contexto limpio** escribe
-   `docs/reviews/<ID>.md` con dos secciones separadas: `## Spec` y
-   `## Estándares`, y cierra con `Reviewed by <modelo>, N rounds, <verdict>`.
+   `docs/reviews/<ID>.md` desde `docs/_templates/review.md`, con dos secciones
+   separadas (`## Spec` y `## Estándares`), el frontmatter de procedencia
+   (`reviewed_sha`, `reviewer_model`, `writer_model`, `reviewer_task`,
+   `verdict`, `blocking`) y la línea
+   `Reviewed by <modelo>, N rounds, <verdict>`.
 3. El **builder commitea el reporte literal** (sin reescribir hallazgos) y
    valida con `just review <ID>`; `bin/review-check.sh` exige el archivo no
-   vacío, ambas secciones y la línea de disclosure.
+   vacío, ambas secciones, la disclosure y la procedencia: `reviewed_sha` igual
+   al head revisable, `reviewer_model != writer_model` y `reviewer_task` ausente
+   de los trailers `Agent-Task` del rango.
 4. `just ship "<msg>" ["<body>"] [--task <ID>]` publica la rama y el PR. Deriva
    `Task:` de `task/<ID>` y `Lane:` de `docs/lane.md`, y rellena
    `.github/pull_request_template.md` (estructura de proof RED→GREEN y review);
@@ -187,12 +192,34 @@ muestra “Waiting for you” y la tarea queda en espera hasta la respuesta. El
 detalle de una tarea (descripción, dependencias y notas) se consulta con
 `just show <ID>`.
 
+### Procedencia del review
+
+Un reporte no vale por existir. `bin/review-check.sh` valida el frontmatter y
+falla si:
+
+- `reviewed_sha` no es un SHA completo, no existe, no es ancestro de HEAD o no
+  coincide con el **head revisable** (HEAD sin los commits que solo tocan
+  `docs/reviews/`).
+- `reviewer_model == writer_model`.
+- `reviewer_task` aparece como valor de un trailer `Agent-Task` en `base..HEAD`.
+- `verdict` no es `approve`, `approve with nits` o `request changes`, o
+  `blocking` no es coherente con el veredicto.
+
+Esto reproduce NT-02: un builder puede escribir un `COMMENTED` atribuido a otro
+modelo, pero no puede declarar un revisor distinto del writer ni un SHA que no
+sea el que revisó.
+
 ### Presupuesto de review
 
 - **3 rondas** por tarea; **5** solo si toca seguridad, datos, autenticación o
   un non-negotiable. Los nits no abren otra ronda.
 - **Builder ≠ reviewer**: quien escribe no revisa su diff. El revisor entra con
   contexto limpio y, si el host lo permite, con otro modelo.
+- **Re-review tras APPROVE**: un fix de código posterior a `reviewed_sha`
+  invalida el APPROVE. El revisor revisa solo el diff del fix, actualiza
+  `reviewed_sha` al nuevo head y el builder commitea el reporte actualizado;
+  `just review` y `merge_checks` fallan mientras no coincidan. No hay excepción
+  por tamaño del fix ni por quién lo escribió.
 - **Sin revisores anidados**: el revisor revisa el diff él mismo; no delega la
   revisión.
 - Cada ronda cierra con veredicto (`approve`, `approve with nits`,
@@ -260,8 +287,10 @@ humana. Aprobar y marcar `done` siguen siendo del humano. No edites
 4. **Fase 0**: layout, `lint`/`test`/`dev` reales y ejemplo de estilo.
 5. **Worker**: `just status` → `just ready` → `just start <ID>` → TDD → gates →
    `just finish <ID> "<summary>"`.
-6. **Revisor fresco** (lite/full): escribe `docs/reviews/<ID>.md`; el builder lo
-   commitea literal y valida con `just review <ID>`.
+6. **Revisor fresco** (lite/full): escribe `docs/reviews/<ID>.md` con el
+   frontmatter de procedencia; el builder lo commitea literal y valida con
+   `just review <ID>`. Si hay un fix después del APPROVE, el revisor vuelve a
+   revisar el diff del fix y actualiza `reviewed_sha`.
 7. **Ship y humano**: `just ship "<msg>"`; el humano marca done en el board y
    autoriza el merge.
 8. Reporte: qué hizo, qué quedó pendiente, qué decide el humano.
