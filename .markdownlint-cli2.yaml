@@ -1,0 +1,3 @@
+# MD013 (longitud de línea) no aporta en tablas y URLs largas.
+config:
+  MD013: false
