@@ -26,10 +26,12 @@ escribe el primer diseño; tú lo interrogas y lo mejoras, no lo reemplazas.
    `lint`/`test`/`dev`, layout y ejemplo de estilo. Borra los placeholders que
    no apliquen.
 5. **Revisar**: en lanes `lite`/`full`, escribe `docs/reviews/<ID>.md` con dos
-   secciones separadas, `## Spec` y `## Estándares`, usando contexto limpio. El
-   builder commitea el reporte literal y cierra con
-   `Reviewed by <modelo>, N rounds, verdict: …`; `just review` y el merge lo
-   validan.
+   secciones separadas, `## Spec` y `## Estándares`, usando contexto limpio y el
+   frontmatter de procedencia (`reviewed_sha`, `reviewer_model`, `writer_model`,
+   `reviewer_task`, `verdict`, `blocking`). El builder commitea el reporte
+   literal; `just review` y el merge validan las secciones, la disclosure y la
+   procedencia. Un fix tras el APPROVE exige re-review del diff y
+   `reviewed_sha` al nuevo head.
 
 ## Lo que NO haces
 

@@ -28,10 +28,16 @@ Sin proof, el review devuelve `request changes`.
 ## Review
 
 - [ ] En `lite`/`full`, existe `docs/reviews/<ID>.md` con `## Spec` y `## Estándares`.
-- [ ] El reporte sigue [`docs/_templates/review.md`](docs/_templates/review.md).
+- [ ] El reporte sigue [`docs/_templates/review.md`](docs/_templates/review.md) y
+      trae el frontmatter de procedencia (`reviewed_sha`, `reviewer_model`,
+      `writer_model`, `reviewer_task`, `verdict`, `blocking`).
+- [ ] `reviewed_sha` coincide con el head revisable, `reviewer_model` es distinto
+      de `writer_model` y `reviewer_task` no firma commits del rango.
 - [ ] Última línea: `Reviewed by <modelo>, N rounds, <veredicto>`.
 
-En `tiny` el reporte es opcional; la disclosure sigue siendo obligatoria.
+En `tiny` el reporte es opcional; la disclosure sigue siendo obligatoria. Un fix
+de código tras el `APPROVE` exige re-review del diff y `reviewed_sha` al nuevo
+head.
 
 ## Rollback
 

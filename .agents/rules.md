@@ -65,11 +65,17 @@ tareas, `just propose` una a una si son pocas. Para una decisión bloqueante,
    El agente no edita `kanvas.json` a `done` ni aprueba propuestas. Si necesita
    una decisión, `just ask <ID> "<pregunta>"` y espera.
 3. **Review fresco** en `lite`/`full`: el revisor escribe
-   `docs/reviews/<ID>.md` con `## Spec`, `## Estándares` y la línea
+   `docs/reviews/<ID>.md` con `## Spec`, `## Estándares`, el frontmatter de
+   procedencia (`reviewed_sha`, `reviewer_model`, `writer_model`,
+   `reviewer_task`, `verdict`, `blocking`) y la línea
    `Reviewed by <modelo>, N rounds, <verdict>`; el builder lo commitea literal y
-   valida con `just review <ID>`. `just finish` solo mueve a review; el orden es
+   valida con `just review <ID>`. `just review` exige `reviewed_sha` igual al
+   head revisable, `reviewer_model != writer_model` y `reviewer_task` fuera de
+   los trailers `Agent-Task`. `just finish` solo mueve a review; el orden es
    finish → review → commit del reporte → `just review` → ship. Builder ≠
    reviewer, 3 rondas (5 por riesgo) y `merge_checks` exige el review del rango.
+   Un fix de código tras el `APPROVE` exige re-review del diff y `reviewed_sha`
+   al nuevo head.
 4. **Merge autorizado**: el worker nunca mergea. El humano autoriza y el agente
    ejecuta `merge-pr` (`CONFIRM=merge just merge`); sin autorización, para. Sin
    `merge-pr`, el target falla y no cae a `gh`.

@@ -1,3 +1,12 @@
+---
+reviewed_sha: <sha completo de 40 hex>
+reviewer_model: <proveedor/modelo del revisor>
+writer_model: <proveedor/modelo del builder>
+reviewer_task: <task_id del revisor>
+verdict: approve | approve with nits | request changes
+blocking: none
+---
+
 # Review <ID>
 
 | Campo | Valor |
@@ -5,9 +14,15 @@
 | Base | `<sha>` (`origin/main`) |
 | Rama | `task/<ID>` |
 | Lane | `tiny` \| `lite` \| `full` |
-| Builder | `<modelo>` |
-| Reviewer | `<modelo>` (contexto limpio) |
 | Fecha | `YYYY-MM-DD` |
+
+> `reviewed_sha` es el último commit que toca código, no el commit que añade
+> este reporte: `bin/review-check.sh` lo compara con el head revisable (HEAD
+> sin los commits que solo tocan `docs/reviews/`). Cualquier fix posterior mueve
+> el head y exige re-review. `reviewer_model` no puede ser igual a
+> `writer_model`; `reviewer_task` no puede aparecer en un trailer `Agent-Task`
+> del rango. `blocking` es `none` o la lista de hallazgos blocker/major sin
+> resolver.
 
 ## Spec
 

@@ -75,7 +75,7 @@ task *ARGS:
 board:
     bin/kanvas serve
 
-# Verifica el reporte de review (lite/full; en tiny no es obligatorio).
+# Verifica el reporte de review: secciones, disclosure y procedencia (lite/full).
 review ID:
     bash bin/review-check.sh "{{ID}}"
 

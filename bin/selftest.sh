@@ -72,6 +72,47 @@ baseline() {
     git -C "$dir" commit -qm "chore: baseline"
 }
 
+# write_review <file> <sha> <reviewer> <writer> <task> <verdict> [blocking]
+write_review() {
+    local file="$1" sha="$2" reviewer="$3" writer="$4" task="$5" verdict="$6"
+    local blocking="${7:-none}"
+    mkdir -p "$(dirname "$file")"
+    cat > "$file" <<EOF
+---
+reviewed_sha: $sha
+reviewer_model: $reviewer
+writer_model: $writer
+reviewer_task: $task
+verdict: $verdict
+blocking: $blocking
+---
+
+# Review
+
+## Spec
+
+- Cumple lo pedido.
+
+## Estándares
+
+- TDD, gates y codestyle verificados.
+
+## Hallazgos
+
+Sin hallazgos.
+
+## Verificación
+
+Verificado:
+
+- \`bash bin/selftest.sh\` → verde.
+
+## Veredicto
+
+Reviewed by $reviewer, 1 round, $verdict
+EOF
+}
+
 # --- red-gate.sh ---
 
 red_ok="$TMP/red-accept"
@@ -147,21 +188,22 @@ expect "review-check falla sin reporte en lite" 1 "Falta docs/reviews/T1.md" \
 
 review_ok="$TMP/review-ok"
 new_repo "$review_ok"
-mkdir -p "$review_ok/docs/reviews"
+mkdir -p "$review_ok/docs"
 printf 'lane: lite\n' > "$review_ok/docs/lane.md"
-printf '## Spec\n- cumple.\n\n## Estándares\n- cumple.\n\nReviewed by selftest, 1 round, approve\n' \
-    > "$review_ok/docs/reviews/T1.md"
 baseline "$review_ok"
+write_review "$review_ok/docs/reviews/T1.md" "$(git -C "$review_ok" rev-parse HEAD)" \
+    "opencode-go/deepseek-v4-pro" "opencode-go/deepseek-v4.1-flash" "R-1" "approve"
 expect "review-check acepta un reporte válido" 0 "docs/reviews/T1.md" \
     run_in "$review_ok" bash "$BIN/review-check.sh" T1
 
 review_bad="$TMP/review-bad"
 new_repo "$review_bad"
-mkdir -p "$review_bad/docs/reviews"
+mkdir -p "$review_bad/docs"
 printf 'lane: lite\n' > "$review_bad/docs/lane.md"
-printf '## Spec\n- cumple.\n\n## Estándares\n- cumple.\n' \
-    > "$review_bad/docs/reviews/T1.md"
 baseline "$review_bad"
+write_review "$review_bad/docs/reviews/T1.md" "$(git -C "$review_bad" rev-parse HEAD)" \
+    "opencode-go/deepseek-v4-pro" "opencode-go/deepseek-v4.1-flash" "R-1" "approve"
+sed -i '/^Reviewed by /d' "$review_bad/docs/reviews/T1.md"
 expect "review-check exige la línea de disclosure" 1 "Reviewed by" \
     run_in "$review_bad" bash "$BIN/review-check.sh" T1
 
@@ -173,14 +215,72 @@ baseline "$review_tiny"
 expect "review-check no exige reporte en tiny" 0 "tiny" \
     run_in "$review_tiny" bash "$BIN/review-check.sh" T1
 
+# NT-02: un builder escribió un review atribuido a otro. La procedencia debe
+# validar modelo y SHA, no solo que el archivo exista.
+review_same_model="$TMP/review-same-model"
+new_repo "$review_same_model"
+mkdir -p "$review_same_model/docs"
+printf 'lane: lite\n' > "$review_same_model/docs/lane.md"
+baseline "$review_same_model"
+write_review "$review_same_model/docs/reviews/T1.md" \
+    "$(git -C "$review_same_model" rev-parse HEAD)" \
+    "opencode-go/deepseek-v4.1-flash" "opencode-go/deepseek-v4.1-flash" "R-1" "approve"
+expect "review-check rechaza reviewer_model == writer_model (NT-02)" 1 "mismo modelo" \
+    run_in "$review_same_model" bash "$BIN/review-check.sh" T1
+
+review_bad_sha="$TMP/review-bad-sha"
+new_repo "$review_bad_sha"
+mkdir -p "$review_bad_sha/docs"
+printf 'lane: lite\n' > "$review_bad_sha/docs/lane.md"
+baseline "$review_bad_sha"
+old_sha="$(git -C "$review_bad_sha" rev-parse HEAD)"
+printf 'cambio\n' > "$review_bad_sha/app.txt"
+git -C "$review_bad_sha" add app.txt
+git -C "$review_bad_sha" commit -qm "feat: app"
+write_review "$review_bad_sha/docs/reviews/T1.md" "$old_sha" \
+    "opencode-go/deepseek-v4-pro" "opencode-go/deepseek-v4.1-flash" "R-1" "approve"
+expect "review-check rechaza reviewed_sha != head" 1 "reviewed_sha" \
+    run_in "$review_bad_sha" bash "$BIN/review-check.sh" T1
+
+review_trailer="$TMP/review-trailer"
+new_repo "$review_trailer"
+mkdir -p "$review_trailer/docs"
+printf 'lane: lite\n' > "$review_trailer/docs/lane.md"
+baseline "$review_trailer"
+git -C "$review_trailer" switch -q -c task/T1
+printf 'app\n' > "$review_trailer/app.txt"
+git -C "$review_trailer" add app.txt
+git -C "$review_trailer" commit -qm "feat: app" -m "Agent-Task: R-1"
+write_review "$review_trailer/docs/reviews/T1.md" \
+    "$(git -C "$review_trailer" rev-parse HEAD)" \
+    "opencode-go/deepseek-v4-pro" "opencode-go/deepseek-v4.1-flash" "R-1" "approve"
+expect "review-check rechaza reviewer_task en un trailer (NT-02)" 1 "reviewer_task" \
+    run_in "$review_trailer" bash "$BIN/review-check.sh" T1
+
+review_trailer_other="$TMP/review-trailer-other"
+new_repo "$review_trailer_other"
+mkdir -p "$review_trailer_other/docs"
+printf 'lane: lite\n' > "$review_trailer_other/docs/lane.md"
+baseline "$review_trailer_other"
+git -C "$review_trailer_other" switch -q -c task/T1
+printf 'app\n' > "$review_trailer_other/app.txt"
+git -C "$review_trailer_other" add app.txt
+git -C "$review_trailer_other" commit -qm "feat: app" -m "Agent-Task: W-1"
+write_review "$review_trailer_other/docs/reviews/T1.md" \
+    "$(git -C "$review_trailer_other" rev-parse HEAD)" \
+    "opencode-go/deepseek-v4-pro" "opencode-go/deepseek-v4.1-flash" "R-1" "approve"
+expect "review-check acepta un trailer de otra tarea" 0 "docs/reviews/T1.md" \
+    run_in "$review_trailer_other" bash "$BIN/review-check.sh" T1
+
 review_range="$TMP/review-range"
 new_repo "$review_range"
 mkdir -p "$review_range/docs/reviews"
 printf 'lane: lite\n' > "$review_range/docs/lane.md"
 baseline "$review_range"
+range_base="$(git -C "$review_range" rev-parse HEAD)"
 git -C "$review_range" switch -q -c task/T1
-printf '## Spec\n- cumple.\n\n## Estándares\n- cumple.\n\nReviewed by selftest, 1 round, approve\n' \
-    > "$review_range/docs/reviews/T1.md"
+write_review "$review_range/docs/reviews/T1.md" "$range_base" \
+    "opencode-go/deepseek-v4-pro" "opencode-go/deepseek-v4.1-flash" "R-1" "approve"
 git -C "$review_range" add docs/reviews/T1.md
 git -C "$review_range" commit -qm "docs(review): add T1 report"
 expect "review-check valida el rango con reporte" 0 "docs/reviews/T1.md" \
@@ -202,6 +302,37 @@ expect "review-check falla en rango sin task ni reporte" 1 "No encuentro" \
 
 expect "review-check falla con rango inválido" 1 "Rango inválido" \
     run_in "$review_range" bash "$BIN/review-check.sh" --range does-not-exist...HEAD
+
+# Re-review tras APPROVE: un fix de código mueve el head y el review anterior
+# queda obsoleto hasta que el revisor lo actualice al nuevo SHA.
+review_stale="$TMP/review-stale"
+new_repo "$review_stale"
+mkdir -p "$review_stale/docs"
+printf 'lane: lite\n' > "$review_stale/docs/lane.md"
+baseline "$review_stale"
+stale_base="$(git -C "$review_stale" rev-parse HEAD)"
+git -C "$review_stale" switch -q -c task/T1
+printf 'app\n' > "$review_stale/app.txt"
+git -C "$review_stale" add app.txt
+git -C "$review_stale" commit -qm "feat: app"
+code_sha="$(git -C "$review_stale" rev-parse HEAD)"
+write_review "$review_stale/docs/reviews/T1.md" "$code_sha" \
+    "opencode-go/deepseek-v4-pro" "opencode-go/deepseek-v4.1-flash" "R-1" "approve"
+git -C "$review_stale" add docs/reviews/T1.md
+git -C "$review_stale" commit -qm "docs(review): add T1 report"
+printf 'fix\n' >> "$review_stale/app.txt"
+git -C "$review_stale" add app.txt
+git -C "$review_stale" commit -qm "fix: app"
+expect "review-check exige re-review tras un fix de código" 1 "reviewed_sha" \
+    run_in "$review_stale" bash "$BIN/review-check.sh" --range "$stale_base...HEAD"
+
+fixed_sha="$(git -C "$review_stale" rev-parse HEAD)"
+write_review "$review_stale/docs/reviews/T1.md" "$fixed_sha" \
+    "opencode-go/deepseek-v4-pro" "opencode-go/deepseek-v4.1-flash" "R-2" "approve"
+git -C "$review_stale" add docs/reviews/T1.md
+git -C "$review_stale" commit -qm "docs(review): re-review after fix"
+expect "review-check acepta la re-review con reviewed_sha al head" 0 "docs/reviews/T1.md" \
+    run_in "$review_stale" bash "$BIN/review-check.sh" --range "$stale_base...HEAD"
 
 review_nolane="$TMP/review-nolane"
 new_repo "$review_nolane"

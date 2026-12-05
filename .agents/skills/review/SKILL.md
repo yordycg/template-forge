@@ -25,11 +25,26 @@ scope: project
    misma reproducción en verde, además de la app y los gates. Sin evidencia, es
    un blocker.
 6. Copia [`docs/_templates/review.md`](../../../docs/_templates/review.md) a
-   `docs/reviews/<ID>.md` y rellénala. Conserva la cabecera (base, rama, lane,
-   builder, reviewer, fecha), `## Spec`, `## Estándares`, la tabla
-   `severidad | archivo:línea | corrección`, `## Verificación` (qué sí y qué no)
-   y `## Veredicto`. Cierra con el total por eje, el peor hallazgo de cada uno y
-   la línea de disclosure.
+   `docs/reviews/<ID>.md` y rellénala. Conserva el frontmatter de procedencia
+   (`reviewed_sha`, `reviewer_model`, `writer_model`, `reviewer_task`,
+   `verdict`, `blocking`), la cabecera (base, rama, lane, fecha), `## Spec`,
+   `## Estándares`, la tabla `severidad | archivo:línea | corrección`,
+   `## Verificación` (qué sí y qué no) y `## Veredicto`. Cierra con el total por
+   eje, el peor hallazgo de cada uno y la línea de disclosure.
+
+## Procedencia
+
+- `reviewed_sha` es el SHA completo del último commit que toca código
+  (`git rev-parse HEAD` justo antes de escribir el reporte). El commit que añade
+  el reporte no cuenta: `review-check` lo descarta al calcular el head
+  revisable.
+- `reviewer_model` es el modelo real que revisa y `writer_model` el que escribió
+  el diff; no pueden coincidir.
+- `reviewer_task` es tu `task_id`. No puede aparecer como valor de un trailer
+  `Agent-Task` en `base..HEAD`: si firma commits, el review no es independiente.
+- `verdict` es `approve`, `approve with nits` o `request changes`. Con los dos
+  primeros, `blocking: none`; con `request changes`, enumera los blockers y
+  majors sin resolver.
 
 ## Presupuesto
 
@@ -43,6 +58,10 @@ scope: project
   humano.
 - **Dismissals por escrito**: descartar un hallazgo exige justificarlo; sin
   justificación, sigue abierto.
+- **Re-review tras APPROVE**: si después del veredicto aparece un commit de
+  código, el APPROVE no cubre ese diff. Revisa solo el fix, actualiza
+  `reviewed_sha` al nuevo head y el builder commitea el reporte; `just review`
+  falla hasta que coincidan.
 
 ## Disclosure en el PR
 
@@ -62,5 +81,5 @@ Si no hubo review independiente: `Reviewed by none, 0 rounds, verdict: open`
 - Cada hallazgo con evidencia (`archivo:línea`).
 - En `lite`/`full`, escribe el reporte después de `just finish`; el builder lo
   commitea **literal** (sin editar hallazgos, veredicto ni disclosure) y
-  `just review <ID>` lo valida (secciones + disclosure).
+  `just review <ID>` lo valida (secciones + disclosure + procedencia).
 - No mergeas ni ejecutas `merge-pr`: el merge lo autoriza el humano.
