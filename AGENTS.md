@@ -191,7 +191,9 @@ El agente que escribe **no** se marca done:
 4. `just ship "<msg>" ["<body>"] [--task <ID>]` publica la rama y el PR. Deriva
    `Task:` de `task/<ID>` y `Lane:` de `docs/lane.md`, y rellena
    `.github/pull_request_template.md` (estructura de proof RED→GREEN y review);
-   la línea `Reviewed by` se completa con el veredicto real.
+   la línea `Reviewed by` se completa con el veredicto real. El título sale del
+   asunto del último commit salvo que pases `TITLE="<título>"`; úsalo cuando el
+   commit no describa el PR (fix, merge de main, rebase).
    El body se pasa como argumento y se escribe con `printf`: es **texto
    literal**, así que backticks y `$()` no se ejecutan. No lo interpolas en la
    receta ni lo metes en `eval`.
@@ -225,6 +227,23 @@ falla si:
 Esto reproduce NT-02: un builder puede escribir un `COMMENTED` atribuido a otro
 modelo, pero no puede declarar un revisor distinto del writer ni un SHA que no
 sea el que revisó.
+
+### Enrutado por clase
+
+`.agents/review-policy.yaml` decide cuánto review paga un diff:
+
+```yaml
+docs-state: none          # docs/estado: gate determinista, sin LLM
+code: pro-1-ronda         # código: una ronda de pro
+protected: pro+humano     # rutas protegidas: pro + humano
+```
+
+`change-class --json` expone `review.class`, `review.route` y
+`review.requires_llm`; `bin/review-check.sh` lo consulta antes de exigir
+`docs/reviews/<ID>.md`. Un cambio de docs/estado no necesita reporte LLM: lo
+validan `just gate`, `lane-check` y los checks de docs. El código y las rutas
+protegidas siguen el camino normal. Sin `change-class`, review-check falla
+cerrado y exige el reporte.
 
 ### Presupuesto de review
 

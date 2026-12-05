@@ -198,6 +198,25 @@
   corrupción detectada), autor válido, autor inválido, committer inválido y
   rango inválido.
 
+## Actualización 2026-12-05 — P1.0/P1.1: review por clase y `ship TITLE=`
+
+- **Review por clase:** `.agents/review-policy.yaml` declara
+  `docs-state: none`, `code: pro-1-ronda` y `protected: pro+humano`.
+  `change-class --json` expone `review.class`, `review.route` y
+  `review.requires_llm`; `bin/review-check.sh` lo consulta antes de exigir
+  `docs/reviews/<ID>.md`. Un cambio de docs/estado no paga LLM: lo validan
+  `just gate`, `lane-check` y los checks de docs. El código y las rutas
+  protegidas siguen exigiendo review. Sin `change-class`, review-check falla
+  cerrado.
+- **Título del PR:** `just ship "<msg>" "<body>" TITLE="<título>"` usa el título
+  explícito en `gh pr create`. Sin `TITLE=`, conserva el asunto del último
+  commit. Evita que un fix o un merge de main nombre el PR.
+- **Nombres peligrosos:** `new-forge-project` (dotfiles) ya rechaza nombres que
+  empiezan por `-`, contienen `/` o empiezan por `.`; el fallo es anterior a
+  clonar o crear el repo.
+- **Tests:** `bin/selftest.sh` cubre docs sin reporte, código con reporte
+  obligatorio, ausencia de `change-class` y `TITLE=` en `ship`.
+
 ## Revisión tras el piloto
 
 - Governance: archivada; la base quedó en este template y la plataforma en

@@ -31,7 +31,7 @@ just self-gate              # solo en el repo plantilla
 just selftest               # autotest de red-gate y review-check
 just red "<msg>"            # commit RED: solo tests, la suite debe fallar
 just commit "<msg>"         # git add -A + commit
-just ship "<msg>" ["<body>"]  # commit + push + PR
+just ship "<msg>" ["<body>"]  # commit + push + PR; TITLE="..." fija el título
 CONFIRM=merge just merge    # autorización humana: gate + merge-pr
 just done                   # main + pull + borrar rama
 just review <ID>            # valida docs/reviews/<ID>.md (lite/full)
@@ -75,7 +75,9 @@ tareas, `just propose` una a una si son pocas. Para una decisión bloqueante,
    finish → review → commit del reporte → `just review` → ship. Builder ≠
    reviewer, 3 rondas (5 por riesgo) y `merge_checks` exige el review del rango.
    Un fix de código tras el `APPROVE` exige re-review del diff y `reviewed_sha`
-   al nuevo head.
+   al nuevo head. `.agents/review-policy.yaml` enruta: docs/estado sin LLM,
+   código 1 ronda de pro, protegidas pro+humano; `review-check` consulta
+   `change-class --json` y falla cerrado si no puede clasificar.
 4. **Merge autorizado**: el worker nunca mergea. El humano autoriza y el agente
    ejecuta `merge-pr` (`CONFIRM=merge just merge`); sin autorización, para. Sin
    `merge-pr`, el target falla y no cae a `gh`.
