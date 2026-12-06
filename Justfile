@@ -21,6 +21,11 @@ setup:
         uvx kanvas-board init
     fi
     bash bin/setup
+    # gitleaks lo instala el toolchain del nodo (mise); el setup solo verifica
+    # y deja el pre-commit armado. No es enforcement: el gate del host decide.
+    command -v gitleaks >/dev/null 2>&1 ||
+        { echo "✗ Falta gitleaks (mise install gitleaks)."; exit 1; }
+    just install-hooks
     if command -v opencode &>/dev/null; then
         mkdir -p .opencode
         ln -sfn ../.agents/agents .opencode/agent
@@ -275,6 +280,13 @@ gate:
     set -euo pipefail
     bash bin/lane-check.sh --warn || true
     bash bin/gate.sh
+
+# Gate offline para la caja paude: mismo gate menos Kanvas y sin red.
+# La caja no alcanza el Kanvas del host; no se arregla abriendo la red.
+gate-box:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    GATE_SKIP_KANVAS=1 bash bin/gate.sh
 
 # Gate del repo plantilla: bash + Python + Kanvas.
 # Los proyectos no lo usan; su gate es `gate`.
