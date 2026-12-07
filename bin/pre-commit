@@ -7,4 +7,9 @@ if [ "${RED:-0}" = "1" ]; then
     exec bash bin/red-gate.sh
 fi
 
+# Dentro de la caja paude no hay Kanvas ni red: el hook corre el gate offline.
+if [ "${PAUDE_BOX:-0}" = "1" ] || [ -n "${PAUDE_AGENT_NAME:-}" ]; then
+    exec env GATE_SKIP_KANVAS=1 bash bin/gate.sh
+fi
+
 bash bin/gate.sh

@@ -458,3 +458,27 @@ El diseño y el texto de la regla no se tocan.
 
 `docs/workflow-contract.md` contiene las decisiones vigentes. Si este archivo y
 el contrato discrepan, gana el contrato y se corrige este archivo.
+
+---
+
+## 16. Zona box (paude)
+
+Cuando el repo corre dentro de la caja `paude` de `nodo1` cambia el contrato, no
+el método:
+
+- **Sin T3 y sin worktrees.** No hay plano de control, pairing, hilos ni
+  `delegate_task`. Se trabaja con OpenCode en `tmux` dentro del contenedor.
+- **Un repo por caja.** El cwd del host no se monta; el repo entra por git a
+  `/pvc/workspace` y el agente commitea en `agent/*`.
+- **Sin `$HOME` del host.** No hay `~/.ssh`, `~/.config/gh`, `passage`, `age`,
+  PAT ni tailnet. La red solo sale por el proxy (`opencode.ai`,
+  `proxy.golang.org`, `sum.golang.org`).
+- **El mensajero y el merge viven en el host.** El agente no empuja ni mergea:
+  el timer cosecha `agent/*`, abre el PR con un PAT dedicado y `merge-pr`
+  decide. T1 puede auto-mergear; T2 y rutas protegidas paran en el PR.
+- **Gate offline.** Dentro de la caja se usa `just gate-box`: mismos checks que
+  `gate` menos Kanvas (no es alcanzable desde la caja) y sin red. `just gate`
+  sigue siendo el gate completo del host.
+- **Secretos.** `gitleaks` corre en el `pre-commit` del repo como ayuda local;
+  no es enforcement. La barrera real es el gate del host y el ruleset.
+  `opencode.json` deniega `.env`, `~/.ssh`, `--force` y `--no-verify`.

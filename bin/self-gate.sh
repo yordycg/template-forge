@@ -32,7 +32,11 @@ else
 fi
 
 echo "→ [self-gate] Kanvas (estado y dependencias)..."
-bin/kanvas check || rc=1
+if [ "${GATE_SKIP_KANVAS:-0}" = "1" ]; then
+    echo "· [self-gate] Kanvas omitido (gate-box offline)"
+else
+    bin/kanvas check || rc=1
+fi
 
 echo "→ [self-gate] Autotest del tooling (gates, review, lane, PR)..."
 bash bin/selftest.sh || rc=1

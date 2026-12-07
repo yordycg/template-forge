@@ -60,6 +60,10 @@ echo "→ [gate] Tests..."
 run_step "test" just test
 
 echo "→ [gate] Kanvas (estado y dependencias)..."
-run_step "kanvas" bin/kanvas check
+if [ "${GATE_SKIP_KANVAS:-0}" = "1" ]; then
+    echo "· [gate] Kanvas omitido (gate-box offline)"
+else
+    run_step "kanvas" bin/kanvas check
+fi
 
 echo "✓ [gate] OK: listo para commit."
