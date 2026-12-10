@@ -2,9 +2,11 @@ version: 1
 base: main
 remote: origin
 integrate: direct
-# El humano autoriza el merge y el agente lo ejecuta con `merge-pr`
-# (`CONFIRM=merge just merge`); sin autorización, el agente para en el PR.
-merge: delegated
+# Los proyectos nacen con `merge: auto` para T1 y T2 si CI y `merge_checks`
+# están verdes y no tocan `merge_protected`. Para volver a confirmación por PR,
+# cambiar a `delegated` o `human`.
+merge: auto
+merge_auto_classes: [T1, T2]
 t1:
   - docs/**
   - README.md
