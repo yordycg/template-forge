@@ -38,3 +38,12 @@ coverage/
 .obsidian/workspace.json
 .obsidian/workspace-mobile.json
 .obsidian/cache/
+
+# Capa local de agentes (nunca versionar)
+.env
+.env.*
+!.env.example
+!*.local.example
+*.local.json
+CLAUDE.local.md
+.claude/settings.local.json
