@@ -1,6 +1,6 @@
 # Reviews
 
-Un archivo por tarea: `docs/reviews/<ID>.md`. En `tiny` es opcional; en
+Un archivo por tarea: `docs/reviews/<ID>.md`. En `base` es opcional; en
 `lite`/`full` es obligatorio.
 
 La plantilla canónica es [`docs/_templates/review.md`](../_templates/review.md).

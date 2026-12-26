@@ -217,6 +217,14 @@
 - **Tests:** `bin/selftest.sh` cubre docs sin reporte, código con reporte
   obligatorio, ausencia de `change-class` y `TITLE=` en `ship`.
 
+## Actualización 2026-12-26 — Fase 4 (`command-center-v3`): `planning/v1` y escalera `base → lite → full`
+
+- **Retiro de Kanvas y `05-decisions.md`:** se eliminan `kanvas.json`, `bin/kanvas` y `docs/_templates/05-decisions.md`.
+- **Cola viva `planning/v1`:** `docs/tasks.md` pasa a ser la única fuente de verdad de tareas abiertas (sin items `[x]`; cierre con `closeout --finish --task <ID>` y trailer `Closes: <ID>`).
+- **Escalera de documentación:** `tiny → lite → full` pasa a `base → lite → full` (`base` es el default global de `workspace` + `agent-tools`; `template-forge` aporta los overlays `lite` y `full`).
+- **ADRs por archivo:** las decisiones técnicas duraderas viven en `docs/decisions/NNNN-<slug>.md` (índice y plantilla en `docs/decisions/README.md`).
+- **Validación:** `just self-gate` y `bin/lane-check.sh` rechazan `kanvas.json`, `bin/kanvas`, `05-decisions.md` e items `[x]` en `docs/tasks.md`.
+
 ## Revisión tras el piloto
 
 - Governance: archivada; la base quedó en este template y la plataforma en

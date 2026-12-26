@@ -7,8 +7,8 @@
 > **Método:** las decisiones del workflow están en
 > [`docs/workflow-contract.md`](./docs/workflow-contract.md).
 >
-> **Kanvas:** plan and track work on the Kanvas board; follow
-> [`.agents/skills/kanvas/SKILL.md`](./.agents/skills/kanvas/SKILL.md).
+> **Estado (`planning/v1`):** la cola viva de tareas abiertas vive en
+> [`docs/tasks.md`](./docs/tasks.md).
 
 ## Características
 
@@ -18,8 +18,8 @@
 ## Requisitos
 
 - `just`, `python3` y `git`.
-- `uv` para instalar Kanvas (`uvx kanvas-board init`).
 - `gitleaks` para el gate de secretos.
+- `gov` y `closeout` (`agent-tools`) opcionales en local para validar/cerrar tareas `planning/v1`.
 - `gh` opcional, para `just ship` (push y PR).
 - `merge-pr` para `just merge` (el gate y las rutas protegidas salen de
   `.agents/policy.yml`); sin él, `just merge` falla y no cae a `gh pr merge`.
@@ -27,8 +27,8 @@
 ## Instalación
 
 ```bash
-just setup    # instala Kanvas en .agents/skills/kanvas/ (no se commitea)
-just board    # abre el tablero en el navegador
+just setup        # prepara el entorno, hooks y docs/tasks.md
+just check-tasks  # valida docs/tasks.md bajo planning/v1
 ```
 
 ## Uso
@@ -39,18 +39,18 @@ just board    # abre el tablero en el navegador
 
 ## Estado y tareas
 
-El estado vive en `kanvas.json`; el tablero (`just board`) es la vista. El agente
-usa `just status`, `just ready`, `just start`, `just finish` y `just note`.
-Aprobar propuestas y marcar `done` son acciones del humano en el board.
+El estado vive en `docs/tasks.md` (`planning/v1`, sin items `[x]`). El historial
+vive en Git y PRs (`Closes: <ID>`). Usa `just status`, `just check-tasks` y
+`closeout --finish --task <ID>`.
 
 Composición de harness y vistas: [`docs/harness.md`](./docs/harness.md).
 
 ## Lanes y layout
 
-`docs/lane.md` declara el tamaño (`tiny`, `lite`, `full`) y `docs/layout.md`
-registra el layout del stack con sus fuentes. Las plantillas de los lanes
-completos viven en `docs/_templates/`; el proyecto solo tiene los documentos de
-su lane.
+`docs/lane.md` declara el tamaño (`base`, `lite`, `full`) y `docs/layout.md`
+registra el layout del stack con sus fuentes. Las decisiones duraderas viven en
+`docs/decisions/NNNN-<slug>.md`. Las plantillas de los lanes completos viven en
+`docs/_templates/`; el proyecto solo tiene los documentos de su lane.
 
 ## Review y merge
 
@@ -95,8 +95,8 @@ just gate
 ## CI
 
 `.github/workflows/gate.yml` ejecuta `just gate` en un único job Ubuntu para
-cada PR y cada push a `main`. Instala versiones fijas —`just` 1.56.0,
-`gitleaks` 8.30.1 y `uv` 0.11.30— y Python 3.12; no hay matriz, secretos ni
+cada PR y cada push a `main`. Instala versiones fijas —`just` 1.56.0 y
+`gitleaks` 8.30.1— y Python 3.12; no hay matriz, secretos ni
 deploy, y el token es de solo lectura (`contents: read`). Las actions van
 pinneadas a un SHA inmutable, no a un tag móvil.
 

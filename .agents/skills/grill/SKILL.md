@@ -11,12 +11,12 @@ reemplazarlo.
 
 ## Proceso
 
-1. Lee el diseño, `docs/specs.md`, `docs/glossary.md` y `docs/05-decisions.md`.
+1. Lee el diseño, `docs/specs.md`, `docs/glossary.md` y los ADRs en `docs/decisions/`.
 2. Construye el árbol de decisiones: cada decisión abre las que dependen de ella.
 3. Pregunta por rondas. En cada ronda, solo las decisiones cuyo prerrequisito ya
    está resuelto. Numera cada pregunta y da tu respuesta recomendada.
 4. Los hechos los buscas tú (repo, tests, docs); las decisiones las toma el humano.
-5. Actualiza `docs/glossary.md` y `docs/05-decisions.md` en cuanto se resuelva
+5. Actualiza `docs/glossary.md` y registra un ADR en `docs/decisions/` en cuanto se resuelva
    un término o una decisión difícil de revertir.
 6. Para cuando el frente esté vacío. Resume: decisiones tomadas, supuestos,
    preguntas abiertas.

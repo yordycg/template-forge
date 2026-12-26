@@ -43,7 +43,7 @@ fi
 
 changed=0
 {
-    diff -ru --exclude=kanvas "$tmp/base/.agents/skills" "$ROOT/.agents/skills" || true
+    diff -ru "$tmp/base/.agents/skills" "$ROOT/.agents/skills" || true
     diff -u "$tmp/base/AGENTS.md" "$ROOT/AGENTS.md" || true
 } > "$tmp/diff"
 

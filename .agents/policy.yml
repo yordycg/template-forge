@@ -10,7 +10,6 @@ merge_auto_classes: [T1, T2]
 t1:
   - docs/**
   - README.md
-  - kanvas.json
 limits: { lines: 300, files: 10 }
 # Perfil: solo = `integrate: direct` (default); team = `integrate: pr`.
 # La allowlist ya bloquea el código: todo lo que no esté aquí es T2.
@@ -18,7 +17,7 @@ checks:
   - just gate
 # Gate mínimo en el punto de merge, en un worktree limpio del head del PR.
 # `just gate` es portable: en el repo plantilla delega en `self-gate`; en un
-# proyecto ejecuta su lint + test + Kanvas.
+# proyecto ejecuta su lint + test + validación planning/v1.
 merge_checks:
   - git diff --check HEAD
   - bash bin/lane-check.sh --strict --range origin/main...HEAD

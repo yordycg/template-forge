@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-# lane-check.sh — verifica que los docs del lane existen, tienen contenido real
-# y que lite/full no usan YOLO.
+# lane-check.sh — verifica que los docs del lane existen y tienen contenido real.
 #
 # Uso:
-#   bash bin/lane-check.sh [--warn|--strict] [--lane tiny|lite|full] [--range <base>...<head>]
+#   bash bin/lane-check.sh [--warn|--strict] [--lane base|lite|full] [--range <base>...<head>]
 #
 # --warn nunca bloquea (se usa en `just gate` durante la Fase 0); --strict es el
 # modo por defecto y devuelve 1 ante cualquier hallazgo (`just ship`, `just merge`
-# y merge_checks). Tiny no exige docs ni prohíbe YOLO.
+# y merge_checks). Base exige docs/tasks.md (sin [x]) y README.md.
 #
 # --range valida los autores y committers de los commits nuevos. Sin --range se
 # usa origin/main (o main/master) contra HEAD; si la rama está en la base, se
@@ -25,7 +24,7 @@ range_base=""
 range_head=""
 
 usage() {
-    echo "Uso: bash bin/lane-check.sh [--warn|--strict] [--lane tiny|lite|full] [--range <base>...<head>]" >&2
+    echo "Uso: bash bin/lane-check.sh [--warn|--strict] [--lane base|lite|full] [--range <base>...<head>]" >&2
 }
 
 while [ "$#" -gt 0 ]; do
@@ -166,12 +165,12 @@ if [ -z "$lane" ] && [ -f docs/lane.md ]; then
 fi
 
 case "$lane" in
-    tiny | lite | full) ;;
+    base | lite | full) ;;
     '')
         add_problem "No pude leer 'lane:' de docs/lane.md ni recibí --lane; define el lane antes de cerrar el diseño."
         ;;
     *)
-        add_problem "Lane inválida: '$lane' (usa tiny, lite o full)."
+        add_problem "Lane inválida: '$lane' (usa base, lite o full)."
         ;;
 esac
 
@@ -182,14 +181,14 @@ if [ -n "$range" ] && parse_range "$range"; then
     check_authors
 fi
 
-if [ "$lane" = "tiny" ] && [ ! -f .template ]; then
-    for file in docs/specs.md docs/non-negotiables.md README.md; do
+if [ "$lane" = "base" ] && [ ! -f .template ]; then
+    for file in docs/tasks.md README.md; do
         check_doc "$file"
     done
 fi
 
 if [ "$lane" = "lite" ] || [ "$lane" = "full" ]; then
-    for file in docs/specs.md docs/non-negotiables.md docs/layout.md docs/glossary.md docs/05-decisions.md; do
+    for file in docs/specs.md docs/non-negotiables.md docs/layout.md docs/glossary.md docs/decisions/README.md; do
         check_doc "$file"
     done
 fi
@@ -207,14 +206,12 @@ if [ "$lane" = "full" ]; then
     done
 fi
 
-if [ "$lane" = "lite" ] || [ "$lane" = "full" ]; then
-    if [ -f kanvas.json ] && grep -Eq '"yolo"[[:space:]]*:[[:space:]]*true' kanvas.json; then
-        add_problem "kanvas.json: \"yolo\": true no está permitido en lane $lane; usa tiny o elimina el flag."
-    fi
+if [ -f docs/tasks.md ] && grep -Eq '^[[:space:]]*[-*][[:space:]]+\[[xX]\]' docs/tasks.md; then
+    add_problem "docs/tasks.md: contiene items [x] prohibidos por planning/v1; elimínalos al cerrar con 'closeout --finish --task <ID>'."
 fi
 
 if [ "${#problems[@]}" -eq 0 ]; then
-    echo "✓ [lane-check] lane $lane: docs y kanvas OK."
+    echo "✓ [lane-check] lane $lane: docs y planning/v1 OK."
     exit 0
 fi
 

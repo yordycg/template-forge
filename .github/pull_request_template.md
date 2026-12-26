@@ -1,5 +1,5 @@
 Task: <ID>
-Lane: <tiny|lite|full>
+Lane: <base|lite|full>
 
 ## What
 
@@ -36,7 +36,7 @@ Sin proof, el review devuelve `request changes`.
       de `writer_model` y `reviewer_task` no firma commits del rango.
 - [ ] Última línea: `Reviewed by <modelo>, N rounds, <veredicto>`.
 
-En `tiny` el reporte es opcional; la disclosure sigue siendo obligatoria. Un fix
+En `base` el reporte es opcional; la disclosure sigue siendo obligatoria. Un fix
 de código tras el `APPROVE` exige re-review del diff y `reviewed_sha` al nuevo
 head.
 

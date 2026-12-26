@@ -18,5 +18,5 @@ scope: project
 
 ## Reglas
 
-- No edites código ni `kanvas.json`.
+- No edites código ni `docs/tasks.md`.
 - Si no sabes el estado, léelo del repo antes de escribir.

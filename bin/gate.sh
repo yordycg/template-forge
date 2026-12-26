@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # gate.sh — Gate pre-commit del flujo forge.
-# Verifica: stack definido + secretos + lint + tests + integridad de Kanvas.
+# Verifica: stack definido + secretos + skills + lint + tests + planning/v1.
 #
 # Salida acotada a propósito: un agente que lee 3.000 líneas de log quema
 # contexto y pierde la línea del error. Se imprime 1 línea por paso en verde y
@@ -59,11 +59,13 @@ run_step "lint" just lint
 echo "→ [gate] Tests..."
 run_step "test" just test
 
-echo "→ [gate] Kanvas (estado y dependencias)..."
-if [ "${GATE_SKIP_KANVAS:-0}" = "1" ]; then
-    echo "· [gate] Kanvas omitido (gate-box offline)"
-else
-    run_step "kanvas" bin/kanvas check
+echo "→ [gate] Tareas (planning/v1)..."
+if [ "${GATE_SKIP_GOV:-0}" = "1" ]; then
+    echo "· [gate] gov omitido (gate-box offline)"
+elif command -v gov >/dev/null 2>&1; then
+    run_step "gov" gov check
+elif [ -f docs/tasks.md ]; then
+    run_step "tasks-md" bash -c '! grep -Eq "^[[:space:]]*[-*][[:space:]]+\[[xX]\]" docs/tasks.md'
 fi
 
 echo "✓ [gate] OK: listo para commit."
