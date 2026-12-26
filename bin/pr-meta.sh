@@ -2,7 +2,7 @@
 # pr-meta.sh — deriva Task, Lane y Class para `just ship` y limpia el body.
 #
 # Uso:
-#   bash bin/pr-meta.sh [--branch RAMA] [--task ID] [--lane tiny|lite|full]
+#   bash bin/pr-meta.sh [--branch RAMA] [--task ID] [--lane base|lite|full]
 #                       [--class T1|T2] [--body-file ARCHIVO] [--body-out ARCHIVO]
 #
 # Precedencia:
@@ -13,7 +13,7 @@
 set -euo pipefail
 
 usage() {
-    echo "Uso: bash bin/pr-meta.sh [--branch RAMA] [--task ID] [--lane tiny|lite|full]" >&2
+    echo "Uso: bash bin/pr-meta.sh [--branch RAMA] [--task ID] [--lane base|lite|full]" >&2
     echo "                            [--class T1|T2] [--body-file ARCHIVO] [--body-out ARCHIVO]" >&2
 }
 
@@ -136,9 +136,9 @@ case "$task" in
         ;;
 esac
 case "$lane" in
-    tiny | lite | full) ;;
+    base | lite | full) ;;
     *)
-        echo "✗ [pr-meta] Lane inválida: '$lane' (usa tiny, lite o full)." >&2
+        echo "✗ [pr-meta] Lane inválida: '$lane' (usa base, lite o full)." >&2
         exit 1
         ;;
 esac

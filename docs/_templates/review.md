@@ -13,7 +13,7 @@ blocking: none
 | :--- | :--- |
 | Base | `<sha>` (`origin/main`) |
 | Rama | `task/<ID>` |
-| Lane | `tiny` \| `lite` \| `full` |
+| Lane | `base` \| `lite` \| `full` |
 | Fecha | `YYYY-MM-DD` |
 
 > `reviewed_sha` es el último commit que toca código, no el commit que añade

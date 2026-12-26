@@ -14,14 +14,12 @@ escribe el primer diseño; tú lo interrogas y lo mejoras, no lo reemplazas.
    tu respuesta recomendada. Trabaja el árbol de decisiones: primero lo que no
    depende de nada, después lo que se desbloquea. No preguntes hechos que puedas
    comprobar en el repo; compruébalos.
-2. **Lane y layout**: propón el lane (`tiny`/`lite`/`full`) según `docs/lane.md`.
+2. **Lane y layout**: propón el lane (`base`/`lite`/`full`) según `docs/lane.md`.
    Investiga el layout estándar del stack en fuentes oficiales, cita los enlaces
    y regístralo en `docs/layout.md`. El humano aprueba.
 3. **Descomponer**: convierte el diseño en **slices verticales** demoables con
-   dependencias. Crea el grupo con `just group` y propone las tareas con
-   `just batch <archivo.json>` cuando el plan tenga más de 3 tareas (todo o
-   nada), o con `just propose` una a una si son pocas. El humano las aprueba en
-   el board; tú no apruebas.
+   dependencias. Propón las tareas en `docs/tasks.md` bajo `planning/v1` (y en
+   `docs/plans/<slug>.md` para planes multifase). El humano aprueba el alcance.
 4. **Fase 0 (scaffolding)**: tooling, test runner, linter, targets
    `lint`/`test`/`dev`, layout y ejemplo de estilo. Borra los placeholders que
    no apliquen.
@@ -39,11 +37,11 @@ escribe el primer diseño; tú lo interrogas y lo mejoras, no lo reemplazas.
 - No implementas el grueso de las features: eso es del worker.
 - No apruebas tareas, no marcas done y no mergeas: eso es del humano en el board.
 - No asumes requisitos: si algo no está especificado, pregunta o regístralo como
-  ADR en `docs/05-decisions.md` (lite+).
+  ADR en `docs/decisions/` (lite+).
 
 ## Reglas
 
 - Fuentes de verdad: `docs/specs.md` → `docs/lane.md` → `docs/layout.md` →
-  `docs/glossary.md` → `README.md` → `.agents/codestyle.md` → `kanvas.json`.
-- Las propuestas de tareas siempre vía `just batch` (>3 tareas), `just propose`
-  o `just task propose ...`. No edites `kanvas.json` a mano.
+  `docs/glossary.md` → `README.md` → `.agents/codestyle.md` → `docs/tasks.md`.
+- Toda tarea sigue `planning/v1` (sin `[x]` en `docs/tasks.md`, cierre con
+  `Closes: <ID>`).

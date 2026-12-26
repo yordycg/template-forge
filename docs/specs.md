@@ -37,4 +37,4 @@
 
 <!-- | ADR | Fecha | Decisión | Motivo | -->
 <!-- Las reglas no negociables viven en docs/non-negotiables.md y se enlazan aquí. -->
-<!-- En lane lite+, el ADR vive en docs/05-decisions.md (cópialo de docs/_templates/). -->
+<!-- En lane lite+, los ADRs viven en docs/decisions/NNNN-<slug>.md. -->

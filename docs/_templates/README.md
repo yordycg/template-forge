@@ -7,9 +7,10 @@ y sin placeholders.
 
 | Lane | Docs del lane | Plantillas que se copian de aquí |
 | :--- | :--- | :--- |
-| **tiny** | `specs.md`, `non-negotiables.md`, `README.md` | ninguno |
-| **lite** | + `layout.md`, `glossary.md`, `05-decisions.md` | `05-decisions.md`; `layout.md` y `glossary.md` se escriben en `docs/` |
-| **full** | + `01-discovery.md` … `06-testing.md`, `meta/00`, `meta/07` | `01-discovery.md` … `06-testing.md`, `meta/00`, `meta/07` |
+| **base** | `docs/tasks.md`, `README.md` | ninguno |
+| **lite** | + `specs.md`, `non-negotiables.md`, `layout.md`, `glossary.md`, `docs/decisions/` | `docs/decisions/README.md`; `layout.md` y `glossary.md` se escriben en `docs/` |
+| **full** | + `01-discovery.md` … `04-pseudocode.md`, `06-testing.md`, `docs/handoff/`, `meta/00`, `meta/07` | `01-discovery.md` … `04-pseudocode.md`, `06-testing.md`, `meta/00`, `meta/07` |
 
-`lite`/`full` no admiten placeholders ni `"yolo": true` en `kanvas.json`. Al
-cerrar el diseño, retira a mano lo que no aplique: `just lane` nunca borra.
+`lite`/`full` no admiten placeholders y ningún lane admite items `[x]` en
+`docs/tasks.md`. Al cerrar el diseño, retira a mano lo que no aplique:
+`just lane` nunca borra.

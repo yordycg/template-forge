@@ -31,11 +31,20 @@ else
     rc=1
 fi
 
-echo "→ [self-gate] Kanvas (estado y dependencias)..."
-if [ "${GATE_SKIP_KANVAS:-0}" = "1" ]; then
-    echo "· [self-gate] Kanvas omitido (gate-box offline)"
+echo "→ [self-gate] Tareas (planning/v1)..."
+if [ -e kanvas.json ] || [ -e bin/kanvas ] || [ -e docs/_templates/05-decisions.md ]; then
+    echo "✗ [self-gate] Artefactos legacy presentes (kanvas.json / bin/kanvas / 05-decisions.md)" >&2
+    rc=1
+elif [ ! -f docs/tasks.md ]; then
+    echo "✗ [self-gate] Falta docs/tasks.md (planning/v1)" >&2
+    rc=1
+elif grep -Eq '^[[:space:]]*[-*][[:space:]]+\[[xX]\]' docs/tasks.md; then
+    echo "✗ [self-gate] docs/tasks.md contiene items [x] prohibidos por planning/v1" >&2
+    rc=1
+elif command -v gov >/dev/null 2>&1 && [ "${GATE_SKIP_GOV:-0}" != "1" ]; then
+    gov check || rc=1
 else
-    bin/kanvas check || rc=1
+    echo "✓ docs/tasks.md OK"
 fi
 
 echo "→ [self-gate] Autotest del tooling (gates, review, lane, PR)..."

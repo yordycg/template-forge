@@ -5,7 +5,7 @@
 #   bash bin/review-check.sh <ID>
 #   bash bin/review-check.sh --range origin/main...HEAD
 #
-# En lanes lite/full el reporte es obligatorio; en tiny no. El rango se usa en
+# En lanes lite/full el reporte es obligatorio; en base no. El rango se usa en
 # merge_checks para comprobar los reportes que entran en el PR.
 #
 # No basta con que el archivo exista: el frontmatter debe probar la procedencia
@@ -255,7 +255,7 @@ fi
 
 case "$lane" in
     lite | full) required=1 ;;
-    tiny) required=0 ;;
+    base) required=0 ;;
     *)
         echo "✗ [review-check] no se pudo leer 'lane:' de docs/lane.md; el review no se puede validar." >&2
         exit 1

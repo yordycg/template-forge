@@ -242,13 +242,13 @@ sed -i '/^Reviewed by /d' "$review_bad/docs/reviews/T1.md"
 expect "review-check exige la línea de disclosure" 1 "Reviewed by" \
     run_in "$review_bad" bash "$BIN/review-check.sh" T1
 
-review_tiny="$TMP/review-tiny"
-new_repo "$review_tiny"
-mkdir -p "$review_tiny/docs"
-printf 'lane: tiny\n' > "$review_tiny/docs/lane.md"
-baseline "$review_tiny"
-expect "review-check no exige reporte en tiny" 0 "tiny" \
-    run_in "$review_tiny" bash "$BIN/review-check.sh" T1
+review_base_lane="$TMP/review-base-lane"
+new_repo "$review_base_lane"
+mkdir -p "$review_base_lane/docs"
+printf 'lane: base\n' > "$review_base_lane/docs/lane.md"
+baseline "$review_base_lane"
+expect "review-check no exige reporte en base" 0 "base" \
+    run_in "$review_base_lane" bash "$BIN/review-check.sh" T1
 
 # NT-02: un builder escribió un review atribuido a otro. La procedencia debe
 # validar modelo y SHA, no solo que el archivo exista.
@@ -433,7 +433,7 @@ expect "review-check falla sin lane (fail-closed)" 1 "no se pudo leer 'lane:'" \
 
 body_tpl="$TMP/pr-body-template"
 mkdir -p "$body_tpl/.github"
-printf 'Task: <ID>\nLane: <tiny|lite|full>\n\n## What\n\ncambio\n\nClass: T2\n' \
+printf 'Task: <ID>\nLane: <base|lite|full>\n\n## What\n\ncambio\n\nClass: T2\n' \
     > "$body_tpl/.github/pull_request_template.md"
 body_out="$(run_in "$body_tpl" bash "$BIN/pr-body.sh" --task T1 --lane lite 2>&1)" || true
 if [ "$(printf '%s\n' "$body_out" | grep -c '^Task: T1$')" -eq 1 ] &&
@@ -449,9 +449,9 @@ fi
 body_manual="$TMP/pr-body-manual"
 mkdir -p "$body_manual"
 printf 'Task: OLD\nLane: full\n\n## What\n\nmanual\n\nClass: T1\n' > "$body_manual/body.md"
-body_out="$(run_in "$body_manual" bash "$BIN/pr-body.sh" --task T2 --lane tiny --class T2 --body "$body_manual/body.md" 2>&1)" || true
+body_out="$(run_in "$body_manual" bash "$BIN/pr-body.sh" --task T2 --lane base --class T2 --body "$body_manual/body.md" 2>&1)" || true
 if [ "$(printf '%s\n' "$body_out" | grep -c '^Task: T2$')" -eq 1 ] &&
-    [ "$(printf '%s\n' "$body_out" | grep -c '^Lane: tiny$')" -eq 1 ] &&
+    [ "$(printf '%s\n' "$body_out" | grep -c '^Lane: base$')" -eq 1 ] &&
     [ "$(printf '%s\n' "$body_out" | grep -c '^Class: T2$')" -eq 1 ] &&
     printf '%s\n' "$body_out" | grep -q '^manual$' &&
     ! printf '%s\n' "$body_out" | grep -qE '^(Task: OLD|Lane: full|Class: T1)$'; then
@@ -512,10 +512,10 @@ fi
 
 meta_flag="$TMP/pr-meta-flag"
 new_repo "$meta_flag"
-printf 'Task: viejo\nLane: tiny\n\n--task Z7\n\n## What\n\nflag\n' > "$meta_flag/body.md"
+printf 'Task: viejo\nLane: base\n\n--task Z7\n\n## What\n\nflag\n' > "$meta_flag/body.md"
 meta_out="$(run_in "$meta_flag" bash "$BIN/pr-meta.sh" --body-file "$meta_flag/body.md" --body-out "$meta_flag/clean.md" --class T2 2>&1)" || true
 if [ "$(printf '%s\n' "$meta_out" | grep -c '^Task: Z7$')" -eq 1 ] &&
-    [ "$(printf '%s\n' "$meta_out" | grep -c '^Lane: tiny$')" -eq 1 ] &&
+    [ "$(printf '%s\n' "$meta_out" | grep -c '^Lane: base$')" -eq 1 ] &&
     ! grep -q -- '--task' "$meta_flag/clean.md"; then
     ok "pr-meta acepta --task dentro del body y lo elimina"
 else
@@ -546,12 +546,13 @@ expect "pr-meta exige Task en una rama no-task" 1 "No pude derivar Task" \
 
 lane_lite="$TMP/lane-lite"
 new_repo "$lane_lite"
-mkdir -p "$lane_lite/docs"
+mkdir -p "$lane_lite/docs/decisions"
 printf 'lane: lite\n' > "$lane_lite/docs/lane.md"
-for doc in specs non-negotiables layout glossary 05-decisions; do
+for doc in specs non-negotiables layout glossary; do
     printf 'Contenido real de %s.\n' "$doc" > "$lane_lite/docs/$doc.md"
 done
-printf '{"kanvas":1,"tasks":[]}\n' > "$lane_lite/kanvas.json"
+printf 'Decisiones del proyecto.\n' > "$lane_lite/docs/decisions/README.md"
+printf '# Living Task Queue\n\n- [ ] [TF-a1b2] #P2 Sample task\n' > "$lane_lite/docs/tasks.md"
 baseline "$lane_lite"
 expect "lane-check acepta un lite completo" 0 "lane lite" \
     run_in "$lane_lite" bash "$BIN/lane-check.sh"
@@ -577,40 +578,40 @@ expect "lane-check detecta <Término>" 1 "placeholder '<Término>'" \
     run_in "$lane_lite" bash "$BIN/lane-check.sh"
 printf 'Contenido real de glossary.\n' > "$lane_lite/docs/glossary.md"
 
-printf '## ADR-001: [Título corto de la decisión]\n' >> "$lane_lite/docs/05-decisions.md"
+printf '## ADR-001: [Título corto de la decisión]\n' >> "$lane_lite/docs/decisions/README.md"
 expect "lane-check detecta [Título corto" 1 "placeholder '[Título corto'" \
     run_in "$lane_lite" bash "$BIN/lane-check.sh"
-printf 'Contenido real de 05-decisions.\n' > "$lane_lite/docs/05-decisions.md"
+printf 'Decisiones del proyecto.\n' > "$lane_lite/docs/decisions/README.md"
 
-printf '{"kanvas":1,"tasks":[{"id":"T1","yolo":true}]}\n' > "$lane_lite/kanvas.json"
-expect "lane-check falla con yolo en lite" 1 '"yolo": true' \
+printf -- '- [x] [TF-a1b2] Done task\n' >> "$lane_lite/docs/tasks.md"
+expect "lane-check falla con [x] en docs/tasks.md" 1 "items [x]" \
     run_in "$lane_lite" bash "$BIN/lane-check.sh"
-printf 'lane: tiny\n' > "$lane_lite/docs/lane.md"
-printf 'Spec real.\n' > "$lane_lite/docs/specs.md"
-printf 'Reglas.\n' > "$lane_lite/docs/non-negotiables.md"
-printf 'README.\n' > "$lane_lite/README.md"
-expect "lane-check permite yolo en tiny" 0 "lane tiny" \
-    run_in "$lane_lite" bash "$BIN/lane-check.sh" --lane tiny
-printf '{"kanvas":1,"tasks":[]}\n' > "$lane_lite/kanvas.json"
+printf '# Living Task Queue\n\n- [ ] [TF-a1b2] #P2 Sample task\n' > "$lane_lite/docs/tasks.md"
 
-printf '## <nombre de la feature>\n' > "$lane_lite/docs/specs.md"
-expect "lane-check falla con placeholder en tiny" 1 "placeholder '<nombre de la feature>'" \
+printf 'lane: base\n' > "$lane_lite/docs/lane.md"
+printf 'README.\n' > "$lane_lite/README.md"
+expect "lane-check acepta base con docs/tasks.md y README" 0 "lane base" \
+    run_in "$lane_lite" bash "$BIN/lane-check.sh" --lane base
+
+printf '## <nombre de la feature>\n' >> "$lane_lite/README.md"
+expect "lane-check falla con placeholder en base" 1 "placeholder '<nombre de la feature>'" \
     run_in "$lane_lite" bash "$BIN/lane-check.sh"
 : > "$lane_lite/.template"
-expect "lane-check omite el repo plantilla" 0 "lane tiny" \
+expect "lane-check omite el repo plantilla" 0 "lane base" \
     run_in "$lane_lite" bash "$BIN/lane-check.sh"
 rm -f "$lane_lite/.template"
 
 lane_full="$TMP/lane-full"
 new_repo "$lane_full"
-mkdir -p "$lane_full/docs/meta"
+mkdir -p "$lane_full/docs/meta" "$lane_full/docs/decisions"
 printf 'lane: full\n' > "$lane_full/docs/lane.md"
-for doc in specs non-negotiables layout glossary 05-decisions 01-discovery 02-requirements 03-architecture 04-pseudocode 06-testing; do
+for doc in specs non-negotiables layout glossary 01-discovery 02-requirements 03-architecture 04-pseudocode 06-testing; do
     printf 'Contenido real de %s.\n' "$doc" > "$lane_full/docs/$doc.md"
 done
+printf 'Decisiones del proyecto.\n' > "$lane_full/docs/decisions/README.md"
 printf 'Propuesta real.\n' > "$lane_full/docs/meta/00-proposal-scope.md"
 printf 'Entrega real.\n' > "$lane_full/docs/meta/07-delivery-handover.md"
-printf '{"kanvas":1,"tasks":[]}\n' > "$lane_full/kanvas.json"
+printf '# Living Task Queue\n' > "$lane_full/docs/tasks.md"
 baseline "$lane_full"
 expect "lane-check acepta un full completo" 0 "lane full" \
     run_in "$lane_full" bash "$BIN/lane-check.sh"
@@ -618,7 +619,7 @@ rm "$lane_full/docs/06-testing.md"
 expect "lane-check falla si falta un doc de full" 1 "docs/06-testing.md" \
     run_in "$lane_full" bash "$BIN/lane-check.sh"
 printf 'Contenido real de 06-testing.\n' > "$lane_full/docs/06-testing.md"
-: > "$lane_full/docs/05-decisions.md"
+: > "$lane_full/docs/decisions/README.md"
 expect "lane-check falla con un doc vacío" 1 "está vacío" \
     run_in "$lane_full" bash "$BIN/lane-check.sh"
 
@@ -627,7 +628,7 @@ expect "lane-check falla con un doc vacío" 1 "está vacío" \
 lane_cmd="$TMP/lane-cmd"
 new_repo "$lane_cmd"
 mkdir -p "$lane_cmd/docs"
-printf 'lane: tiny\n' > "$lane_cmd/docs/lane.md"
+printf 'lane: base\n' > "$lane_cmd/docs/lane.md"
 for doc in specs non-negotiables layout glossary; do
     printf 'Contenido real de %s.\n' "$doc" > "$lane_cmd/docs/$doc.md"
 done
@@ -635,10 +636,10 @@ cp -R "$BIN/../docs/_templates" "$lane_cmd/docs/"
 printf 'keep\n' > "$lane_cmd/docs/keep.md"
 baseline "$lane_cmd"
 
-expect "lane lite copia 05-decisions" 0 "docs/05-decisions.md" \
+expect "lane lite crea docs/decisions/README.md" 0 "docs/decisions/README.md" \
     run_in "$lane_cmd" bash "$BIN/lane.sh" lane lite
 if grep -qx 'lane: lite' "$lane_cmd/docs/lane.md" &&
-    [ -f "$lane_cmd/docs/05-decisions.md" ] &&
+    [ -f "$lane_cmd/docs/decisions/README.md" ] &&
     [ -f "$lane_cmd/docs/keep.md" ] &&
     [ ! -e "$lane_cmd/docs/01-discovery.md" ]; then
     ok "lane lite actualiza el lane y no borra docs"
@@ -691,27 +692,25 @@ else
     ko "lane no borra docs al bajar"
 fi
 
-# --- Justfile: wrappers de Kanvas (ask, show, batch) ---
+# --- Justfile: checks planning/v1 ---
 
-kanvas_just="$TMP/kanvas-just"
-mkdir -p "$kanvas_just/bin"
-printf '#!/usr/bin/env bash\nprintf "kanvas %%s\\n" "$*"\n' > "$kanvas_just/bin/kanvas"
-chmod +x "$kanvas_just/bin/kanvas"
+tasks_just="$TMP/tasks-just"
+new_repo "$tasks_just"
+mkdir -p "$tasks_just/docs"
+printf '# Living Task Queue\n\n- [ ] [TF-a1b2] #P2 Open task\n' > "$tasks_just/docs/tasks.md"
+baseline "$tasks_just"
 
-just_in() {
-    run_in "$kanvas_just" just --justfile "$ROOT/Justfile" --working-directory "$kanvas_just" "$@"
+just_tasks() {
+    run_in "$tasks_just" just --justfile "$ROOT/Justfile" --working-directory "$tasks_just" "$@"
 }
 
-expect "just ask pasa el ID y la pregunta" 0 "kanvas ask T-01 Seguimos con el plan" \
-    just_in ask T-01 "Seguimos con el plan"
-expect "just show pide el detalle de la tarea" 0 "kanvas show T-01" \
-    just_in show T-01
-expect "just batch falla si falta el archivo" 1 "Falta el archivo JSON: no-existe.json" \
-    just_in batch no-existe.json
-printf '{"tasks":[{"title":"Primera","desc":"Uno"},{"title":"Segunda","desc":"Dos"}]}\n' \
-    > "$kanvas_just/plan.json"
-expect "just batch pasa --file" 0 "kanvas batch --file plan.json" \
-    just_in batch plan.json
+expect "just status muestra docs/tasks.md" 0 "TF-a1b2" \
+    just_tasks status
+expect "just check-tasks acepta docs/tasks.md sin [x]" 0 "OK" \
+    just_tasks check-tasks
+printf -- '- [x] [TF-c3d4] Done task\n' >> "$tasks_just/docs/tasks.md"
+expect "just check-tasks rechaza [x] en docs/tasks.md" 1 "items [x]" \
+    just_tasks check-tasks
 
 # --- Justfile: ship pasa el body literal, sin interpolar ---
 #
@@ -885,7 +884,7 @@ fi
 lane_authors="$TMP/lane-authors"
 new_repo "$lane_authors"
 mkdir -p "$lane_authors/docs"
-printf 'lane: tiny\n' > "$lane_authors/docs/lane.md"
+printf 'lane: base\n' > "$lane_authors/docs/lane.md"
 : > "$lane_authors/.template"
 git -C "$lane_authors" config user.email dev@example.com
 git -C "$lane_authors" config user.name dev
@@ -895,7 +894,7 @@ authors_base="$(git -C "$lane_authors" rev-parse HEAD)"
 printf 'valid\n' > "$lane_authors/valid.txt"
 git -C "$lane_authors" add valid.txt
 git -C "$lane_authors" commit -qm "docs: valid author"
-expect "lane-check acepta autores con email válido" 0 "lane tiny" \
+expect "lane-check acepta autores con email válido" 0 "lane base" \
     run_in "$lane_authors" bash "$BIN/lane-check.sh" --range "$authors_base...HEAD"
 
 authors_before_author="$(git -C "$lane_authors" rev-parse HEAD)"

@@ -10,7 +10,7 @@
 set -euo pipefail
 
 usage() {
-    echo "Uso: bash bin/pr-body.sh --task <ID> --lane <tiny|lite|full> [--class T1|T2] [--body FILE] [--template FILE]" >&2
+    echo "Uso: bash bin/pr-body.sh --task <ID> --lane <base|lite|full> [--class T1|T2] [--body FILE] [--template FILE]" >&2
 }
 
 task=""
@@ -80,9 +80,9 @@ case "$task" in
         ;;
 esac
 case "$lane" in
-    tiny | lite | full) ;;
+    base | lite | full) ;;
     *)
-        echo "✗ [pr-body] Lane inválida: '$lane' (usa tiny, lite o full)." >&2
+        echo "✗ [pr-body] Lane inválida: '$lane' (usa base, lite o full)." >&2
         exit 1
         ;;
 esac

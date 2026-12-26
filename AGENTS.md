@@ -3,8 +3,9 @@
 Este proyecto se ejecuta con el flujo **forge**: el **humano** escribe el
 primer diseño y decide; el **design reviewer** (agente) lo interroga, propone
 alternativas y revisa; los **workers** ejecutan una tarea a la vez con **TDD
-estricto**. El estado vive en un tablero **Kanvas** (`kanvas.json`), que el
-humano aprueba y cierra en el navegador. Este archivo es la fuente de verdad
+estricto**. El estado de tareas abiertas vive en `docs/tasks.md` (`planning/v1`),
+sin items `[x]`; el historial vive en Git y PRs (`Closes: <ID>`). Este archivo
+es la fuente de verdad
 universal para **cualquier agente** (OpenCode, Pi, Antigravity) y para la webapp
 **T3 Code** como host: las reglas son agnósticas a la herramienta. Los roles
 canónicos viven en `.agents/agents/`; en T3 el rol va en el BRIEF y el modelo,
@@ -14,8 +15,8 @@ no en un adaptador específico.
 > template. Un repo de aprendizaje conserva sus propias reglas (por ejemplo,
 > no spoonfeeding). No se mezclan.
 >
-> **Kanvas:** tras `just setup`, plan and track work on the Kanvas board; follow
-> `.agents/skills/kanvas/SKILL.md`.
+> **Estado (`planning/v1`):** `docs/tasks.md` es la única cola viva de tareas
+> abiertas; `kanvas.json`, `bin/kanvas` y `05-decisions.md` están retirados.
 
 ---
 
@@ -24,19 +25,19 @@ no en un adaptador específico.
 | # | Archivo | Contenido |
 |---|---------|-----------|
 | 1 | `docs/specs.md` | Spec técnica: comportamiento, entradas/salidas, casos borde, criterios de aceptación. |
-| 2 | `docs/lane.md` | Lane del proyecto: `tiny`, `lite` o `full`. |
+| 2 | `docs/lane.md` | Lane del proyecto: `base`, `lite` o `full`. |
 | 3 | `docs/layout.md` | Layout elegido para el stack, con fuentes. |
 | 4 | `docs/glossary.md` | Vocabulario del dominio. |
 | 5 | `README.md` | Visión del proyecto terminado. |
 | 6 | `.agents/codestyle.md` | Reglas de estilo obligatorias. |
-| 7 | `kanvas.json` | Estado y DAG de las tareas (**SSOT único**). |
+| 7 | `docs/tasks.md` | Cola viva de tareas abiertas (`planning/v1`, **SSOT único**). |
 | 8 | `docs/workflow-contract.md` | Las decisiones que definen el workflow. |
 
-No hay `tasks.yaml` ni `TASKS.md`: Kanvas es el estado y el tablero es la vista.
+No hay `kanvas.json`, `tasks.yaml` ni `TASKS.md`.
 
 **Regla:** no asumas nada que no esté en `docs/specs.md`. Si una tarea necesita
-una decisión, pregúntala o documéntala en `docs/05-decisions.md` (lane lite+)
-antes de codear.
+una decisión, pregúntala o documéntala en `docs/decisions/NNNN-<slug>.md` (lane
+lite+) antes de codear.
 
 ---
 
@@ -67,10 +68,9 @@ antes de codear.
   respuesta recomendada, hasta que no quede nada asumido.
 - Propone el **lane** y el **layout**; investiga el estándar del stack en
   fuentes oficiales, las cita y las registra en `docs/layout.md`.
-- Descompone en **slices verticales** demoables y propone tareas con
-  `just propose` (Kanvas); para planes de más de 3 tareas usa
-  `just batch <archivo.json>` (todo o nada). El humano las aprueba en el board;
-  el agente no aprueba ni marca done.
+- Descompone en **slices verticales** demoables y propone tareas en
+  `docs/tasks.md` bajo `planning/v1` (y `docs/plans/<slug>.md` para planes
+  multifase). El humano aprueba el alcance.
 - Ejecuta la **Fase 0 (scaffolding)**: tooling, `lint`/`test`/`dev`, layout y
   ejemplo de estilo.
 - Revisa con **contexto limpio** y escribe `docs/reviews/<ID>.md` en lanes
@@ -83,9 +83,9 @@ antes de codear.
   ADRs.
 - Aplica **TDD estricto** y corre los **gates** antes de cada commit.
 - Trabaja en la rama `task/<ID>`; **nunca mergea**.
-- Usa Kanvas: `just status`, `just ready`, `just show <ID>`, `just start <ID>`,
-  `just finish <ID> "<summary>"`, `just note <ID> "<text>"`. Si necesitas una
-  decisión, `just ask <ID> "<pregunta>"` y espera la respuesta.
+- Usa `planning/v1`: `just status`, `just check-tasks`, `just finish <ID> "<summary>"`
+  y `closeout --finish --task <ID>` (trailer `Closes: <ID>`). Si necesitas una
+  decisión, pregúntala antes de asumir.
 - **Edición de archivos:** al usar `edit`, copia el bloque **exacto** del archivo
   (indentación incluida). Si el bloque no es único o no estás seguro de sus
   espacios, usa `write` con el contenido completo en lugar de adivinar. Un `edit`
@@ -115,11 +115,12 @@ test` en verde al terminar.
 1. `just lint` → sin errores.
 2. `just test` → sin errores.
 3. Formatear el código antes de commitear.
-4. `just gate` → lint + test + `kanvas check`.
+4. `just gate` → lint + test + `gov check` (`docs/tasks.md` sin `[x]`).
 
 En el **repo plantilla**, `just gate` detecta el remoto y ejecuta
-`bin/self-gate.sh` (bash, Python y Kanvas) porque sus `lint`/`test` son stubs a
-propósito. En un **proyecto**, ejecuta el gate real del stack.
+`bin/self-gate.sh` (bash, skills, secretos y `planning/v1`) porque sus
+`lint`/`test` son stubs a propósito. En un **proyecto**, ejecuta el gate real
+del stack.
 
 En lanes `lite`/`full`, `just gate` ejecuta además `bin/lane-check.sh --warn`:
 avisa de docs faltantes o placeholders sin bloquear la Fase 0. El bloqueo real
@@ -309,23 +310,14 @@ seguros son solo estos wrappers:
 
 ---
 
-## 7. Estado (Kanvas)
+## 7. Estado (`planning/v1`)
 
-`kanvas.json` es la **única fuente de verdad** del estado y las dependencias.
-El board (`just board`) es la vista; `kanvas status` es la vista de terminal.
-
-| Estado | Quién lo mueve |
-| :--- | :--- |
-| `proposed` | El agente propone (`just propose` o `just batch`) |
-| `todo` | El humano aprueba en el board |
-| `doing` | El agente (`just start`) o el humano |
-| `review` | El agente (`just finish -m`) |
-| `done` | **Solo el humano**, en el board |
-
-`blocked` se calcula solo. `just show <ID>` imprime descripción, dependencias y
-notas; `just ask <ID> "<pregunta>"` deja la tarjeta en espera hasta la respuesta
-humana. Aprobar y marcar `done` siguen siendo del humano. No edites
-`kanvas.json` a mano: usa `just task <comando>` o `kanvas.py`.
+`docs/tasks.md` es la **única fuente de verdad** de tareas abiertas (`planning/v1`).
+Cada línea usa `- [ ] [<PREFIX>-k3f9] #P0..P3 <imperative action> [meta:value ...]`.
+Sin items `[x]` ni secciones de historial: al cerrar una tarea, elimina su línea
+en el mismo commit con `closeout --finish --task <ID>` y agrega `Closes: <ID>`
+al mensaje del commit. El trabajo multifase usa `docs/plans/<slug>.md`
+(ExecPlan-lite, que conserva `[x]` en `Progress`).
 
 ---
 
@@ -435,13 +427,13 @@ El diseño y el texto de la regla no se tocan.
 
 ## 14. Lanes, layout y perfil
 
-- **Lane** (`docs/lane.md`): `tiny`, `lite` o `full`. El proyecto solo crea los
-  documentos de su lane; al cerrar el diseño, retira los que no apliquen o sigan
-  vacíos. Las plantillas completas viven en `docs/_templates/`.
-  `just lane <lane>` copia los docs que falten sin borrar nada y
-  `just promote <lane>` añade el checklist; bajar de lane exige `--force` humano.
-  `bin/lane-check.sh` verifica docs reales (sin placeholders) y prohíbe
-  `"yolo": true` en `lite`/`full`.
+- **Lane** (`docs/lane.md`): `base`, `lite` o `full` (escalera `base → lite → full`).
+  El proyecto solo crea los documentos de su lane; al cerrar el diseño, retira
+  los que no apliquen o sigan vacíos. Las plantillas completas viven en
+  `docs/_templates/`. `just lane <lane>` copia los docs que falten sin borrar
+  nada y `just promote <lane>` añade el checklist; bajar de lane exige `--force`
+  humano. `bin/lane-check.sh` verifica docs reales (sin placeholders) y rechaza
+  items `[x]` en `docs/tasks.md`.
 - **Layout** (`docs/layout.md`): decisión del proyecto, no del template. La Fase 0
   investiga el estándar del stack, cita fuentes oficiales y la registra; el humano
   aprueba. Los placeholders `src/`/`tests/` se borran si no aplican.
@@ -477,8 +469,7 @@ el método:
   el timer cosecha `agent/*`, abre el PR con un PAT dedicado y `merge-pr`
   decide. T1 puede auto-mergear; T2 y rutas protegidas paran en el PR.
 - **Gate offline.** Dentro de la caja se usa `just gate-box`: mismos checks que
-  `gate` menos Kanvas (no es alcanzable desde la caja) y sin red. `just gate`
-  sigue siendo el gate completo del host.
+  `gate` sin `gov` y sin red. `just gate` sigue siendo el gate completo del host.
 - **Secretos.** `gitleaks` corre en el `pre-commit` del repo como ayuda local;
   no es enforcement. La barrera real es el gate del host y el ruleset.
   `opencode.json` deniega `.env`, `~/.ssh`, `--force` y `--no-verify`.

@@ -30,11 +30,6 @@ BASEFAIL='chezmoi|passage|\bage1\b|~/.local/share/chezmoi|~/.config/chezmoi|just
 for dir in "$ROOT"/.agents/skills/*/; do
     [ -d "$dir" ] || continue
     name="$(basename "$dir")"
-    # kanvas se instala con `just setup`; no es una skill versionada.
-    if [ "$name" = "kanvas" ]; then
-        say "· $name (generada, se omite)"
-        continue
-    fi
 
     file="$dir/SKILL.md"
     if [ ! -f "$file" ]; then

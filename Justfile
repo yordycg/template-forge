@@ -1,6 +1,5 @@
 # Forge project — task runner
-# El estado vive en kanvas.json. El agente usa `kanvas`; el humano aprueba,
-# revisa y marca done en el board (`just board`).
+# El estado de tareas vive en docs/tasks.md (planning/v1).
 
 # Los argumentos llegan al script como $1, $2… sin interpolarse en la receta.
 # `just ship` lo necesita: el body de un PR es texto libre y un backtick o un
@@ -10,16 +9,12 @@ set positional-arguments
 default:
     @just --list
 
-# --- Kanvas (estado) ---
+# --- planning/v1 (estado) ---
 
-# Comprueba el tablero, instala Kanvas si falta y prepara el entorno.
+# Comprueba la cola planning/v1 y prepara el entorno del repo.
 setup:
     #!/usr/bin/env bash
     set -euo pipefail
-    test -x bin/kanvas || { echo "Falta bin/kanvas"; exit 1; }
-    if [ ! -f .agents/skills/kanvas/kanvas.py ]; then
-        uvx kanvas-board init
-    fi
     bash bin/setup
     # gitleaks lo instala el toolchain del nodo (mise); el setup solo verifica
     # y deja el pre-commit armado. No es enforcement: el gate del host decide.
@@ -31,59 +26,39 @@ setup:
         ln -sfn ../.agents/agents .opencode/agent
     fi
     test -f .pi/settings.json || echo "⚠ Falta .pi/settings.json para aislamiento de skills."
-    bin/kanvas status
-    echo "✓ Tablero Kanvas y entorno de agentes OK."
+    just status
+    echo "✓ Cola planning/v1 y entorno de agentes OK."
 
+# Muestra la cola viva de tareas abiertas (docs/tasks.md).
 status:
-    bin/kanvas status
+    @cat docs/tasks.md
 
-ready:
-    bin/kanvas ready
-
-start ID:
-    bin/kanvas start {{ID}}
-
-# `just finish <ID> "<summary>"`: mueve la tarea a review. El reporte se
-# escribe después; `just review <ID>` lo valida.
-finish ID MSG:
+# Valida docs/tasks.md bajo planning/v1 (usa gov si está disponible).
+check-tasks:
     #!/usr/bin/env bash
     set -euo pipefail
-    bin/kanvas finish "{{ID}}" -m "{{MSG}}"
-    if grep -qE '^lane: (lite|full)' docs/lane.md 2>/dev/null; then
-        echo "Siguiente: un revisor con contexto limpio escribe docs/reviews/{{ID}}.md."
-        echo "Commitea el reporte literal y valida con: just review {{ID}}"
+    if [ -f docs/tasks.md ] && grep -Eq '^[[:space:]]*[-*][[:space:]]+\[[xX]\]' docs/tasks.md; then
+        echo "✗ docs/tasks.md contiene items [x] prohibidos por planning/v1" >&2
+        exit 1
+    fi
+    if command -v gov >/dev/null 2>&1; then
+        gov check
+    else
+        echo "✓ docs/tasks.md OK"
     fi
 
-note ID MSG:
-    bin/kanvas note "{{ID}}" "{{MSG}}"
-
-# Pregunta al humano: el board muestra la tarea en espera hasta la respuesta.
-ask ID MSG:
-    bin/kanvas ask "{{ID}}" "{{MSG}}"
-
-# Detalle de una tarea: descripción, dependencias y notas.
-show ID:
-    bin/kanvas show "{{ID}}"
-
-# Propone grupos y tareas en lote desde un JSON (plan >3 tareas).
-batch FILE:
+# Cierra una tarea con closeout --finish (o imprime los pasos si falta).
+finish ID MSG="":
     #!/usr/bin/env bash
     set -euo pipefail
-    [ -f "{{FILE}}" ] || { echo "Falta el archivo JSON: {{FILE}}" >&2; exit 1; }
-    bin/kanvas batch --file "{{FILE}}"
-
-propose GROUP TITLE MSG:
-    bin/kanvas propose "{{GROUP}}" "{{TITLE}}" "{{MSG}}"
-
-group NAME:
-    bin/kanvas add-group "{{NAME}}"
-
-# Passthrough para el resto de comandos de Kanvas.
-task *ARGS:
-    bin/kanvas {{ARGS}}
-
-board:
-    bin/kanvas serve
+    if grep -qE '^lane: (lite|full)' docs/lane.md 2>/dev/null; then
+        echo "Siguiente (lane lite/full): un revisor con contexto limpio escribe docs/reviews/{{ID}}.md."
+        echo "Commitea el reporte literal y valida con: just review {{ID}}"
+    fi
+    echo "Para cerrar {{ID}} bajo planning/v1: closeout --finish --task {{ID}} (añade 'Closes: {{ID}}' al commit)."
+    if [ -n "{{MSG}}" ]; then
+        echo "Resumen: {{MSG}}"
+    fi
 
 # Verifica el reporte de review: secciones, disclosure y procedencia (lite/full).
 review ID:
@@ -272,7 +247,7 @@ test:
     echo "✗ FASE 0: define 'test' en el Justfile (pytest, vitest, go test...)." >&2
     exit 1
 
-# Gate completo pre-commit: lane (aviso) + lint + test + Kanvas.
+# Gate completo pre-commit: lane (aviso) + lint + test + planning/v1.
 # En el repo plantilla, bin/gate.sh detecta el remoto y usa bin/self-gate.sh.
 # lane-check --warn no bloquea la Fase 0; ship y merge usan el modo estricto.
 gate:
@@ -281,14 +256,13 @@ gate:
     bash bin/lane-check.sh --warn || true
     bash bin/gate.sh
 
-# Gate offline para la caja paude: mismo gate menos Kanvas y sin red.
-# La caja no alcanza el Kanvas del host; no se arregla abriendo la red.
+# Gate offline para la caja paude: mismo gate sin gov y sin red.
 gate-box:
     #!/usr/bin/env bash
     set -euo pipefail
-    GATE_SKIP_KANVAS=1 bash bin/gate.sh
+    GATE_SKIP_GOV=1 bash bin/gate.sh
 
-# Gate del repo plantilla: bash + Python + Kanvas.
+# Gate del repo plantilla: bash + skills + secretos + planning/v1 + selftest.
 # Los proyectos no lo usan; su gate es `gate`.
 self-gate:
     bash bin/self-gate.sh

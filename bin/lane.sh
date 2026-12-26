@@ -3,16 +3,16 @@
 # checklist. Nunca borra documentos ni baja de lane sin --force humano.
 #
 # Uso:
-#   bash bin/lane.sh lane <tiny|lite|full> [--force]
-#   bash bin/lane.sh promote <tiny|lite|full> [--force]
+#   bash bin/lane.sh lane <base|lite|full> [--force]
+#   bash bin/lane.sh promote <base|lite|full> [--force]
 set -euo pipefail
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$ROOT"
 
 usage() {
-    echo "Uso: bash bin/lane.sh lane <tiny|lite|full> [--force]" >&2
-    echo "     bash bin/lane.sh promote <tiny|lite|full> [--force]" >&2
+    echo "Uso: bash bin/lane.sh lane <base|lite|full> [--force]" >&2
+    echo "     bash bin/lane.sh promote <base|lite|full> [--force]" >&2
 }
 
 cmd="${1:-}"
@@ -33,9 +33,9 @@ esac
 target="${1:-}"
 shift || true
 case "$target" in
-    tiny | lite | full) ;;
+    base | lite | full) ;;
     *)
-        echo "✗ [lane] Lane inválido: '${target:-}' (usa tiny, lite o full)." >&2
+        echo "✗ [lane] Lane inválido: '${target:-}' (usa base, lite o full)." >&2
         usage
         exit 2
         ;;
@@ -53,13 +53,13 @@ for arg in "$@"; do
     esac
 done
 
-current="tiny"
+current="base"
 if [ -f docs/lane.md ]; then
     current="$(sed -n 's/^lane:[[:space:]]*\([^[:space:]#]*\).*/\1/p' docs/lane.md | head -n 1)"
-    [ -n "$current" ] || current="tiny"
+    [ -n "$current" ] || current="base"
 fi
 case "$current" in
-    tiny | lite | full) ;;
+    base | lite | full) ;;
     *)
         echo "✗ [lane] docs/lane.md declara un lane inválido: '$current'." >&2
         exit 1
@@ -68,7 +68,7 @@ esac
 
 rank() {
     case "$1" in
-        tiny) echo 0 ;;
+        base) echo 0 ;;
         lite) echo 1 ;;
         full) echo 2 ;;
     esac
@@ -97,7 +97,17 @@ copy_missing() {
 }
 
 copy_lite() {
-    copy_missing docs/_templates/05-decisions.md docs/05-decisions.md
+    mkdir -p docs/decisions
+    if [ ! -f docs/decisions/README.md ]; then
+        cat > docs/decisions/README.md <<'EOF'
+# Architecture Decision Records (ADRs)
+
+One file per durable technical decision: `docs/decisions/NNNN-<slug>.md`.
+EOF
+        echo "+ docs/decisions/README.md"
+    else
+        echo "= docs/decisions/README.md (ya existe)"
+    fi
 }
 
 copy_full() {
@@ -116,7 +126,7 @@ copy_full() {
 
 rc=0
 case "$target" in
-    tiny) ;;
+    base) ;;
     lite) copy_lite || rc=1 ;;
     full) copy_full || rc=1 ;;
 esac
@@ -160,9 +170,9 @@ EOF
 update_lane
 
 case "$target" in
-    lite) required="docs/specs.md docs/non-negotiables.md docs/layout.md docs/glossary.md docs/05-decisions.md" ;;
-    full) required="docs/specs.md docs/non-negotiables.md docs/layout.md docs/glossary.md docs/05-decisions.md docs/01-discovery.md docs/02-requirements.md docs/03-architecture.md docs/04-pseudocode.md docs/06-testing.md docs/meta/00-proposal-scope.md docs/meta/07-delivery-handover.md" ;;
-    tiny) required="" ;;
+    lite) required="docs/specs.md docs/non-negotiables.md docs/layout.md docs/glossary.md docs/decisions/README.md" ;;
+    full) required="docs/specs.md docs/non-negotiables.md docs/layout.md docs/glossary.md docs/decisions/README.md docs/01-discovery.md docs/02-requirements.md docs/03-architecture.md docs/04-pseudocode.md docs/06-testing.md docs/meta/00-proposal-scope.md docs/meta/07-delivery-handover.md" ;;
+    base) required="" ;;
 esac
 for file in $required; do
     if [ ! -s "$file" ]; then
@@ -176,7 +186,7 @@ print_checklist() {
     case "$target" in
         lite)
             cat <<'EOF'
-- [ ] specs, non-negotiables, layout, glossary y 05-decisions tienen contenido real (sin placeholders).
+- [ ] specs, non-negotiables, layout, glossary y docs/decisions/ tienen contenido real (sin placeholders).
 - [ ] Cada non-negotiable tiene un test que falla si se rompe y su Estado ya no dice pending.
 - [ ] Se cumple al menos un disparador: usuario externo, auth/pagos/datos sensibles, producción, segundo contribuidor, >5 slices o >1 mes.
 - [ ] Ejecuta `bash bin/lane-check.sh --lane lite` en verde antes de `just ship`.
@@ -190,10 +200,10 @@ EOF
 - [ ] Ejecuta `bash bin/lane-check.sh --lane full` en verde antes de `just ship`.
 EOF
             ;;
-        tiny)
+        base)
             cat <<'EOF'
-- [ ] specs, non-negotiables y README describen el alcance real.
-- [ ] No hay YOLO en lite/full: si el proyecto crece, promociona antes de usar el board como done.
+- [ ] docs/tasks.md sigue planning/v1 (sin [x]), README y AGENTS.md describen el alcance real.
+- [ ] Si el proyecto crece, promociona a lite o full antes de ampliar scope.
 EOF
             ;;
     esac
