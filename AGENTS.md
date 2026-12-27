@@ -49,18 +49,17 @@ lite+) antes de codear.
 - Elige **lane** y **perfil** (solo/team).
 - **Aprueba propuestas, revisa y marca done en el board.** Esas acciones no se
   hacen por CLI.
-- Verifica y **autoriza** el merge. **Solo el humano autoriza el merge a la
-  base**; el agente puede ejecutarlo con `merge-pr` (o
-  `CONFIRM=merge just merge`) cuando tú lo autorizas. El worker no mergea.
+- Verifica y **autoriza** los merges que requieren intervención humana (**Yellow-UI/sin tests** y **Red `merge_protected`**). En **Green (`T1`)** y **Yellow-backend con tests**, el flujo automatizado ejecuta `merge-pr --wait` cuando el review y CI están en verde (`.agents/policy.yml`: `merge: auto`).
 
-### Lead / orquestador (`freya`, opcional en T3)
+### Orquestador / coordinador (opcional en T3)
 
 - Recibe el objetivo, lee el estado y delega en `architect`, `worker`,
   `reviewer` y `scout`.
 - No authora el primer diseño ni sustituye al humano; propone tareas y verifica
   evidencia.
-- El merge sigue la regla del humano: autorización explícita, nunca por
-  iniciativa del lead.
+- Respeta la política de merge escalonada (`.agents/policy.yml`): Green y
+  Yellow-backend con tests auto-mergean vía `merge-pr --wait`; Yellow-UI/sin
+  tests y Red (`merge_protected`) esperan autorización humana explícita.
 - En OpenCode/Pi no hace falta: puedes seguir cambiando de rol con `Tab`.
 
 ### Design reviewer (agente `architect`)
@@ -82,7 +81,7 @@ lite+) antes de codear.
 - Lee **solo la sección relevante** de `docs/specs.md`, más el glosario y los
   ADRs.
 - Aplica **TDD estricto** y corre los **gates** antes de cada commit.
-- Trabaja en la rama `task/<ID>`; **nunca mergea**.
+- Trabaja en la rama `feat/<id-lower>-<slug>` o `fix/<id-lower>-<slug>` (en worktree propio si hay varios escritores en paralelo); **nunca mergea** por su cuenta en `In Review` ni rutas `merge_protected`.
 - Usa `planning/v1`: `just status`, `just check-tasks`, `just finish <ID> "<summary>"`
   y `closeout --finish --task <ID>` (trailer `Closes: <ID>`). Si necesitas una
   decisión, pregúntala antes de asumir.
@@ -190,7 +189,7 @@ El agente que escribe **no** se marca done:
    al head revisable, `reviewer_model != writer_model` y `reviewer_task` ausente
    de los trailers `Agent-Task` del rango.
 4. `just ship "<msg>" ["<body>"] [--task <ID>]` publica la rama y el PR. Deriva
-   `Task:` de `task/<ID>` y `Lane:` de `docs/lane.md`, y rellena
+   `Task:` de `feat/<id-lower>-<slug>` / `fix/<id-lower>-<slug>` (o `--task <ID>`) y `Lane:` de `docs/lane.md`, y rellena
    `.github/pull_request_template.md` (estructura de proof RED→GREEN y review);
    la línea `Reviewed by` se completa con el veredicto real. El título sale del
    asunto del último commit salvo que pases `TITLE="<título>"`; úsalo cuando el
@@ -202,9 +201,8 @@ El agente que escribe **no** se marca done:
    faltante, un placeholder o `"yolo": true` en `lite`/`full` bloquean.
    En `merge_checks`, `lite`/`full` vuelve a validar el review del rango con
    `bin/review-check.sh --range origin/main...HEAD`.
-5. El **humano** aprueba y marca **done en el board**.
-6. El **humano autoriza** el merge; el agente puede ejecutarlo con `merge-pr` o
-   `CONFIRM=merge just merge`. El worker nunca mergea.
+5. El **humano** aprueba cuando corresponde (Yellow-UI/sin tests o Red `merge_protected`) y marca **done** en `docs/tasks.md` vía `closeout --finish --task <ID>`.
+6. El **merge** sigue la política escalonada de `.agents/policy.yml` (§6 Merge). El worker nunca mergea cambios de UI/sin tests ni rutas protegidas sin autorización humana.
 
 `done` = aprobado en el board **y** mergeado. Si el merge falla, vuelve a review.
 Si el agente necesita una decisión, `just ask <ID> "<pregunta>"`: el board
@@ -282,14 +280,14 @@ Sin evidencia no hay `done`; la falta de proof es un **blocker** de review.
    con el commit RED (sha, comando y fallo), GREEN (comando y app/flujo real) y
    la `## Review` con la disclosure. Sin proof, el PR es un **blocker** de review.
 
-### Merge
+### Merge (política escalonada)
 
-- Un solo camino: `merge-pr`, invocado por `CONFIRM=merge just merge` (o
-  directamente). `merge-pr` aplica `.agents/policy.yml`: `merge: delegated`,
-  `merge_checks` y `merge_protected`.
-- Las rutas protegidas (`.agents/**`, `AGENTS.md`, `docs/non-negotiables.md`,
-  `.github/**`) exigen confirmación humana explícita:
-  `CONFIRM_PROTECTED=1 CONFIRM=merge just merge`.
+Un solo camino: `merge-pr`, alineado con `.agents/policy.yml` (`merge: auto` para `T1` y `T2`, `merge_checks` y `merge_protected`), en un modelo **Trunk-Based + Worktrees** (`main` siempre verde, sin `develop`):
+
+- **Green (`T1`: `docs/**`, `README.md`, fuera de `merge_protected`):** en `integrate: direct`, integración directa a `main`; en `integrate: pr`, `merge-pr --wait` automático con CI verde.
+- **Yellow-backend con tests (`T2` fuera de `merge_protected`, con tests y CI verde):** tras review limpio (`just review <ID>` en `lite`/`full`) y CI verde, auto-merge con `merge-pr --wait`.
+- **Yellow-UI / sin tests (`T2` sin cobertura automatizada):** parar en `In Review` (abrir PR con `just ship`); requiere verificación y autorización humana (`CONFIRM=merge just merge`).
+- **Red (`merge_protected`: `.agents/**`, `AGENTS.md`, `docs/non-negotiables.md`, `.github/**`):** plan explícito + aprobación humana y `CONFIRM_PROTECTED=1 CONFIRM=merge just merge` (o `merge-pr --confirm-protected`).
 - Si `merge-pr` no está instalado, `just merge` falla con el comando exacto; no
   hay fallback a `gh`.
 
@@ -304,7 +302,7 @@ seguros son solo estos wrappers:
   `gh pr merge`.
 - `just worktree-remove <slug>`: valida raíz, ruta y rama protegida; solo quita
   worktrees mergeados, limpios y sin procesos dentro.
-- `CONFIRM=merge just merge`: único camino de merge.
+- `CONFIRM=merge just merge`: ruta explícita de merge con autorización humana (Yellow-UI/sin tests y Red con `CONFIRM_PROTECTED=1`). Para Green y Yellow-backend con tests, usa `merge-pr --wait`.
 
 
 
@@ -349,11 +347,9 @@ cambios.
 
 - [Conventional Commits](https://www.conventionalcommits.org/) en inglés (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
 - **Un checkpoint significativo = un commit.** El historial de git es el plan.
-- La rama de trabajo es `task/<ID>`; el merge lo **autoriza** el humano.
+- La rama de trabajo es `feat/<id-lower>-<slug>` o `fix/<id-lower>-<slug>`; el merge sigue la política escalonada (§6).
 - `just ship "<msg>" ["<body>"]` publica la rama: commit, push y PR. No mergea.
-- `just merge` exige autorización humana y ejecuta `merge-pr`: el gate y las
-  rutas protegidas salen de `.agents/policy.yml`. Si `merge-pr` falta, falla
-  con el comando exacto y no usa `gh`. `just done` vuelve a main y limpia.
+- `merge-pr --wait` ejecuta el auto-merge en Green y Yellow-backend con tests; `CONFIRM=merge just merge` (más `CONFIRM_PROTECTED=1` en `merge_protected`) exige autorización humana en Yellow-UI/sin tests y Red. Si `merge-pr` falta, falla con el comando exacto y no usa `gh`. `just done` vuelve a `main` y limpia.
 - No abusar de comentarios ni tokens: código autodocumentado (ver `.agents/codestyle.md`).
 
 ---
@@ -440,9 +436,7 @@ El diseño y el texto de la regla no se tocan.
 - **Perfil**: `solo` por defecto (`integrate: direct`, sin PR obligatorio);
   `team` cuando haya colaboración (`integrate: pr`, CODEOWNERS/approvals). En una
   empresa manda el flujo de la empresa.
-- En `solo`, T1 (docs/estado) va directo; **el código es T2** y va por PR con
-  merge autorizado (humano; el agente lo ejecuta solo con permiso). Si el
-  proyecto es público, se despliega o toca datos, usa `integrate: pr` para todo.
+- En `solo`, T1 (docs/estado) va directo (o `merge-pr --wait` si `integrate: pr`); **el código es T2** y va por PR en rama `feat/<id-lower>-<slug>` / `fix/<id-lower>-<slug>`, aplicando la política escalonada (§6). Si el proyecto es público, se despliega o toca datos, usa `integrate: pr` para todo.
 
 ---
 

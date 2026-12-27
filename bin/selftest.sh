@@ -282,7 +282,7 @@ new_repo "$review_trailer"
 mkdir -p "$review_trailer/docs"
 printf 'lane: lite\n' > "$review_trailer/docs/lane.md"
 baseline "$review_trailer"
-git -C "$review_trailer" switch -q -c task/T1
+git -C "$review_trailer" switch -q -c feat/tf-k3f9-trailer
 printf 'app\n' > "$review_trailer/app.txt"
 git -C "$review_trailer" add app.txt
 git -C "$review_trailer" commit -qm "feat: app" -m "Agent-Task: R-1"
@@ -297,7 +297,7 @@ new_repo "$review_trailer_other"
 mkdir -p "$review_trailer_other/docs"
 printf 'lane: lite\n' > "$review_trailer_other/docs/lane.md"
 baseline "$review_trailer_other"
-git -C "$review_trailer_other" switch -q -c task/T1
+git -C "$review_trailer_other" switch -q -c feat/tf-k3f9-other
 printf 'app\n' > "$review_trailer_other/app.txt"
 git -C "$review_trailer_other" add app.txt
 git -C "$review_trailer_other" commit -qm "feat: app" -m "Agent-Task: W-1"
@@ -313,20 +313,20 @@ mkdir -p "$review_range/docs/reviews"
 printf 'lane: lite\n' > "$review_range/docs/lane.md"
 baseline "$review_range"
 range_base="$(git -C "$review_range" rev-parse HEAD)"
-git -C "$review_range" switch -q -c task/T1
-write_review "$review_range/docs/reviews/T1.md" "$range_base" \
+git -C "$review_range" switch -q -c feat/tf-k3f9-range
+write_review "$review_range/docs/reviews/TF-k3f9.md" "$range_base" \
     "opencode-go/deepseek-v4-pro" "opencode-go/deepseek-v4.1-flash" "R-1" "approve"
-git -C "$review_range" add docs/reviews/T1.md
-git -C "$review_range" commit -qm "docs(review): add T1 report"
-expect "review-check valida el rango con reporte" 0 "docs/reviews/T1.md" \
+git -C "$review_range" add docs/reviews/TF-k3f9.md
+git -C "$review_range" commit -qm "docs(review): add TF-k3f9 report"
+expect "review-check valida el rango con reporte" 0 "docs/reviews/TF-k3f9.md" \
     run_in "$review_range" env CHANGE_CLASS=/bin/false \
     bash "$BIN/review-check.sh" --range HEAD~1...HEAD
 
-git -C "$review_range" switch -q -c task/T2 HEAD~1
+git -C "$review_range" switch -q -c fix/tf-k3f9-bug HEAD~1
 printf 'print("hola")\n' > "$review_range/app.py"
 git -C "$review_range" add app.py
 git -C "$review_range" commit -qm "feat: app"
-expect "review-check falla en rango sin reporte" 1 "Falta docs/reviews/T2.md" \
+expect "review-check falla en rango sin reporte" 1 "Falta docs/reviews/TF-k3f9.md" \
     run_in "$review_range" bash "$BIN/review-check.sh" --range HEAD~1...HEAD
 
 # Enrutado por clase (P1.0): docs/estado no paga LLM; el código sigue pidiendo
@@ -350,7 +350,7 @@ mkdir -p "$review_docs/docs"
 printf 'lane: lite\n' > "$review_docs/docs/lane.md"
 baseline "$review_docs"
 review_docs_base="$(git -C "$review_docs" rev-parse HEAD)"
-git -C "$review_docs" switch -q -c task/R1
+git -C "$review_docs" switch -q -c feat/tf-r111-docs
 printf '# Nota\n' > "$review_docs/docs/notes.md"
 git -C "$review_docs" add docs/notes.md
 git -C "$review_docs" commit -qm "docs: nota"
@@ -364,7 +364,7 @@ mkdir -p "$review_code/docs"
 printf 'lane: lite\n' > "$review_code/docs/lane.md"
 baseline "$review_code"
 review_code_base="$(git -C "$review_code" rev-parse HEAD)"
-git -C "$review_code" switch -q -c task/R2
+git -C "$review_code" switch -q -c feat/tf-r222-code
 printf 'print("hola")\n' > "$review_code/app.py"
 git -C "$review_code" add app.py
 git -C "$review_code" commit -qm "feat: app"
@@ -395,15 +395,15 @@ mkdir -p "$review_stale/docs"
 printf 'lane: lite\n' > "$review_stale/docs/lane.md"
 baseline "$review_stale"
 stale_base="$(git -C "$review_stale" rev-parse HEAD)"
-git -C "$review_stale" switch -q -c task/T1
+git -C "$review_stale" switch -q -c feat/tf-k3f9-stale
 printf 'app\n' > "$review_stale/app.txt"
 git -C "$review_stale" add app.txt
 git -C "$review_stale" commit -qm "feat: app"
 code_sha="$(git -C "$review_stale" rev-parse HEAD)"
-write_review "$review_stale/docs/reviews/T1.md" "$code_sha" \
+write_review "$review_stale/docs/reviews/TF-k3f9.md" "$code_sha" \
     "opencode-go/deepseek-v4-pro" "opencode-go/deepseek-v4.1-flash" "R-1" "approve"
-git -C "$review_stale" add docs/reviews/T1.md
-git -C "$review_stale" commit -qm "docs(review): add T1 report"
+git -C "$review_stale" add docs/reviews/TF-k3f9.md
+git -C "$review_stale" commit -qm "docs(review): add TF-k3f9 report"
 printf 'fix\n' >> "$review_stale/app.txt"
 git -C "$review_stale" add app.txt
 git -C "$review_stale" commit -qm "fix: app"
@@ -411,18 +411,18 @@ expect "review-check exige re-review tras un fix de código" 1 "reviewed_sha" \
     run_in "$review_stale" bash "$BIN/review-check.sh" --range "$stale_base...HEAD"
 
 fixed_sha="$(git -C "$review_stale" rev-parse HEAD)"
-write_review "$review_stale/docs/reviews/T1.md" "$fixed_sha" \
+write_review "$review_stale/docs/reviews/TF-k3f9.md" "$fixed_sha" \
     "opencode-go/deepseek-v4-pro" "opencode-go/deepseek-v4.1-flash" "R-2" "approve"
-git -C "$review_stale" add docs/reviews/T1.md
+git -C "$review_stale" add docs/reviews/TF-k3f9.md
 git -C "$review_stale" commit -qm "docs(review): re-review after fix"
-expect "review-check acepta la re-review con reviewed_sha al head" 0 "docs/reviews/T1.md" \
+expect "review-check acepta la re-review con reviewed_sha al head" 0 "docs/reviews/TF-k3f9.md" \
     run_in "$review_stale" bash "$BIN/review-check.sh" --range "$stale_base...HEAD"
 
 review_nolane="$TMP/review-nolane"
 new_repo "$review_nolane"
 printf 'seed\n' > "$review_nolane/seed.txt"
 baseline "$review_nolane"
-git -C "$review_nolane" switch -q -c task/T9
+git -C "$review_nolane" switch -q -c feat/tf-t999-nolane
 printf 'nota\n' > "$review_nolane/note.txt"
 git -C "$review_nolane" add note.txt
 git -C "$review_nolane" commit -qm "docs: note"
@@ -472,15 +472,24 @@ mkdir -p "$meta_repo/docs"
 printf 'lane: lite\n' > "$meta_repo/docs/lane.md"
 printf 'seed\n' > "$meta_repo/seed.txt"
 baseline "$meta_repo"
-git -C "$meta_repo" switch -q -c task/T1
+git -C "$meta_repo" switch -q -c feat/ws-a5pb-login
 
 meta_out="$(run_in "$meta_repo" bash "$BIN/pr-meta.sh" --class T2 2>&1)" || true
-if [ "$(printf '%s\n' "$meta_out" | grep -c '^Task: T1$')" -eq 1 ] &&
+if [ "$(printf '%s\n' "$meta_out" | grep -c '^Task: WS-a5pb$')" -eq 1 ] &&
     [ "$(printf '%s\n' "$meta_out" | grep -c '^Lane: lite$')" -eq 1 ] &&
     [ "$(printf '%s\n' "$meta_out" | grep -c '^Class: T2$')" -eq 1 ]; then
-    ok "pr-meta deriva Task de la rama task/<ID>"
+    ok "pr-meta deriva Task de la rama feat/<id-lower>-<slug>"
 else
-    ko "pr-meta deriva Task de la rama task/<ID>"
+    ko "pr-meta deriva Task de la rama feat/<id-lower>-<slug>"
+    printf '%s\n' "$meta_out" | sed 's/^/    /' >&2
+fi
+
+git -C "$meta_repo" switch -q -c fix/cc-9t5k-crash
+meta_out="$(run_in "$meta_repo" bash "$BIN/pr-meta.sh" --class T2 2>&1)" || true
+if [ "$(printf '%s\n' "$meta_out" | grep -c '^Task: CC-9t5k$')" -eq 1 ]; then
+    ok "pr-meta deriva Task de la rama fix/<id-lower>-<slug>"
+else
+    ko "pr-meta deriva Task de la rama fix/<id-lower>-<slug>"
     printf '%s\n' "$meta_out" | sed 's/^/    /' >&2
 fi
 
@@ -733,7 +742,7 @@ printf '# Pull request\n\nDescribe el cambio.\n' > "$ship/.github/pull_request_t
 printf 'base\n' > "$ship/file.txt"
 git -C "$ship" add .
 git -C "$ship" commit -qm "chore: base"
-git -C "$ship" switch -qc task/T-1
+git -C "$ship" switch -qc feat/tf-k3f9-ship
 
 mkdir -p "$ship_bin"
 cat > "$ship_bin/gh" << 'EOF'
@@ -915,6 +924,43 @@ expect "lane-check rechaza un committer @*.invalid" 1 "committer @*.invalid" \
 
 expect "lane-check falla con un rango inválido" 1 "Rango inválido" \
     run_in "$lane_authors" bash "$BIN/lane-check.sh" --range does-not-exist...HEAD
+
+# --- gate mínimo Fase 0 (sin código fuente vs con código fuente) ---
+
+phase0_repo="$TMP/phase0-gate"
+new_repo "$phase0_repo"
+mkdir -p "$phase0_repo/bin" "$phase0_repo/docs" "$phase0_repo/.agents/skills/demo"
+cp "$BIN/gate.sh" "$BIN/check-stubs.sh" "$BIN/secret-scan.sh" "$BIN/skills-lint" "$phase0_repo/bin/"
+cat > "$phase0_repo/.agents/skills/demo/SKILL.md" << 'EOF'
+---
+name: demo
+description: Demo skill for Phase 0 gate test.
+scope: base
+---
+
+# Demo
+EOF
+cat > "$phase0_repo/Justfile" << 'EOF'
+lint:
+    echo "✗ FASE 0: define 'lint'" >&2
+    exit 1
+test:
+    echo "✗ FASE 0: define 'test'" >&2
+    exit 1
+EOF
+cat > "$phase0_repo/docs/tasks.md" << 'EOF'
+# Living Task Queue
+- [ ] [TF-a1b2] #P1 Init repo
+EOF
+printf 'base\n' > "$phase0_repo/README.md"
+git -C "$phase0_repo" add .
+expect "gate permite Fase 0 sin código fuente (gitleaks + skills + tasks)" 0 "omit" \
+    run_in "$phase0_repo" env GATE_SKIP_GOV=1 bash bin/gate.sh
+
+mkdir -p "$phase0_repo/src"
+printf 'print("hi")\n' > "$phase0_repo/src/main.py"
+expect "gate bloquea stubs cuando ya existe código fuente" 1 "el stack no está definido" \
+    run_in "$phase0_repo" env GATE_SKIP_GOV=1 bash bin/gate.sh
 
 guard_checked=1
 if [ -n "${REAL_BEFORE:-}" ] &&

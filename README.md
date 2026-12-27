@@ -54,29 +54,31 @@ registra el layout del stack con sus fuentes. Las decisiones duraderas viven en
 
 ## Review y merge
 
-Una tarea, una rama `task/<ID>`. El agente no mergea por su cuenta: deja la tarea
-en `review`; en `lite`/`full` un revisor fresco escribe `docs/reviews/<ID>.md`
+Una tarea, una rama `feat/<id-lower>-<slug>` o `fix/<id-lower>-<slug>` (modelo Trunk-Based con `main` siempre verde). En `lite`/`full` un revisor fresco escribe `docs/reviews/<ID>.md`
 con frontmatter de procedencia (`reviewed_sha`, `reviewer_model`,
 `writer_model`, `reviewer_task`, `verdict`, `blocking`), el builder lo commitea
 literal y `just review <ID>` lo valida. El check exige que `reviewed_sha` sea el
 head revisable, que el modelo del revisor no sea el del writer y que
 `reviewer_task` no firme commits del rango. Un fix de código tras el `APPROVE`
-exige re-review del diff y `reviewed_sha` al nuevo head. El humano marca `done`
-en el board y **autoriza** el merge. El agente puede ejecutarlo con `merge-pr` o
-`CONFIRM=merge just merge` cuando tiene esa autorización; el worker nunca
-mergea. Los worktrees son opcionales y solo para paralelismo real
-(`worktree-new <slug>`).
+exige re-review del diff y `reviewed_sha` al nuevo head.
+
+El merge sigue la política escalonada de `.agents/policy.yml`: Green (`T1`) y
+Yellow-backend con tests auto-mergean con `merge-pr --wait` tras review y CI
+verde; Yellow-UI/sin tests paran en `In Review`; Red (`merge_protected`) exige
+plan explícito y `CONFIRM_PROTECTED=1 CONFIRM=merge just merge`. Los worktrees
+son opcionales y solo para paralelismo real (`git worktree add` o worktrees de
+T3 Code).
 
 `just ship "<msg>" ["<body>"]` publica la rama: commit, push y PR. `just merge`
-se ejecuta como `CONFIRM=merge just merge` con autorización humana: corre el gate
-y llama a `merge-pr` (squash + delete); las rutas protegidas exigen
-`CONFIRM_PROTECTED=1`. Si `merge-pr` no está instalado, falla con el comando
-exacto y no cae a `gh`. `just done` vuelve a `main` y limpia.
+se ejecuta como `CONFIRM=merge just merge` cuando se requiere autorización
+humana: corre el gate y llama a `merge-pr` (squash + delete); las rutas
+protegidas exigen `CONFIRM_PROTECTED=1`. Si `merge-pr` no está instalado, falla
+con el comando exacto y no cae a `gh`. `just done` vuelve a `main` y limpia.
 
 `just install-hooks` instala `pre-commit` (el gate), `post-checkout` (bootstrap
 de worktrees vía `~/.local/bin/worktree-bootstrap`) y `post-merge` (limpieza vía
-`worktree-done`). `worktree-new` es un helper global opcional; si no lo tienes,
-usa `git worktree add`.
+`worktree-done`). Usa `git worktree add` (o `isolation: "worktree"` en T3 Code)
+para crear worktrees paralelos.
 
 ## Gobernanza
 

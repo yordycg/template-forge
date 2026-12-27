@@ -16,13 +16,9 @@ cierran tareas con el trailer `Closes: <ID>`.
 | Chat con agentes | T3 webapp / Pi / OpenCode | T3 threads o un pane por agente |
 | Tareas y grafo | `docs/tasks.md` + `command-center` | `/today`, `/triage` (0 tokens) |
 | Validación local | `agent-tools` | `just check-tasks` (`gov check`), `closeout --finish --task <ID>` |
-| PR y diff | GitHub | `just ship` imprime la URL; revisa y autoriza el merge |
+| PR y diff | GitHub | `just ship` imprime la URL; `merge-pr --wait` o revisión humana según política |
 | Diagramas | Mermaid | Markdown en `docs/`; render en VS Code, Obsidian o GitHub |
 | Decisiones | `docs/decisions/` | ADRs en `docs/decisions/NNNN-<slug>.md` (lite+) |
-
-## Herdr (opcional)
-
-Herdr hospeda panes, agentes y worktrees; no es dueño del estado.
 
 ## T3 Code (opcional)
 
@@ -33,13 +29,12 @@ un adaptador. Usa **New worktree** (`isolation: "worktree"`) cuando varios
 escritores trabajen en paralelo; el default sigue en `local` para trabajo en
 solitario.
 
-El merge no lo inicia el agente: el humano autoriza y el agente puede ejecutar
-`merge-pr` o `CONFIRM=merge just merge`. Si no hay autorización, para en el PR.
+El merge sigue la política escalonada de `.agents/policy.yml`: Green (`T1`) y Yellow-backend con tests auto-mergean con `merge-pr --wait` tras review y CI verde; Yellow-UI/sin tests paran en el PR; Red (`merge_protected`) exige plan explícito y `CONFIRM_PROTECTED=1 CONFIRM=merge just merge`.
 
 ## Ciclo diario
 
 1. `just status` (lee `docs/tasks.md`) o `command-center` (`/today`).
-2. Trabaja en la rama `task/<ID>`; TDD (`just red` → `just commit`); `just gate`.
+2. Trabaja en la rama `feat/<id-lower>-<slug>` o `fix/<id-lower>-<slug>`; TDD (`just red` → `just commit`); `just gate`.
 3. `just finish <ID> "<summary>"`.
 4. En `lite`/`full`: un revisor fresco escribe `docs/reviews/<ID>.md` con el
    frontmatter de procedencia; el builder lo commitea literal y valida con
@@ -49,7 +44,7 @@ El merge no lo inicia el agente: el humano autoriza y el agente puede ejecutar
    RED→GREEN y review; la disclosure se completa con el veredicto real.
 6. Cierra la tarea eliminando su línea con `closeout --finish --task <ID>` y
    registrando `Closes: <ID>` en el commit.
-7. El humano autoriza el merge; `merge-pr`/`CONFIRM=merge just merge`.
+7. Según `.agents/policy.yml`: `merge-pr --wait` para Green/Yellow-backend con tests, o `CONFIRM=merge just merge` (más `CONFIRM_PROTECTED=1` si toca `merge_protected`) para Yellow-UI/Red.
 8. `just done` vuelve a `main` y limpia.
 
 ## Selftest aislado

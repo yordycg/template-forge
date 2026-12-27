@@ -110,8 +110,9 @@ worktree-remove SLUG:
     worktree-remove "$1"
 
 # Publica la rama actual: commit, push y PR. No mergea.
-# Deriva Task: de task/<ID> (o `--task <ID>`) y Lane: de docs/lane.md; si el
-# body no trae esas líneas, las añade al principio sin tocar el resto.
+# Deriva Task: de feat/<id-lower>-<slug> / fix/<id-lower>-<slug> (o `--task <ID>`)
+# y Lane: de docs/lane.md; si el body no trae esas líneas, las añade al principio
+# sin tocar el resto.
 # El body es literal: llega por argumento y se escribe con printf, sin `eval`
 # ni interpolación de la receta (backticks y `$()` no se ejecutan).
 ship MSG *BODY:
@@ -122,7 +123,7 @@ ship MSG *BODY:
     body="$*"
     branch="$(git branch --show-current)"
     if [ -z "$branch" ] || [ "$branch" = "main" ]; then
-        echo "Crea una rama task/<ID> primero." >&2
+        echo "Crea una rama feat/<id-lower>-<slug> o fix/<id-lower>-<slug> primero." >&2
         exit 1
     fi
     bash bin/lane-check.sh --strict
@@ -161,9 +162,9 @@ ship MSG *BODY:
     fi
     gh pr create --base main --head "$branch" --title "$title" --body-file "$pr_body"
 
-# Requiere autorización humana: CONFIRM=merge just merge. Corre el gate y mergea
-# con merge-pr; no hay fallback a `gh`. Rutas protegidas por la política:
-# CONFIRM_PROTECTED=1 CONFIRM=merge just merge.
+# Merge explícito con autorización humana (Yellow-UI/sin tests y Red):
+# CONFIRM=merge just merge (añadir CONFIRM_PROTECTED=1 en rutas protegidas).
+# Para Green y Yellow-backend con tests, usa `merge-pr --wait` directamente.
 merge:
     #!/usr/bin/env bash
     set -euo pipefail
