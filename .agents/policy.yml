@@ -30,3 +30,5 @@ merge_protected:
   - AGENTS.md
   - docs/non-negotiables.md
   - .github/**
+  - bin/**
+  - Justfile
