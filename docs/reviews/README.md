@@ -67,7 +67,7 @@ blocking: none
 | Campo | Valor |
 | :--- | :--- |
 | Base | `<sha>` (`origin/main`) |
-| Rama | `task/<ID>` |
+| Rama | `feat/<id-lower>-<slug>` (o `fix/...`) |
 | Lane | `lite` |
 | Fecha | `YYYY-MM-DD` |
 

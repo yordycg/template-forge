@@ -6,7 +6,7 @@
 #                       [--class T1|T2] [--body-file ARCHIVO] [--body-out ARCHIVO]
 #
 # Precedencia:
-#   Task: --task/TASK, `--task` en el body, rama task/<ID>, línea Task: del body.
+#   Task: --task/TASK, `--task` en el body, rama feat/<id-lower>-<slug> o fix/<id-lower>-<slug>, línea Task: del body.
 #   Lane: --lane/LANE, docs/lane.md, línea Lane: del body.
 #   Class: --class/CLASS, salida de change-class; por defecto T2.
 # Escribe en --body-out el body sin Task:/Lane:/Class: ni el flag --task.
@@ -103,9 +103,17 @@ fi
 # Quita --task siempre para que no llegue al PR.
 clean_body="$(printf '%s\n' "$raw_body" | sed -E 's/(^|[[:space:]])--task(=|[[:space:]]+)[A-Za-z0-9._-]+/\1/g' | sed -E '1s/^[[:space:]]+//')"
 
-case "$branch" in
-    task/*) [ -n "$task" ] || task="${branch#task/}" ;;
-esac
+if [ -z "$task" ]; then
+    rest=""
+    case "$branch" in
+        feat/*) rest="${branch#feat/}" ;;
+        fix/*) rest="${branch#fix/}" ;;
+    esac
+    if [[ "$rest" =~ ^([a-z0-9]+)-([a-z0-9]{4})(-|$) ]]; then
+        prefix="$(printf '%s' "${BASH_REMATCH[1]}" | tr '[:lower:]' '[:upper:]')"
+        task="${prefix}-${BASH_REMATCH[2]}"
+    fi
+fi
 if [ -z "$task" ]; then
     task="$(printf '%s\n' "$clean_body" | sed -n 's/^Task:[[:space:]]*//p' | head -n 1)"
 fi
@@ -127,7 +135,7 @@ fi
 
 case "$task" in
     '')
-        echo "✗ [pr-meta] No pude derivar Task: usa la rama task/<ID>, --task <ID> o Task: en el body." >&2
+        echo "✗ [pr-meta] No pude derivar Task: usa la rama feat/<id-lower>-<slug>, fix/<id-lower>-<slug>, --task <ID> o Task: en el body." >&2
         exit 1
         ;;
     *[!A-Za-z0-9._-]*)

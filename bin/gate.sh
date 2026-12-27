@@ -39,8 +39,17 @@ run_step() {
     return "$rc"
 }
 
+phase0_only=0
 echo "→ [gate] Stack definido (sin stubs de Fase 0)..."
-bash bin/check-stubs.sh
+set +e
+bash bin/check-stubs.sh --allow-phase0
+stubs_rc=$?
+set -e
+if [ "$stubs_rc" -eq 2 ]; then
+    phase0_only=1
+elif [ "$stubs_rc" -ne 0 ]; then
+    exit "$stubs_rc"
+fi
 
 echo "→ [gate] Secretos..."
 if command -v gitleaks >/dev/null 2>&1; then
@@ -53,11 +62,15 @@ fi
 echo "→ [gate] Skills..."
 run_step "skills" bash bin/skills-lint
 
-echo "→ [gate] Lint..."
-run_step "lint" just lint
+if [ "$phase0_only" -eq 0 ]; then
+    echo "→ [gate] Lint..."
+    run_step "lint" just lint
 
-echo "→ [gate] Tests..."
-run_step "test" just test
+    echo "→ [gate] Tests..."
+    run_step "test" just test
+else
+    echo "· [gate] Fase 0: omitiendo lint/test hasta definir el stack."
+fi
 
 echo "→ [gate] Tareas (planning/v1)..."
 if [ "${GATE_SKIP_GOV:-0}" = "1" ]; then

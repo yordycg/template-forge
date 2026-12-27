@@ -9,12 +9,14 @@ scope: base
 ## Preflight
 
 - `git status --short --branch`, `git diff --stat`, and the current base branch.
-- **Class first:** `change-class --explain`. If it says T1, this skill does
-  not apply: integrate directly per `docs/merge-policy.md`. Only T2 opens a PR.
+- **Class first:** `change-class --explain`. Check `.agents/policy.yml` and
+  `AGENTS.md` §6 (tiered merge policy). On `integrate: direct`, T1 integrates
+  directly; T2 opens a PR.
 - **Work mode.** `git rev-parse --absolute-git-dir` vs
   `git rev-parse --path-format=absolute --git-common-dir`: equal means the main
-  checkout, and T2 is not allowed there. Create one with `worktree-new <slug>`
-  (`docs/worktrees.md`). More than one writer → one worktree each.
+  checkout, and T2 is not allowed there. Create a worktree with
+  `git worktree add` (or T3 `isolation: "worktree"`). More than one writer →
+  one worktree each.
 - The repo's checks: `pre-commit run --files ...`, `just`, the CI config, and
   the `merge_checks` declared in `.agents/policy.yml`.
 
@@ -31,16 +33,18 @@ scope: base
 
 ## Flow
 
-1. **Branch**: `<type>/<short-slug>` (`feat`, `fix`, `docs`, `chore`, `refactor`, `ci`).
+1. **Branch**: `feat/<id-lower>-<slug>` or `fix/<id-lower>-<slug>` (Trunk-Based, `main` always green).
 2. **Commits**: English, Conventional Commits, atomic. The body explains *why*.
 3. **Push**: `git push -u origin HEAD`.
 4. **PR**: title in conventional form; body with What / Why / Verification / Rollback /
    Notes. Verification carries the proof and the commands run. If the repo uses
    change classes, add `Class: ...`. Keep it short and factual.
 5. **CI**: wait for it. Fix by adding commits; never force-push a shared branch.
-6. **Merge**: only the human authorizes it. The agent may execute `merge-pr`
-   (or `CONFIRM=merge just merge`, which wraps it) after that authorization.
-   Never merge by hand or with a raw `gh` merge command, never `--no-verify`.
+6. **Merge**: follow `.agents/policy.yml` (tiered policy):
+   - Green (`T1`) and Yellow-backend with tests (after clean review + green CI): run `merge-pr --wait`.
+   - Yellow-UI / without tests: stop in `In Review` for human verification (`CONFIRM=merge just merge`).
+   - Red (`merge_protected`): explicit plan + human approval (`CONFIRM_PROTECTED=1 CONFIRM=merge just merge`).
+   Never merge with raw `gh pr merge`, never `--no-verify`.
 7. **Handoff**: leave the checkout on the base branch and up to date
    (`git switch <base> && git pull --ff-only`). Report the class (if any), branch,
    PR and current checkout.

@@ -288,9 +288,15 @@ add_id() {
 }
 
 branch="$(git symbolic-ref --quiet --short HEAD || true)"
+rest=""
 case "$branch" in
-    task/*) add_id "${branch#task/}" ;;
+    feat/*) rest="${branch#feat/}" ;;
+    fix/*) rest="${branch#fix/}" ;;
 esac
+if [[ "$rest" =~ ^([a-z0-9]+)-([a-z0-9]{4})(-|$) ]]; then
+    prefix="$(printf '%s' "${BASH_REMATCH[1]}" | tr '[:lower:]' '[:upper:]')"
+    add_id "${prefix}-${BASH_REMATCH[2]}"
+fi
 
 if ! changed="$(git diff --name-only "$range" -- docs/reviews)"; then
     echo "✗ [review-check] Rango inválido: $range." >&2

@@ -1,5 +1,5 @@
 ---
-description: Worker de implementación. Ejecuta UNA tarea atómica de docs/tasks.md (planning/v1) en la rama task/<ID>, con TDD estricto, gates y commits convencionales. Deja la tarea en review con un resumen; no verifica ni mergea. Úsalo como agente predeterminado para construir.
+description: Worker de implementación. Ejecuta UNA tarea atómica de docs/tasks.md (planning/v1) en la rama feat/<id-lower>-<slug> o fix/<id-lower>-<slug>, con TDD estricto, gates y commits convencionales. Deja la tarea en review con un resumen; no verifica ni mergea rutas protegidas ni cambios de UI. Úsalo como agente predeterminado para construir.
 mode: primary
 model: opencode-go/deepseek-v4.1-flash
 temperature: 0
@@ -14,7 +14,7 @@ una slice, no diseñar.
 2. Elige una tarea lista de mayor prioridad (WIP=1).
 3. Lee **solo la sección relevante** de `docs/specs.md`; consulta
    `docs/glossary.md` y, si existen, ADRs en `docs/decisions/`.
-4. Trabaja en la rama `task/<ID>`.
+4. Trabaja en la rama `feat/<id-lower>-<slug>` o `fix/<id-lower>-<slug>` (en worktree propio si hay varios escritores).
 5. **TDD estricto**: test que FALLA (RED) → commit `test:` con `just red` →
    mínimo (GREEN) → `just commit "feat: ..."` → refactor opcional.
 6. **Gates**: `just lint`, `just test`, formatear y `just gate`.
@@ -34,7 +34,7 @@ una slice, no diseñar.
 - **No self-verify**: nunca marques `done`. El humano lo hace en el board.
 - **No self-review**: no revisas tu propio diff; el review entra con contexto
   limpio y otro rol.
-- **No merge**: nunca mergees a la base; el humano autoriza y `merge-pr` ejecuta.
+- **No merge**: el worker no mergea por su cuenta en `In Review` (Yellow-UI/sin tests) ni rutas `merge_protected` (Red); el merge sigue la política escalonada de `.agents/policy.yml` vía `merge-pr`.
 - **RED acotado**: `just red` solo commitea tests (o `RED_PATHS`) y exige que la
   suite falle; nunca `src/`, nunca `--no-verify`.
 - **Presupuesto de contexto**: si la tarea no cabe en una sesión (más de ~5

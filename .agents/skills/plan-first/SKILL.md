@@ -26,9 +26,9 @@ Do **not** use it for a one-line fix, a typo, a pure question, or when the user 
 4. Model the work as a DAG: tasks, dependencies and the verification for each. Keep
    tasks small enough to review.
 5. Get the class before building: `change-class --explain`. T1 go in the
-   main checkout and integrate directly; T2 needs a worktree and a PR. See
-   `docs/merge-policy.md` and `docs/worktrees.md`; if more than one agent
-   writes, one worktree per agent.
+   main checkout and integrate directly (or `merge-pr --wait` if `integrate: pr`);
+   T2 needs a worktree and a PR. See `.agents/policy.yml` and `AGENTS.md` §6;
+   if more than one agent writes, one worktree per agent.
 5. Define acceptance criteria and a rollback.
 6. Present the plan and wait for approval. If the repo has `docs/plans/`, write
    `docs/plans/YYYY-MM-DD-<slug>.md` only when the user asks for a file.
@@ -40,7 +40,7 @@ Do **not** use it for a one-line fix, a typo, a pure question, or when the user 
 - Goal in one sentence.
 - Assumptions and unknowns, with how each will be resolved.
 - DAG of tasks: id, depends on, verification.
-- Class: `T1` (main checkout) or `T2` (worktree `agent/<slug>`).
+- Class: `T1` (main checkout) or `T2` (worktree `feat/<id-lower>-<slug>` or `fix/<id-lower>-<slug>`).
 - Files to touch.
 - Acceptance criteria.
 - Rollback.

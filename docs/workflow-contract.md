@@ -22,7 +22,7 @@
 | 2 | Governance y dotfiles | La base de gobernanza vive en este template; `dotfiles` es la plataforma. `agent-governance` está archivado. |
 | 3 | Skills base | Las 12 skills viven aquí y los proyectos podan. Las de dotfiles son repo-local, no globales. |
 | 4 | `meta/` | `docs/_templates/meta/`; opcional y fuera del camino crítico: es negocio, no método. |
-| 5 | "Done" | Rama `task/<ID>` → `just gate` → review → done en el board → **merge autorizado**. El humano autoriza; el agente puede ejecutar `merge-pr` o `CONFIRM=merge just merge`; el worker nunca mergea. |
+| 5 | "Done" | Rama `feat/<id-lower>-<slug>` / `fix/<id-lower>-<slug>` → `just gate` → review → cierre con `closeout --finish` (`Closes: <ID>`) → **merge escalonado** (`.agents/policy.yml`). |
 | 6 | Diseño | Lo escribe el humano primero; el agente grilla y revisa. Modo `fast` solo para proyectos desechables. |
 | 7 | Descomposición | Slices verticales demoables. El prefactoring y la Fase 0 pueden ser horizontales. |
 | 8 | Review | Contexto limpio y dos ejes (spec + estándares), más la revisión humana. El worker no se auto-revisa. |
@@ -70,8 +70,8 @@
   canónicos viven en `.agents/agents/` (`architect`, `worker`, `reviewer`,
   `scout`); en T3 el rol va en el BRIEF y el modelo, sin adaptador específico.
 - `t3.json` deja `defaultThreadEnvMode: "local"` para respetar el camino por
-  defecto del template. Usa **New worktree** cuando Freya delegue varios
-  escritores en paralelo; el estado sigue en `kanvas.json`.
+  defecto del template. Usa **New worktree** cuando el orquestador delegue varios
+  escritores en paralelo; el estado vive en `docs/tasks.md` (`planning/v1`).
 - El merge deja de ser “solo el humano ejecuta”: **el humano autoriza** y el
   agente puede ejecutar `merge-pr` (si está instalado) o
   `CONFIRM=merge just merge`; sin autorización, para en el PR. El worker nunca
@@ -224,6 +224,12 @@
 - **Escalera de documentación:** `tiny → lite → full` pasa a `base → lite → full` (`base` es el default global de `workspace` + `agent-tools`; `template-forge` aporta los overlays `lite` y `full`).
 - **ADRs por archivo:** las decisiones técnicas duraderas viven en `docs/decisions/NNNN-<slug>.md` (índice y plantilla en `docs/decisions/README.md`).
 - **Validación:** `just self-gate` y `bin/lane-check.sh` rechazan `kanvas.json`, `bin/kanvas`, `05-decisions.md` e items `[x]` en `docs/tasks.md`.
+
+## Actualización 2026-12-27 — Política escalonada, ramas Trunk-Based y gate Fase 0
+
+- **Política de merge escalonada:** se alinea con `.agents/policy.yml` (`merge: auto`): Green (`T1`) y Yellow-backend con tests auto-mergean con `merge-pr --wait` tras review y CI verde; Yellow-UI/sin tests paran en `In Review`; Red (`merge_protected`) exige plan explícito y `CONFIRM_PROTECTED=1 CONFIRM=merge just merge`.
+- **Ramas Trunk-Based + Worktrees:** `main` siempre verde (sin `develop`). Las ramas de tarea usan `feat/<id-lower>-<slug>` o `fix/<id-lower>-<slug>` (retirando `task/<ID>` y `agent/<slug>`).
+- **Gate mínimo Fase 0:** `bin/gate.sh` permite pasar `gitleaks` + `skills-lint` + `check-tasks` en repos recién creados sin código fuente antes de definir `lint`/`test`, y bloquea en cuanto exista código real con stubs.
 
 ## Revisión tras el piloto
 
