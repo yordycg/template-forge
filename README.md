@@ -52,6 +52,14 @@ registra el layout del stack con sus fuentes. Las decisiones duraderas viven en
 `docs/decisions/NNNN-<slug>.md`. Las plantillas de los lanes completos viven en
 `docs/_templates/`; el proyecto solo tiene los documentos de su lane.
 
+## Extraer o promover un proyecto desde otro repo
+
+1. Crea el repo desde `template-forge/` (`repo-create` en `nodo1` si aplica) y copia el código extraído respetando el layout del stack.
+2. Declara fronteras, capas y comandos reales en `docs/layout.md` (y sustituye los stubs `lint`/`test`/`dev` del `Justfile`).
+3. Reemplaza los placeholders de `docs/non-negotiables.md` por 3–5 invariantes reales con test/check ejecutable (o `bin/check-arch` / `scripts/check-arch.*`).
+4. Habilita `.github/workflows/gate.yml` y verifica `CI=true just gate` en verde.
+5. Protege rutas críticas de transporte, auth, ejecución y config en `merge_protected` de `.agents/policy.yml`.
+
 ## Review y merge
 
 Una tarea, una rama `feat/<id-lower>-<slug>` o `fix/<id-lower>-<slug>` (modelo Trunk-Based con `main` siempre verde). En `lite`/`full` un revisor fresco escribe `docs/reviews/<ID>.md`
