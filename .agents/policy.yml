@@ -4,7 +4,7 @@ remote: origin
 integrate: direct
 # Los proyectos nacen con `merge: auto` para T1 y T2 si CI y `merge_checks`
 # están verdes y no tocan `merge_protected`. Para volver a confirmación por PR,
-# cambiar a `delegated` o `human`.
+# cambiar a `human`.
 merge: auto
 merge_auto_classes: [T1, T2]
 t1:
@@ -23,8 +23,8 @@ merge_checks:
   - bash bin/lane-check.sh --strict --range origin/main...HEAD
   - just gate
   - bash bin/review-check.sh --range origin/main...HEAD
-# Rutas que nunca se mergean solas: en `delegated` exigen que el humano lo
-# confirme (`--confirm-protected` o `CONFIRM_PROTECTED=1`).
+# Rutas que nunca se mergean solas: exigen autorización humana explícita
+# (`--authorized-by` + `--confirm-protected`, o `CONFIRM_PROTECTED=1`).
 merge_protected:
   - .agents/**
   - AGENTS.md

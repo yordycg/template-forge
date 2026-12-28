@@ -229,15 +229,8 @@ sea el que revisó.
 
 ### Enrutado por clase
 
-`.agents/review-policy.yaml` decide cuánto review paga un diff:
-
-```yaml
-docs-state: none          # docs/estado: gate determinista, sin LLM
-code: pro-1-ronda         # código: una ronda de pro
-protected: pro+humano     # rutas protegidas: pro + humano
-```
-
-`change-class --json` expone `review.class`, `review.route` y
+`change-class --json` decide cuánto review paga un diff (`docs-state: none`,
+`code: pro-1-ronda`, `protected: pro+humano`) y expone `review.class`, `review.route` y
 `review.requires_llm`; `bin/review-check.sh` lo consulta antes de exigir
 `docs/reviews/<ID>.md`. Un cambio de docs/estado no necesita reporte LLM: lo
 validan `just gate`, `lane-check` y los checks de docs. El código y las rutas

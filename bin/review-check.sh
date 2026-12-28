@@ -40,7 +40,7 @@ frontmatter() {
 }
 
 # Enrutado por clase (P1.0): docs/estado no paga LLM. La fuente es
-# `change-class --json`, que lee `.agents/review-policy.yaml` de la base. Sin
+# `change-class --json`, que deriva la ruta de review desde el diff y `.agents/policy.yml`. Sin
 # `change-class` se falla cerrado: el review sigue siendo obligatorio.
 review_optional() {
     local tool="${CHANGE_CLASS:-change-class}"
