@@ -3,6 +3,7 @@ name: token-tools
 description: Use when a command's output or a file search would flood the context (git status/log, ls/tree, test or lint runs, big logs, repeated greps) to cut tokens with rtk and fff before falling back to the raw tool. Do not use for reading source files (rtk read destroys information) or to register rtk as an MCP server.
 scope: base
 ---
+<!-- base-sync: 2026-12-28 (global base: modules/agents/files/skills/token-tools/SKILL.md) -->
 
 # Token tools
 

@@ -3,6 +3,7 @@ name: security-basics
 description: Use when designing or reviewing authentication, authorization, input handling, APIs, uploads, third-party dependencies, PII or agent tools, or when a change has a trust boundary an attacker can cross. Do not use for pure UI or documentation changes, or when there is no external input, credential or data exposure.
 scope: base
 ---
+<!-- base-sync: 2026-12-28 (global base: modules/agents/files/skills/security-basics/SKILL.md) -->
 
 # Security basics
 
@@ -44,6 +45,10 @@ Si no puedes responder la 4 y la 5, no diseñes la feature todavía.
 - Escapa según el contexto de salida (HTML, JSON, shell, SQL, logs).
 - Cuidado con command injection, path traversal, SSRF, deserialización,
   uploads, XML/XXE y redirecciones abiertas.
+- Valida esquemas URI (allowlist), resuelve symlinks dentro del límite del
+  repo/directorio y protege contra CSRF cross-origin/cross-port.
+- En subprocesos y datos estructurados: usa `--` antes de argumentos externos,
+  no filtres secretos por entorno y escapa YAML/frontmatter al serializar.
 - Limita tamaño, rate y profundidad; una entrada válida puede ser un DoS.
 
 ## 4. Dependencias y supply chain
