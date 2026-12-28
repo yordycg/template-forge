@@ -82,9 +82,20 @@ Orden en el tiempo de las llamadas entre componentes.
 
 ---
 
-## 6. Dónde y cómo se almacena la información
+## 6. Almacenamiento, frontera código/runtime y disparadores
 
-[Motor de BD, servicio de storage, estructura de archivos, etc.]
+*(Obligatorio en todos los tamaños — ver política global ADR-0004)*
+
+| Tipo de dato | Qué entra aquí | Almacén elegido | Escritor único |
+| :--- | :--- | :--- | :--- |
+| **Código y definiciones** | Código, esquemas, specs, prompts, configs | Git | Humano / PR |
+| **Estado transaccional vivo** | Colas, capturas, estados, historial operativo | *(ej. SQLite WAL + FTS5 / API / N/A)* | *(proceso dueño)* |
+| **Proyecciones / exports** | Reportes, snapshots, `.md` generados | Derivado (solo lectura) | Regenerable |
+
+- **¿Se usa Git para estado transaccional vivo?** [No / Sí — justificación en 1 línea si aplica].
+- **IDs y contratos:** [IDs opacos inmutables (ej. UUIDv7/ULID), sin índices posicionales ni `max+1` por regex; puertos orientados al dominio sin filtrar rutas Git ni CLIs].
+- **Disparador de migración (*Revisit If*):** [qué señal obligará a cambiar de almacén o separar el repo; ej. "2º actor que escribe", "necesidad de búsqueda > FTS5", "uso concurrente desde móvil"].
+- **Freno automático (*tripwire*):** si en algún punto el flujo sobre `.md`/`.json` requiere `flock`, `pull --rebase` automático, IDs por índice de línea o un segundo archivo de estado paralelo, detener features y abrir ADR de migración antes de seguir.
 
 ---
 
@@ -95,3 +106,4 @@ Orden en el tiempo de las llamadas entre componentes.
 - [ ] Casos de uso cubiertos *(si aplica)*
 - [ ] Diagrama de secuencia hecho *(si aplica)*
 - [ ] Librerías/módulos clave identificados
+- [ ] Frontera código/runtime, escritor único y disparador *Revisit If* definidos (§6)
