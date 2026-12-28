@@ -3,6 +3,7 @@ name: secrets-hygiene
 description: Use when creating, storing, rotating or debugging a secret (API key, token, password, private key or .env) to keep it out of the repo, logs, argv and shell history, or when a leak is suspected. Do not use for non-secret configuration or public identifiers.
 scope: base
 ---
+<!-- base-sync: 2026-12-28 (global base: modules/agents/files/skills/secrets-hygiene/SKILL.md) -->
 
 # Secrets hygiene
 

@@ -248,13 +248,31 @@ test:
     echo "✗ FASE 0: define 'test' en el Justfile (pytest, vitest, go test...)." >&2
     exit 1
 
-# Gate completo pre-commit: lane (aviso) + lint + test + planning/v1.
+# Ejecuta fitness functions de arquitectura del proyecto si existen.
+check-arch:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shopt -s nullglob
+    found=0
+    for candidate in bin/check-arch scripts/check-arch.*; do
+        if [ -f "$candidate" ] && [ -x "$candidate" ]; then
+            echo "→ [check-arch] Ejecutando ${candidate}..."
+            "./$candidate"
+            found=1
+        fi
+    done
+    if [ "$found" -eq 0 ]; then
+        echo "· [check-arch] Sin fitness function ejecutable (bin/check-arch o scripts/check-arch.*); no-op."
+    fi
+
+# Gate completo pre-commit: lane (aviso) + check-arch + lint + test + planning/v1.
 # En el repo plantilla, bin/gate.sh detecta el remoto y usa bin/self-gate.sh.
 # lane-check --warn no bloquea la Fase 0; ship y merge usan el modo estricto.
 gate:
     #!/usr/bin/env bash
     set -euo pipefail
     bash bin/lane-check.sh --warn || true
+    just check-arch
     bash bin/gate.sh
 
 # Gate offline para la caja paude: mismo gate sin gov y sin red.
