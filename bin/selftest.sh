@@ -930,7 +930,7 @@ expect "lane-check falla con un rango inválido" 1 "Rango inválido" \
 phase0_repo="$TMP/phase0-gate"
 new_repo "$phase0_repo"
 mkdir -p "$phase0_repo/bin" "$phase0_repo/docs" "$phase0_repo/.agents/skills/demo"
-cp "$BIN/gate.sh" "$BIN/check-stubs.sh" "$BIN/secret-scan.sh" "$BIN/skills-lint" "$phase0_repo/bin/"
+cp "$BIN/gate.sh" "$BIN/check-stubs.sh" "$BIN/check-todos.sh" "$BIN/secret-scan.sh" "$BIN/skills-lint" "$phase0_repo/bin/"
 cat > "$phase0_repo/.agents/skills/demo/SKILL.md" << 'EOF'
 ---
 name: demo
@@ -961,6 +961,39 @@ mkdir -p "$phase0_repo/src"
 printf 'print("hi")\n' > "$phase0_repo/src/main.py"
 expect "gate bloquea stubs cuando ya existe código fuente" 1 "el stack no está definido" \
     run_in "$phase0_repo" env GATE_SKIP_GOV=1 bash bin/gate.sh
+
+# --- check-todos.sh (solo líneas añadidas en staging) ---
+
+todos_repo="$TMP/todos-check"
+new_repo "$todos_repo"
+mkdir -p "$todos_repo/src" "$todos_repo/docs" "$todos_repo/bin"
+printf 'print("legacy TODO: ya commiteado")\n' > "$todos_repo/src/legacy.py"
+baseline "$todos_repo"
+
+printf 'print("ok")\n' > "$todos_repo/src/app.py"
+git -C "$todos_repo" add src/app.py
+expect "check-todos pasa sin marcadores nuevos (aunque haya TODO previo)" 0 "Sin marcadores" \
+    run_in "$todos_repo" bash "$BIN/check-todos.sh"
+
+printf '# TODO: resolver\n' >> "$todos_repo/src/app.py"
+git -C "$todos_repo" add src/app.py
+expect "check-todos falla con TODO añadido en código staged" 1 "src/app.py" \
+    run_in "$todos_repo" bash "$BIN/check-todos.sh"
+
+printf 'x = 1 # FIXME: arreglar\n' > "$todos_repo/src/app.py"
+git -C "$todos_repo" add src/app.py
+expect "check-todos falla con FIXME añadido en código staged" 1 "src/app.py" \
+    run_in "$todos_repo" bash "$BIN/check-todos.sh"
+
+git -C "$todos_repo" reset -q HEAD src/app.py
+rm -f "$todos_repo/src/app.py"
+printf '# Notas\n\n- TODO: pendiente en doc\n' > "$todos_repo/README.md"
+printf '# Spec\n\n- FIXME: pendiente en docs\n' > "$todos_repo/docs/notes.md"
+mkdir -p "$todos_repo/sub"
+printf '# Sub\n\n- TODO: en subcarpeta\n' > "$todos_repo/sub/guide.md"
+git -C "$todos_repo" add README.md docs/notes.md sub/guide.md
+expect "check-todos ignora *.md y docs/**" 0 "-" \
+    run_in "$todos_repo" bash "$BIN/check-todos.sh"
 
 guard_checked=1
 if [ -n "${REAL_BEFORE:-}" ] &&
