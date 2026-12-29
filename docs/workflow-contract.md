@@ -146,7 +146,7 @@
 - **Aprobación:** el agente propone con `just propose` (pocas tareas) o
   `just batch` (>3); aprobar, revisar y marcar `done` siguen siendo del humano
   en el board.
-- **Docs:** `AGENTS.md`, `.agents/rules.md`, `docs/harness.md` y
+- **Docs:** `AGENTS.md`, `docs/harness.md` y
   `.agents/agents/architect.md` documentan el flujo y el cheatsheet.
 
 ## Actualización 2026-12-05 — P0.6: procedencia del review y re-review
