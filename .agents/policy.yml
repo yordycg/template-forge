@@ -25,10 +25,13 @@ merge_checks:
   - bash bin/review-check.sh --range origin/main...HEAD
 # Rutas que nunca se mergean solas: exigen autorización humana explícita
 # (`--authorized-by` + `--confirm-protected`, o `CONFIRM_PROTECTED=1`).
+# Nota: `merge-pr` distingue `merge_protected`, CI y review; para exigir
+# revisión humana en PRs de UI o sin tests, cambia `merge: human` en el repo.
 merge_protected:
   - .agents/**
   - AGENTS.md
   - docs/non-negotiables.md
+  - docs/workflow-contract.md
   - .github/**
   - bin/**
   - Justfile

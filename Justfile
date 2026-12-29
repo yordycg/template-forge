@@ -47,7 +47,7 @@ check-tasks:
         echo "✓ docs/tasks.md OK"
     fi
 
-# Cierra una tarea con closeout --finish (o imprime los pasos si falta).
+# Prepara la tarea para review e imprime los pasos de cierre (planning/v1).
 finish ID MSG="":
     #!/usr/bin/env bash
     set -euo pipefail
@@ -76,8 +76,14 @@ lane TARGET *ARGS:
 promote TARGET *ARGS:
     bash bin/lane.sh promote "{{TARGET}}" {{ARGS}}
 
+# Commitea solo los cambios ya preparados (git add).
 commit MSG:
-    git add -A
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if git diff --cached --quiet; then
+        echo "✗ No hay cambios en staging. Ejecuta 'git add <archivos>' primero." >&2
+        exit 1
+    fi
     git commit -m "{{MSG}}"
 
 # Commitea el RED de TDD: solo tests (o RED_PATHS) y la suite debe fallar.
