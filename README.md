@@ -90,9 +90,9 @@ para crear worktrees paralelos.
 
 ## Gobernanza
 
-La base vive en `.agents/skills` (12 skills: 7 base + 5 de método). El proyecto
-puede podar o añadir; `AGENTS.md` es la ley local. `just governance-diff`
-compara contra `yordycg/template-forge@v0.1.0` sin aplicar cambios.
+La base vive en `.agents/skills` (11 skills). El proyecto puede podar o
+añadir; `AGENTS.md` es la ley local. Actualizaciones desde el template vía
+`uvx copier update` (estado en `.copier-answers.yml`).
 
 ## Tests
 
