@@ -7,9 +7,9 @@ _exclude:
   - docs/handoff
   - docs/retro
   - docs/diagrams
-  - bin/governance-diff
   - bin/self-gate.sh
   - bin/selftest.sh
+  - .github/workflows/template-gate.yml
   - .github/workflows/reusable-gate.yml
 
 _skip_if_exists:

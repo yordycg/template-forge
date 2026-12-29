@@ -1,0 +1,17 @@
+name: gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-{% raw %}${{ github.ref }}{% endraw %}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    uses: yordycg/template-forge/.github/workflows/reusable-gate.yml@{{ _copier_answers._commit }}

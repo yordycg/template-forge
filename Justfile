@@ -229,10 +229,6 @@ install-hooks:
     chmod +x "$hooks_dir/pre-commit" "$hooks_dir/post-checkout" "$hooks_dir/post-merge"
     echo "✓ Hooks pre-commit, post-checkout y post-merge instalados en ${hooks_dir}."
 
-# Compara la gobernanza del proyecto con el template base (no aplica cambios).
-governance-diff:
-    bash bin/governance-diff
-
 # Valida frontmatter, scope y referencias de las skills.
 skills-lint:
     bash bin/skills-lint
