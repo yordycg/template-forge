@@ -62,6 +62,9 @@ fi
 echo "→ [gate] Skills..."
 run_step "skills" bash bin/skills-lint
 
+echo "→ [gate] Marcadores pendientes..."
+run_step "todos" bash bin/check-todos.sh
+
 if [ "$phase0_only" -eq 0 ]; then
     echo "→ [gate] Lint..."
     run_step "lint" just lint
