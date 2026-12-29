@@ -1,0 +1,40 @@
+_templates_suffix: .jinja
+
+_exclude:
+  - .git
+  - .template
+  - copier.yml
+  - docs/handoff
+  - docs/retro
+  - docs/diagrams
+  - bin/governance-diff
+  - bin/self-gate.sh
+  - bin/selftest.sh
+  - .github/workflows/reusable-gate.yml
+
+_skip_if_exists:
+  - docs/specs.md
+  - docs/tasks.md
+  - docs/lane.md
+  - docs/layout.md
+  - docs/glossary.md
+  - docs/non-negotiables.md
+  - docs/decisions/**
+  - docs/reviews/**
+  - README.md
+  - src/**
+  - tests/**
+
+project_name:
+  type: str
+  help: Project name (directory / repo slug)
+  default: my-project
+
+lane:
+  type: str
+  help: Documentation lane (base -> lite -> full)
+  choices:
+    - base
+    - lite
+    - full
+  default: base
