@@ -21,6 +21,14 @@ build/
 coverage/
 *.log
 
+# SQLite (WAL genera -wal y -shm junto a la DB)
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
 # Editores y Entornos Locales de IA
 .idea/
 .vscode/
