@@ -27,7 +27,12 @@ limpio; no implementas, no editas archivos, no tocas `docs/tasks.md` y no mergea
    exista un commit `test:` (RED) anterior al `feat:`/`fix:` (GREEN) y que el
    test fallaba; si falta o el RED ya pasaba, es blocker. Si el diff toca auth,
    datos, entradas, dependencias o tools, aplica `security-basics`; si toca un
-   secreto, `secrets-hygiene`.
+   secreto, `secrets-hygiene`. Si el diff toca almacenamiento, estado runtime o
+   contratos de dominio, verifica ADR-0004 y marca como *blocker*: estado
+   transaccional vivo en Git, escritor único no declarado o fuente de verdad
+   duplicada (*split-brain*), puertos permeables (rutas Git, CLIs o índices de
+   línea en contratos), IDs por índice/`max+1`/hash truncado, y SQLite/WAL sin
+   ignorar (`data/`, `*.db*`, `*.sqlite*`).
 3. **Proof**: reproduce el fallo, verifica el arreglo y la misma reproducción.
    Comprueba la app y la evidencia del PR (salidas, tests, capturas). Falta de
    evidencia = blocker.
