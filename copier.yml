@@ -14,7 +14,6 @@ _exclude:
 
 _skip_if_exists:
   - docs/specs.md
-  - docs/tasks.md
   - docs/lane.md
   - docs/layout.md
   - docs/glossary.md

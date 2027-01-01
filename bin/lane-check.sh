@@ -6,7 +6,7 @@
 #
 # --warn nunca bloquea (se usa en `just gate` durante la Fase 0); --strict es el
 # modo por defecto y devuelve 1 ante cualquier hallazgo (`just ship`, `just merge`
-# y merge_checks). Base exige docs/tasks.md (sin [x]) y README.md.
+# y merge_checks). Base exige README.md.
 #
 # --range valida los autores y committers de los commits nuevos. Sin --range se
 # usa origin/main (o main/master) contra HEAD; si la rama está en la base, se
@@ -182,7 +182,7 @@ if [ -n "$range" ] && parse_range "$range"; then
 fi
 
 if [ "$lane" = "base" ] && [ ! -f .template ]; then
-    for file in docs/tasks.md README.md; do
+    for file in README.md; do
         check_doc "$file"
     done
 fi
@@ -206,12 +206,8 @@ if [ "$lane" = "full" ]; then
     done
 fi
 
-if [ -f docs/tasks.md ] && grep -Eq '^[[:space:]]*[-*][[:space:]]+\[[xX]\]' docs/tasks.md; then
-    add_problem "docs/tasks.md: contiene items [x] prohibidos por planning/v1; elimínalos al cerrar con 'closeout --finish --task <ID>'."
-fi
-
 if [ "${#problems[@]}" -eq 0 ]; then
-    echo "✓ [lane-check] lane $lane: docs y planning/v1 OK."
+    echo "✓ [lane-check] lane $lane: docs OK."
     exit 0
 fi
 

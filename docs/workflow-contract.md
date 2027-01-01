@@ -22,7 +22,7 @@
 | 2 | Governance y dotfiles | La base de gobernanza vive en este template; `dotfiles` es la plataforma. `agent-governance` está archivado. |
 | 3 | Skills base | Las 12 skills viven aquí y los proyectos podan. Las de dotfiles son repo-local, no globales. |
 | 4 | `meta/` | `docs/_templates/meta/`; opcional y fuera del camino crítico: es negocio, no método. |
-| 5 | "Done" | Rama `feat/<id-lower>-<slug>` / `fix/<id-lower>-<slug>` → `just gate` → review → cierre con `closeout --finish` (`Closes: <ID>`) → **merge escalonado** (`.agents/policy.yml`). |
+| 5 | "Done" | Rama `feat/<id-lower>-<slug>` / `fix/<id-lower>-<slug>` → `just gate` → review → PR con `Closes: <ID>` y cierre en Linear → **merge escalonado** (`.agents/policy.yml`). |
 | 6 | Diseño | Lo escribe el humano primero; el agente grilla y revisa. Modo `fast` solo para proyectos desechables. |
 | 7 | Descomposición | Slices verticales demoables. El prefactoring y la Fase 0 pueden ser horizontales. |
 | 8 | Review | Contexto limpio y dos ejes (spec + estándares), más la revisión humana. El worker no se auto-revisa. |
@@ -71,7 +71,7 @@
   `scout`); en T3 el rol va en el BRIEF y el modelo, sin adaptador específico.
 - `t3.json` deja `defaultThreadEnvMode: "local"` para respetar el camino por
   defecto del template. Usa **New worktree** cuando el orquestador delegue varios
-  escritores en paralelo; el estado vive en `docs/tasks.md` (`planning/v1`).
+  escritores en paralelo; la cola viva de tareas vive en el tracker externo (**Linear**).
 - El merge deja de ser “solo el humano ejecuta”: **el humano autoriza** y el
   agente puede ejecutar `merge-pr` (si está instalado) o
   `CONFIRM=merge just merge`; sin autorización, para en el PR. El worker nunca
@@ -216,13 +216,19 @@
 - **Tests:** `bin/selftest.sh` cubre docs sin reporte, código con reporte
   obligatorio, ausencia de `change-class` y `TITLE=` en `ship`.
 
-## Actualización 2026-12-26 — Fase 4 (`command-center-v3`): `planning/v1` y escalera `base → lite → full`
+## Actualización 2027-01-01 — Reset 2027: retiro de `docs/tasks.md`, `gov` y `closeout`
+
+- **Cola viva única en Linear:** se retiran `docs/tasks.md` y las dependencias de `gov`/`closeout`/`command-center`/`daily-index` de scripts, `Justfile` y docs.
+- **Escalera de documentación:** `base → lite → full` se mantiene; `base` exige `README.md`, `AGENTS.md` y `.agents/policy.yml`.
+- **Gate Fase 0:** `bin/gate.sh` corre `gitleaks` + `skills-lint` + `check-todos` sin paso de cola Markdown.
+- **`bin/self-gate.sh`:** rechaza `docs/tasks.md` como artefacto legacy junto a `kanvas.json`, `bin/kanvas` y `05-decisions.md`.
+
+## Actualización 2026-12-26 — Fase 4 (`command-center-v3`): `planning/v1` y escalera `base → lite → full` (superseded)
 
 - **Retiro de Kanvas y `05-decisions.md`:** se eliminan `kanvas.json`, `bin/kanvas` y `docs/_templates/05-decisions.md`.
-- **Cola viva `planning/v1`:** `docs/tasks.md` pasa a ser la única fuente de verdad de tareas abiertas (sin items `[x]`; cierre con `closeout --finish --task <ID>` y trailer `Closes: <ID>`).
+- **Cola viva `planning/v1` (retirada en Reset 2027):** `docs/tasks.md` fue temporalmente la fuente de tareas abiertas.
 - **Escalera de documentación:** `tiny → lite → full` pasa a `base → lite → full` (`base` es el default global de `workspace` + `agent-tools`; `template-forge` aporta los overlays `lite` y `full`).
 - **ADRs por archivo:** las decisiones técnicas duraderas viven en `docs/decisions/NNNN-<slug>.md` (índice y plantilla en `docs/decisions/README.md`).
-- **Validación:** `just self-gate` y `bin/lane-check.sh` rechazan `kanvas.json`, `bin/kanvas`, `05-decisions.md` e items `[x]` en `docs/tasks.md`.
 
 ## Actualización 2026-12-27 — Política escalonada, ramas Trunk-Based y gate Fase 0
 

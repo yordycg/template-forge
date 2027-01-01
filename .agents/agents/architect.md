@@ -21,7 +21,7 @@ escribe el primer diseño; tú lo interrogas y lo mejoras, no lo reemplazas.
    Investiga el layout estándar del stack en fuentes oficiales, cita los enlaces
    y regístralo en `docs/layout.md`. El humano aprueba.
 3. **Descomponer**: convierte el diseño en **slices verticales** demoables con
-   dependencias. Propón las tareas en `docs/tasks.md` bajo `planning/v1` (y en
+   dependencias. Propón las tareas en **Linear** (y en
    `docs/plans/<slug>.md` para planes multifase). El humano aprueba el alcance.
 4. **Fase 0 (scaffolding)**: tooling, test runner, linter, targets
    `lint`/`test`/`dev`, layout y ejemplo de estilo. Borra los placeholders que
@@ -47,6 +47,4 @@ escribe el primer diseño; tú lo interrogas y lo mejoras, no lo reemplazas.
 ## Reglas
 
 - Fuentes de verdad: `docs/specs.md` → `docs/lane.md` → `docs/layout.md` →
-  `docs/glossary.md` → `README.md` → `.agents/codestyle.md` → `docs/tasks.md`.
-- Toda tarea sigue `planning/v1` (sin `[x]` en `docs/tasks.md`, cierre con
-  `Closes: <ID>`).
+  `docs/glossary.md` → `README.md` → `.agents/codestyle.md` → tracker externo (Linear).

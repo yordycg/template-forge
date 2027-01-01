@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # gate.sh — Gate pre-commit del flujo forge.
-# Verifica: stack definido + secretos + skills + lint + tests + planning/v1.
+# Verifica: stack definido + secretos + skills + lint + tests.
 #
 # Salida acotada a propósito: un agente que lee 3.000 líneas de log quema
 # contexto y pierde la línea del error. Se imprime 1 línea por paso en verde y
@@ -73,15 +73,6 @@ if [ "$phase0_only" -eq 0 ]; then
     run_step "test" just test
 else
     echo "· [gate] Fase 0: omitiendo lint/test hasta definir el stack."
-fi
-
-echo "→ [gate] Tareas (planning/v1)..."
-if [ "${GATE_SKIP_GOV:-0}" = "1" ]; then
-    echo "· [gate] gov omitido (gate-box offline)"
-elif command -v gov >/dev/null 2>&1; then
-    run_step "gov" gov check
-elif [ -f docs/tasks.md ]; then
-    run_step "tasks-md" bash -c '! grep -Eq "^[[:space:]]*[-*][[:space:]]+\[[xX]\]" docs/tasks.md'
 fi
 
 echo "✓ [gate] OK: listo para commit."

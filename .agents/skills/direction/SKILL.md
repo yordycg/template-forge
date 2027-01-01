@@ -8,7 +8,7 @@ scope: project
 
 ## Proceso
 
-1. Lee `docs/specs.md` (criterios de aceptación), `docs/tasks.md` y el diff actual
+1. Lee `docs/specs.md` (criterios de aceptación), la tarea activa en Linear y el diff actual
    (`git diff <base>...HEAD` o `git status`).
 2. Para cada criterio: `cumplido`, `parcial`, `falta` o `fuera de alcance`.
 3. Detecta scope creep: comportamiento implementado que la spec no pide.

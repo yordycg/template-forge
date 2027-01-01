@@ -7,8 +7,8 @@
 > **Método:** las decisiones del workflow están en
 > [`docs/workflow-contract.md`](./docs/workflow-contract.md).
 >
-> **Estado (`planning/v1`):** la cola viva de tareas abiertas vive en
-> [`docs/tasks.md`](./docs/tasks.md).
+> **Estado:** la cola viva de tareas abiertas vive en el tracker externo
+> (**Linear**).
 
 ## Características
 
@@ -19,7 +19,6 @@
 
 - `just`, `python3` y `git`.
 - `gitleaks` para el gate de secretos.
-- `gov` y `closeout` (`agent-tools`) opcionales en local para validar/cerrar tareas `planning/v1`.
 - `gh` opcional, para `just ship` (push y PR).
 - `merge-pr` para `just merge` (el gate y las rutas protegidas salen de
   `.agents/policy.yml`); sin él, `just merge` falla y no cae a `gh pr merge`.
@@ -27,8 +26,7 @@
 ## Instalación
 
 ```bash
-just setup        # prepara el entorno, hooks y docs/tasks.md
-just check-tasks  # valida docs/tasks.md bajo planning/v1
+just setup        # prepara el entorno y hooks
 ```
 
 ## Uso
@@ -39,9 +37,8 @@ just check-tasks  # valida docs/tasks.md bajo planning/v1
 
 ## Estado y tareas
 
-El estado vive en `docs/tasks.md` (`planning/v1`, sin items `[x]`). El historial
-vive en Git y PRs (`Closes: <ID>`). Usa `just status`, `just check-tasks` y
-`closeout --finish --task <ID>`.
+Las tareas abiertas viven en el tracker externo (**Linear**). El historial de
+cambios vive en Git y PRs (`Closes: <ID>`).
 
 Composición de harness y vistas: [`docs/harness.md`](./docs/harness.md).
 

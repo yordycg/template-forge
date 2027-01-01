@@ -7,10 +7,9 @@ y sin placeholders.
 
 | Lane | Docs del lane | Plantillas que se copian de aquí |
 | :--- | :--- | :--- |
-| **base** | `docs/tasks.md`, `README.md` | ninguno |
+| **base** | `README.md` | ninguno |
 | **lite** | + `specs.md`, `non-negotiables.md`, `layout.md`, `glossary.md`, `docs/decisions/` | `docs/decisions/README.md`; `layout.md` y `glossary.md` se escriben en `docs/` |
 | **full** | + `01-discovery.md` … `04-pseudocode.md`, `06-testing.md`, `docs/handoff/`, `meta/00`, `meta/07` | `01-discovery.md` … `04-pseudocode.md`, `06-testing.md`, `meta/00`, `meta/07` |
 
-`lite`/`full` no admiten placeholders y ningún lane admite items `[x]` en
-`docs/tasks.md`. Al cerrar el diseño, retira a mano lo que no aplique:
-`just lane` nunca borra.
+`lite`/`full` no admiten placeholders. Al cerrar el diseño, retira a mano lo
+que no aplique: `just lane` nunca borra.
