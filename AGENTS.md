@@ -8,7 +8,7 @@
 ## Fuentes de verdad
 
 1. `docs/specs.md` — comportamiento, contratos, casos borde y aceptación.
-2. `docs/tasks.md` — única cola viva de tareas abiertas (`planning/v1`, sin `[x]`).
+2. Tracker externo (**Linear**) — única cola viva de tareas abiertas.
 3. `docs/lane.md` — lane (`base`, `lite`, `full`), `docs/layout.md` y `docs/glossary.md`.
 4. `.agents/codestyle.md` y `docs/non-negotiables.md` (3–5 reglas con test verificable; el builder actualiza `Estado` al cubrirlas).
 5. `docs/workflow-contract.md` y `.agents/policy.yml` — decisiones, merge y rutas protegidas.
@@ -21,7 +21,7 @@ No asumas nada fuera de `docs/specs.md`: pregunta o registra un ADR en
 | Rol | Responsabilidad | Límite duro |
 | --- | --- | --- |
 | Humano | Primer diseño, alcance, `lane`, perfil (`solo`/`team`) | Aprueba y autoriza merges humanos/protegidos |
-| `architect` | `/grill`, `docs/layout.md`, slices en `docs/tasks.md`, Fase 0 | No authora el diseño inicial ni el grueso del código |
+| `architect` | `/grill`, `docs/layout.md`, slices en Linear, Fase 0 | No authora el diseño inicial ni el grueso del código |
 | `worker` | Una slice a la vez (WIP=1), TDD, gates y PR | No se auto-aprueba, no se revisa, no mergea rutas protegidas |
 | `reviewer` | Solo lectura, contexto limpio, `## Spec` + `## Estándares` | No edita, no delega revisión, `reviewer_model != writer_model` |
 
@@ -58,9 +58,9 @@ En `T3 Code` el rol va en el BRIEF y el modelo (`t3.json` por defecto usa
    `APPROVE` invalida el review y exige re-review con nuevo `reviewed_sha`.
    Máximo 3 rondas (5 en seguridad/datos/non-negotiables). Detalle en
    `docs/workflow-contract.md` y `.agents/agents/reviewer.md`.
-4. **Cierre y PR:** elimina la tarea con `closeout --finish --task <ID>`
-   (trailer `Closes: <ID>`) y publica con `just ship "<msg>" ["<body>"]`
-   (acepta `TITLE="..."`; el body es literal).
+4. **Cierre y PR:** publica con `just ship "<msg>" ["<body>"]`
+   (acepta `TITLE="..."`; el body es literal), añade `Closes: <ID>` cuando
+   aplique y cierra la tarea en Linear.
 5. **Merge único (`merge-pr`):** la fuente de verdad es `.agents/policy.yml`.
    - `T1` (`docs/**`, `README.md`) y `T2` fuera de `merge_protected`: con
      `merge: auto`, `merge-pr --wait` tras CI y review verde.
@@ -79,7 +79,7 @@ Usa `just ship`, `just gh <args>`, `just worktree-remove <slug>` y `just merge`
 ## Lanes, MCP y `paude`
 
 - **Lanes:** `just lane <lane>` y `just promote <lane>` (`base → lite → full`;
-  bajar exige `--force`). `bin/lane-check.sh` bloquea placeholders y `[x]` en
+  bajar exige `--force`). `bin/lane-check.sh` bloquea placeholders en
   `just ship`/`merge_checks`.
 - **Perfil:** `solo` (`integrate: direct`) por defecto; `team` (`integrate: pr`)
   al colaborar. Código es `T2` y va por PR.

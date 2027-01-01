@@ -11,7 +11,7 @@ lane: base
 
 | Lane | Cuándo | Docs reales (además de este archivo) |
 | :--- | :--- | :--- |
-| **base** | Default de todo repo (gobernanza global `workspace` + `agent-tools`) | `docs/tasks.md` (`planning/v1`), `README.md`, `AGENTS.md`, `.agents/policy.yml`; opcionales `docs/plans/`, `docs/decisions/`, `docs/archive/` |
+| **base** | Default de todo repo (gobernanza global `workspace` + `agent-tools`) | `README.md`, `AGENTS.md`, `.agents/policy.yml`; opcionales `docs/plans/`, `docs/decisions/`, `docs/archive/` |
 | **lite** | Overlay forge: 1–3 semanas, persistencia, 1–3 usuarios | + `docs/specs.md`, `docs/non-negotiables.md`, `docs/layout.md`, `docs/glossary.md`, `docs/decisions/`, `docs/reviews/<ID>.md` |
 | **full** | Overlay forge: usuarios reales, auth, dinero, datos sensibles, equipo, >1 mes | + `docs/01-discovery.md` … `docs/04-pseudocode.md`, `docs/06-testing.md`, `docs/handoff/`, `docs/meta/00-proposal-scope.md`, `docs/meta/07-delivery-handover.md`, CI/seguridad estricta |
 
@@ -57,7 +57,7 @@ Al promover:
 3. `bash bin/lane-check.sh --lane <lane>` en verde; los commits del rango no
    pueden llevar un autor ni committer `@*.invalid`.
 4. Actualiza `docs/non-negotiables.md`: cada regla con su test y su `Estado`.
-5. Corre `just gate` y revisa `docs/tasks.md`.
+5. Corre `just gate`.
 
 Bajar de lane sin `--force` falla. `just lane` nunca borra documentos.
 

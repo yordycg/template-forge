@@ -202,7 +202,7 @@ EOF
             ;;
         base)
             cat <<'EOF'
-- [ ] docs/tasks.md sigue planning/v1 (sin [x]), README y AGENTS.md describen el alcance real.
+- [ ] README y AGENTS.md describen el alcance real (las tareas viven en Linear).
 - [ ] Si el proyecto crece, promociona a lite o full antes de ampliar scope.
 EOF
             ;;

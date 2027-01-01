@@ -1,5 +1,5 @@
 ---
-description: Worker de implementación. Ejecuta UNA tarea atómica de docs/tasks.md (planning/v1) en la rama feat/<id-lower>-<slug> o fix/<id-lower>-<slug>, con TDD estricto, gates y commits convencionales. Deja la tarea en review con un resumen; no verifica ni mergea rutas protegidas ni cambios de UI. Úsalo como agente predeterminado para construir.
+description: Worker de implementación. Ejecuta UNA tarea atómica del tracker (Linear) en la rama feat/<id-lower>-<slug> o fix/<id-lower>-<slug>, con TDD estricto, gates y commits convencionales. Deja la tarea en review con un resumen; no verifica ni mergea rutas protegidas ni cambios de UI. Úsalo como agente predeterminado para construir.
 mode: primary
 model: opencode-go/deepseek-v4.1-flash
 temperature: 0
@@ -10,7 +10,7 @@ una slice, no diseñar.
 
 ## Sesión típica
 
-1. `just status` → lee `docs/tasks.md` (`planning/v1`).
+1. Lee la tarea asignada en el tracker externo (**Linear**).
 2. Elige una tarea lista de mayor prioridad (WIP=1).
 3. Lee **solo la sección relevante** de `docs/specs.md`; consulta
    `docs/glossary.md` y, si existen, ADRs en `docs/decisions/`.
@@ -19,9 +19,9 @@ una slice, no diseñar.
    mínimo (GREEN) → `just commit "feat: ..."` → refactor opcional.
 6. **Gates**: `just lint`, `just test`, formatear y `just gate`.
 7. `just finish <ID> "<resumen>"` → prepara la evidencia de proof (reproduce el
-   fallo → arregla → misma reproducción) y el cierre con `closeout --finish`.
+   fallo → arregla → misma reproducción) y los pasos de cierre en Linear.
 8. Commits convencionales en la rama: el `test:` RED antes del `feat:`/`fix:`
-   GREEN; nunca dejes `[x]` en `docs/tasks.md` (cierra con `Closes: <ID>`). En
+   GREEN; añade `Closes: <ID>` cuando corresponda. En
    `lite`/`full`, tras el review commitea `docs/reviews/<ID>.md` literal y valida
    con `just review <ID>`. Si aparece un fix después del `APPROVE`, el revisor
    actualiza `reviewed_sha` y el builder commitea el reporte actualizado; no
@@ -40,7 +40,7 @@ una slice, no diseñar.
 - **Presupuesto de contexto**: si la tarea no cabe en una sesión (más de ~5
   criterios de aceptación o más de ~5 archivos), para y propón partirla. Limpia
   el contexto entre tareas.
-- **`planning/v1`**: no dejes items `[x]` en `docs/tasks.md`; cierra con `closeout --finish --task <ID>` y trailer `Closes: <ID>`.
+- **Cola viva única**: no crees `docs/tasks.md`; cierra tareas en **Linear** y referencia `Closes: <ID>` en commit/PR.
 - Sin `TODO`/`FIXME`, sin código incompleto, sin secretos hardcodeados.
 - Código autodocumentado en inglés, según `.agents/codestyle.md`.
 - Prohibido expandir el scope: solo lo que pide la tarea.

@@ -3,9 +3,9 @@
 #
 # El template no tiene stack propio: sus `lint`/`test` son stubs de Fase 0 a
 # propósito. Este gate comprueba lo que sí puede comprobarse aquí: sintaxis de
-# los scripts, sintaxis de Python e integridad del grafo de tareas.
+# los scripts, skills, secretos y autotest del tooling.
 #
-# Los proyectos usan `bin/gate.sh` (lint + test + tasks check).
+# Los proyectos usan `bin/gate.sh` (lint + test).
 set -euo pipefail
 
 rc=0
@@ -34,20 +34,12 @@ else
     rc=1
 fi
 
-echo "→ [self-gate] Tareas (planning/v1)..."
-if [ -e kanvas.json ] || [ -e bin/kanvas ] || [ -e docs/_templates/05-decisions.md ]; then
-    echo "✗ [self-gate] Artefactos legacy presentes (kanvas.json / bin/kanvas / 05-decisions.md)" >&2
+echo "→ [self-gate] Artefactos legacy..."
+if [ -e kanvas.json ] || [ -e bin/kanvas ] || [ -e docs/_templates/05-decisions.md ] || [ -e docs/tasks.md ]; then
+    echo "✗ [self-gate] Artefactos legacy presentes (kanvas.json / bin/kanvas / 05-decisions.md / docs/tasks.md)" >&2
     rc=1
-elif [ ! -f docs/tasks.md ]; then
-    echo "✗ [self-gate] Falta docs/tasks.md (planning/v1)" >&2
-    rc=1
-elif grep -Eq '^[[:space:]]*[-*][[:space:]]+\[[xX]\]' docs/tasks.md; then
-    echo "✗ [self-gate] docs/tasks.md contiene items [x] prohibidos por planning/v1" >&2
-    rc=1
-elif command -v gov >/dev/null 2>&1 && [ "${GATE_SKIP_GOV:-0}" != "1" ]; then
-    gov check || rc=1
 else
-    echo "✓ docs/tasks.md OK"
+    echo "✓ sin artefactos legacy"
 fi
 
 echo "→ [self-gate] Autotest del tooling (gates, review, lane, PR)..."

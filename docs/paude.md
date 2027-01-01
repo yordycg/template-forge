@@ -13,7 +13,7 @@ de ejecución pero no el método:
 - **Mensajero y merge en el host:** el agente no empuja ni mergea. El timer
   cosecha `agent/*`, abre el PR con un PAT dedicado y `merge-pr` decide. T1
   puede auto-mergear; T2 y rutas protegidas paran en el PR.
-- **Gate offline:** usa `just gate-box` (mismo gate sin `gov` y sin red).
+- **Gate offline:** usa `just gate-box` (mismo gate sin red).
   `just gate` sigue siendo el gate completo del host.
 - **Secretos:** `gitleaks` en `pre-commit` es ayuda local; la barrera real es
   el gate del host y el ruleset. `opencode.json` deniega `.env`, `~/.ssh`,

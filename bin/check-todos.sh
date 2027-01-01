@@ -39,7 +39,7 @@ hits="$(printf '%s\n' "$diff_out" | awk '
 if [ -n "$hits" ]; then
     echo "✗ [check-todos] Marcadores pendientes añadidos en staging:" >&2
     printf '  %s\n' "$hits" >&2
-    echo "  Resuélvelos o pásalos a docs/tasks.md antes de commitear." >&2
+    echo "  Resuélvelos o regístralos en tu tracker externo (Linear) antes de commitear." >&2
     exit 1
 fi
 

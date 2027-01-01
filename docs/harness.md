@@ -1,21 +1,19 @@
 # Harness y composición visual
 
-> El harness es un host; el estado es el contrato (`docs/tasks.md` bajo
-> `planning/v1`). No acoples la vista al terminal que uses hoy.
+> El harness es un host; las tareas viven en el tracker externo (**Linear**). No
+> acoples la vista al terminal que uses hoy.
 
 ## Principio
 
-`docs/tasks.md` es la única fuente de verdad de tareas abiertas (`planning/v1`).
-`command-center` y `daily-index` son lectores; `gov`/`closeout` validan y
-cierran tareas con el trailer `Closes: <ID>`.
+**Linear** es la única fuente de verdad de tareas abiertas. Los PRs y commits
+registran el cierre con el trailer `Closes: <ID>`.
 
 ## Componentes
 
 | Necesidad | Herramienta | Cómo |
 | :--- | :--- | :--- |
 | Chat con agentes | T3 webapp / Pi / OpenCode | T3 threads o un pane por agente |
-| Tareas y grafo | `docs/tasks.md` + `command-center` | `/today`, `/triage` (0 tokens) |
-| Validación local | `agent-tools` | `just check-tasks` (`gov check`), `closeout --finish --task <ID>` |
+| Tareas | Linear | Issues `PROD`/`OPS` (única cola viva) |
 | PR y diff | GitHub | `just ship` imprime la URL; `merge-pr --wait` o revisión humana según política |
 | Diagramas | Mermaid | Markdown en `docs/`; render en VS Code, Obsidian o GitHub |
 | Decisiones | `docs/decisions/` | ADRs en `docs/decisions/NNNN-<slug>.md` (lite+) |
@@ -33,7 +31,7 @@ El merge sigue la política escalonada de `.agents/policy.yml`: Green (`T1`) y Y
 
 ## Ciclo diario
 
-1. `just status` (lee `docs/tasks.md`) o `command-center` (`/today`).
+1. Lee la tarea activa en Linear.
 2. Trabaja en la rama `feat/<id-lower>-<slug>` o `fix/<id-lower>-<slug>`; TDD (`just red` → `just commit`); `just gate`.
 3. `just finish <ID> "<summary>"`.
 4. En `lite`/`full`: un revisor fresco escribe `docs/reviews/<ID>.md` con el
@@ -42,8 +40,7 @@ El merge sigue la política escalonada de `.agents/policy.yml`: Green (`T1`) y Y
    `reviewed_sha` al nuevo head.
 5. `just ship "<msg>" [--task <ID>]`: deriva `Task`/`Lane`, incluye proof
    RED→GREEN y review; la disclosure se completa con el veredicto real.
-6. Cierra la tarea eliminando su línea con `closeout --finish --task <ID>` y
-   registrando `Closes: <ID>` en el commit.
+6. Cierra la tarea en Linear y registra `Closes: <ID>` en el commit/PR.
 7. Según `.agents/policy.yml`: `merge-pr --wait` para Green/Yellow-backend con tests, o `CONFIRM=merge just merge` (más `CONFIRM_PROTECTED=1` si toca `merge_protected`) para Yellow-UI/Red.
 8. `just done` vuelve a `main` y limpia.
 
@@ -58,6 +55,5 @@ rechaza además autores y committers `@*.invalid` en el rango del PR.
 
 ## Qué no hacer
 
-- Dos fuentes de estado (`docs/tasks.md` + otro tracker).
-- Items `[x]` en `docs/tasks.md`.
+- Dos fuentes de estado (Linear + una cola Markdown viva en Git).
 - Un plugin de harness para el template.

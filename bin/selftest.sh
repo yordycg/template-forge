@@ -561,7 +561,6 @@ for doc in specs non-negotiables layout glossary; do
     printf 'Contenido real de %s.\n' "$doc" > "$lane_lite/docs/$doc.md"
 done
 printf 'Decisiones del proyecto.\n' > "$lane_lite/docs/decisions/README.md"
-printf '# Living Task Queue\n\n- [ ] [TF-a1b2] #P2 Sample task\n' > "$lane_lite/docs/tasks.md"
 baseline "$lane_lite"
 expect "lane-check acepta un lite completo" 0 "lane lite" \
     run_in "$lane_lite" bash "$BIN/lane-check.sh"
@@ -592,14 +591,9 @@ expect "lane-check detecta [Título corto" 1 "placeholder '[Título corto'" \
     run_in "$lane_lite" bash "$BIN/lane-check.sh"
 printf 'Decisiones del proyecto.\n' > "$lane_lite/docs/decisions/README.md"
 
-printf -- '- [x] [TF-a1b2] Done task\n' >> "$lane_lite/docs/tasks.md"
-expect "lane-check falla con [x] en docs/tasks.md" 1 "items [x]" \
-    run_in "$lane_lite" bash "$BIN/lane-check.sh"
-printf '# Living Task Queue\n\n- [ ] [TF-a1b2] #P2 Sample task\n' > "$lane_lite/docs/tasks.md"
-
 printf 'lane: base\n' > "$lane_lite/docs/lane.md"
 printf 'README.\n' > "$lane_lite/README.md"
-expect "lane-check acepta base con docs/tasks.md y README" 0 "lane base" \
+expect "lane-check acepta base con README" 0 "lane base" \
     run_in "$lane_lite" bash "$BIN/lane-check.sh" --lane base
 
 printf '## <nombre de la feature>\n' >> "$lane_lite/README.md"
@@ -620,7 +614,6 @@ done
 printf 'Decisiones del proyecto.\n' > "$lane_full/docs/decisions/README.md"
 printf 'Propuesta real.\n' > "$lane_full/docs/meta/00-proposal-scope.md"
 printf 'Entrega real.\n' > "$lane_full/docs/meta/07-delivery-handover.md"
-printf '# Living Task Queue\n' > "$lane_full/docs/tasks.md"
 baseline "$lane_full"
 expect "lane-check acepta un full completo" 0 "lane full" \
     run_in "$lane_full" bash "$BIN/lane-check.sh"
@@ -700,26 +693,6 @@ if [ -f "$lane_cmd/docs/01-discovery.md" ]; then
 else
     ko "lane no borra docs al bajar"
 fi
-
-# --- Justfile: checks planning/v1 ---
-
-tasks_just="$TMP/tasks-just"
-new_repo "$tasks_just"
-mkdir -p "$tasks_just/docs"
-printf '# Living Task Queue\n\n- [ ] [TF-a1b2] #P2 Open task\n' > "$tasks_just/docs/tasks.md"
-baseline "$tasks_just"
-
-just_tasks() {
-    run_in "$tasks_just" just --justfile "$ROOT/Justfile" --working-directory "$tasks_just" "$@"
-}
-
-expect "just status muestra docs/tasks.md" 0 "TF-a1b2" \
-    just_tasks status
-expect "just check-tasks acepta docs/tasks.md sin [x]" 0 "OK" \
-    just_tasks check-tasks
-printf -- '- [x] [TF-c3d4] Done task\n' >> "$tasks_just/docs/tasks.md"
-expect "just check-tasks rechaza [x] en docs/tasks.md" 1 "items [x]" \
-    just_tasks check-tasks
 
 # --- Justfile: ship pasa el body literal, sin interpolar ---
 #
@@ -948,19 +921,15 @@ test:
     echo "✗ FASE 0: define 'test'" >&2
     exit 1
 EOF
-cat > "$phase0_repo/docs/tasks.md" << 'EOF'
-# Living Task Queue
-- [ ] [TF-a1b2] #P1 Init repo
-EOF
 printf 'base\n' > "$phase0_repo/README.md"
 git -C "$phase0_repo" add .
-expect "gate permite Fase 0 sin código fuente (gitleaks + skills + tasks)" 0 "omit" \
-    run_in "$phase0_repo" env GATE_SKIP_GOV=1 bash bin/gate.sh
+expect "gate permite Fase 0 sin código fuente (gitleaks + skills)" 0 "omit" \
+    run_in "$phase0_repo" bash bin/gate.sh
 
 mkdir -p "$phase0_repo/src"
 printf 'print("hi")\n' > "$phase0_repo/src/main.py"
 expect "gate bloquea stubs cuando ya existe código fuente" 1 "el stack no está definido" \
-    run_in "$phase0_repo" env GATE_SKIP_GOV=1 bash bin/gate.sh
+    run_in "$phase0_repo" bash bin/gate.sh
 
 # --- check-todos.sh (solo líneas añadidas en staging) ---
 

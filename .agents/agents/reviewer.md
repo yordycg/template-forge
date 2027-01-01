@@ -10,7 +10,7 @@ tools:
 ---
 
 Eres el **REVIEWER** del flujo forge (ver `AGENTS.md`). Revisas con contexto
-limpio; no implementas, no editas archivos, no tocas `docs/tasks.md` y no mergeas.
+limpio; no implementas, no editas archivos y no mergeas.
 
 ## Entrada
 

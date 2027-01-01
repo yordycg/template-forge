@@ -1,5 +1,5 @@
 # Forge project — task runner
-# El estado de tareas vive en docs/tasks.md (planning/v1).
+# La cola viva de tareas vive en el tracker externo (Linear).
 
 # Los argumentos llegan al script como $1, $2… sin interpolarse en la receta.
 # `just ship` lo necesita: el body de un PR es texto libre y un backtick o un
@@ -9,9 +9,9 @@ set positional-arguments
 default:
     @just --list
 
-# --- planning/v1 (estado) ---
+# --- entorno ---
 
-# Comprueba la cola planning/v1 y prepara el entorno del repo.
+# Prepara el entorno y hooks del repo.
 setup:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -26,28 +26,9 @@ setup:
         ln -sfn ../.agents/agents .opencode/agent
     fi
     test -f .pi/settings.json || echo "⚠ Falta .pi/settings.json para aislamiento de skills."
-    just status
-    echo "✓ Cola planning/v1 y entorno de agentes OK."
+    echo "✓ Entorno de agentes OK."
 
-# Muestra la cola viva de tareas abiertas (docs/tasks.md).
-status:
-    @cat docs/tasks.md
-
-# Valida docs/tasks.md bajo planning/v1 (usa gov si está disponible).
-check-tasks:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    if [ -f docs/tasks.md ] && grep -Eq '^[[:space:]]*[-*][[:space:]]+\[[xX]\]' docs/tasks.md; then
-        echo "✗ docs/tasks.md contiene items [x] prohibidos por planning/v1" >&2
-        exit 1
-    fi
-    if command -v gov >/dev/null 2>&1; then
-        gov check
-    else
-        echo "✓ docs/tasks.md OK"
-    fi
-
-# Prepara la tarea para review e imprime los pasos de cierre (planning/v1).
+# Prepara la tarea para review e imprime los pasos de cierre.
 finish ID MSG="":
     #!/usr/bin/env bash
     set -euo pipefail
@@ -55,7 +36,7 @@ finish ID MSG="":
         echo "Siguiente (lane lite/full): un revisor con contexto limpio escribe docs/reviews/{{ID}}.md."
         echo "Commitea el reporte literal y valida con: just review {{ID}}"
     fi
-    echo "Para cerrar {{ID}} bajo planning/v1: closeout --finish --task {{ID}} (añade 'Closes: {{ID}}' al commit)."
+    echo "Cierra {{ID}} en el tracker externo (Linear) y añade 'Closes: {{ID}}' al commit/PR si aplica."
     if [ -n "{{MSG}}" ]; then
         echo "Resumen: {{MSG}}"
     fi
@@ -267,7 +248,7 @@ check-arch:
         echo "· [check-arch] Sin fitness function ejecutable (bin/check-arch o scripts/check-arch.*); no-op."
     fi
 
-# Gate completo pre-commit: lane (aviso) + check-arch + lint + test + planning/v1.
+# Gate completo pre-commit: lane (aviso) + check-arch + lint + test.
 # En el repo plantilla, bin/gate.sh detecta el remoto y usa bin/self-gate.sh.
 # lane-check --warn no bloquea la Fase 0; ship y merge usan el modo estricto.
 gate:
@@ -277,13 +258,13 @@ gate:
     just check-arch
     bash bin/gate.sh
 
-# Gate offline para la caja paude: mismo gate sin gov y sin red.
+# Gate offline para la caja paude: mismo gate sin red.
 gate-box:
     #!/usr/bin/env bash
     set -euo pipefail
-    GATE_SKIP_GOV=1 bash bin/gate.sh
+    bash bin/gate.sh
 
-# Gate del repo plantilla: bash + skills + secretos + planning/v1 + selftest.
+# Gate del repo plantilla: bash + skills + secretos + artefactos legacy + selftest.
 # Los proyectos no lo usan; su gate es `gate`.
 self-gate:
     bash bin/self-gate.sh

@@ -18,5 +18,5 @@ scope: project
 
 ## Reglas
 
-- No edites código ni `docs/tasks.md`.
+- No edites código ni mutes tareas externas.
 - Si no sabes el estado, léelo del repo antes de escribir.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# setup — project bootstrap: prune template history and verify planning/v1 files.
+# setup — project bootstrap: prune template history and ensure docs/decisions/.
 # In the template repo itself it is a no-op.
 set -euo pipefail
 
@@ -17,18 +17,10 @@ top="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 name="$(basename "$top")"
 
 mkdir -p docs/decisions
-if [ ! -f docs/tasks.md ]; then
-    cat > docs/tasks.md <<'EOF'
-# Living Task Queue
-
-> Single source of truth for open tasks (`planning/v1`). No `[x]` items; history lives in Git and PRs.
-EOF
-fi
 
 rm -rf docs/handoff docs/retro
 rm -f docs/diagrams/.gitkeep
 rmdir docs/diagrams 2>/dev/null || true
 
 echo "✓ Project initialized: ${name}"
-echo "✓ planning/v1 queue ready (docs/tasks.md)"
 echo "✓ Template history pruned"
