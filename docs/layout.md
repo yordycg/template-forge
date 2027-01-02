@@ -23,6 +23,13 @@
 
 <!-- build · test · lint · run -->
 
+## Entorno reproducible (IDE / Dev Container)
+
+<!-- Al aprobar el stack, actualiza en el mismo PR: -->
+<!-- - .editorconfig (reglas base multi-IDE) -->
+<!-- - .devcontainer/devcontainer.json (imagen oficial del stack + customizations) -->
+<!-- - .vscode/extensions.json (2–6 extensiones exactas del stack, sin duplicados) -->
+
 ## Placeholders borrados
 
 <!-- src/, tests/, etc. si no aplican al stack -->

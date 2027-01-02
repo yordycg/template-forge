@@ -31,7 +31,8 @@ data/
 
 # Editores y Entornos Locales de IA
 .idea/
-.vscode/
+.vscode/*
+!.vscode/extensions.json
 .opencode/
 .claude/
 .pi/*

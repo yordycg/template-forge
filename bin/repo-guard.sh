@@ -23,8 +23,8 @@ value_of() {
             git -C "$repo" config --get core.bare 2> /dev/null || printf 'unset\n'
             ;;
         user.email)
-            # Solo config local: la global (paude la fija en la caja) no es
-            # estado del repo y el selftest la neutraliza con GIT_CONFIG_GLOBAL.
+            # Solo config local: la global no es estado del repo y el selftest
+            # la neutraliza con GIT_CONFIG_GLOBAL.
             git -C "$repo" config --local --get user.email 2> /dev/null || printf 'unset\n'
             ;;
         user.email.local)

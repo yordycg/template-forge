@@ -76,7 +76,7 @@ En `T3 Code` el rol va en el BRIEF y el modelo (`t3.json` por defecto usa
 Usa `just ship`, `just gh <args>`, `just worktree-remove <slug>` y `just merge`
 (no `rm`, `git worktree remove`, `gh --repo` ni `gh pr merge` directos).
 
-## Lanes, MCP y `paude`
+## Lanes y MCP
 
 - **Lanes:** `just lane <lane>` y `just promote <lane>` (`base → lite → full`;
   bajar exige `--force`). `bin/lane-check.sh` bloquea placeholders en
@@ -84,5 +84,8 @@ Usa `just ship`, `just gh <args>`, `just worktree-remove <slug>` y `just merge`
 - **Perfil:** `solo` (`integrate: direct`) por defecto; `team` (`integrate: pr`)
   al colaborar. Código es `T2` y va por PR.
 - **MCP:** perfil por defecto `none` (ver reglas globales).
-- **Caja `paude`:** sin push/merge ni T3; commitea en `agent/*` y usa
-  `just gate-box` (ver `docs/paude.md`).
+- **Fase 0 / entorno reproducible:** al aprobar el stack en `docs/layout.md`,
+  actualiza `.devcontainer/devcontainer.json` (imagen oficial del stack) y
+  define las 2–6 extensiones exactas del stack en `.vscode/extensions.json` y
+  en `customizations.vscode.extensions` (`customizations.jetbrains.plugins` si
+  aplica). `.editorconfig` cubre las reglas base multi-IDE.

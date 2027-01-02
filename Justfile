@@ -258,12 +258,6 @@ gate:
     just check-arch
     bash bin/gate.sh
 
-# Gate offline para la caja paude: mismo gate sin red.
-gate-box:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    bash bin/gate.sh
-
 # Gate del repo plantilla: bash + skills + secretos + artefactos legacy + selftest.
 # Los proyectos no lo usan; su gate es `gate`.
 self-gate:

@@ -53,9 +53,10 @@ registra el layout del stack con sus fuentes. Las decisiones duraderas viven en
 
 1. Crea el repo desde `template-forge/` (`repo-create` en `nodo1` si aplica) y copia el código extraído respetando el layout del stack.
 2. Declara fronteras, capas y comandos reales en `docs/layout.md` (y sustituye los stubs `lint`/`test`/`dev` del `Justfile`).
-3. Reemplaza los placeholders de `docs/non-negotiables.md` por 3–5 invariantes reales con test/check ejecutable (o `bin/check-arch` / `scripts/check-arch.*`).
-4. Habilita `.github/workflows/gate.yml` y verifica `CI=true just gate` en verde.
-5. Protege rutas críticas de transporte, auth, ejecución y config en `merge_protected` de `.agents/policy.yml`.
+3. Ajusta `.devcontainer/devcontainer.json` (imagen oficial del stack) y `.vscode/extensions.json` (2–6 extensiones exactas del stack, replicadas en `customizations.vscode.extensions`; usa `customizations.jetbrains.plugins` si aplica). `.editorconfig` cubre las reglas base multi-IDE.
+4. Reemplaza los placeholders de `docs/non-negotiables.md` por 3–5 invariantes reales con test/check ejecutable (o `bin/check-arch` / `scripts/check-arch.*`).
+5. Habilita `.github/workflows/gate.yml` y verifica `CI=true just gate` en verde.
+6. Protege rutas críticas de transporte, auth, ejecución y config en `merge_protected` de `.agents/policy.yml`.
 
 ## Review y merge
 
