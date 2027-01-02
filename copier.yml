@@ -21,6 +21,8 @@ _skip_if_exists:
   - docs/decisions/**
   - docs/reviews/**
   - README.md
+  - .devcontainer/devcontainer.json
+  - .vscode/extensions.json
   - src/**
   - tests/**
 

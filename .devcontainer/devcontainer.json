@@ -1,0 +1,12 @@
+{
+  "name": "project-dev",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "customizations": {
+    "vscode": {
+      "extensions": []
+    },
+    "jetbrains": {
+      "plugins": []
+    }
+  }
+}
